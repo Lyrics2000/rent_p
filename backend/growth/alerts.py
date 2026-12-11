@@ -10,8 +10,7 @@ from django.utils import timezone
 from django.utils.translation import gettext
 
 from bookings.tell import name_of, notify, send_email
-from homepage.common.CallLeafet import find_area
-from homepage.property_search import CATEGORIES, choice, inside, matching, number, place_name
+from homepage.property_search import CATEGORIES, choice, inside, matching, number, place_name, search_area
 from payment.models import NotPossible
 
 from .models import SavedSearch
@@ -30,6 +29,7 @@ def clean(category, data):
     if place_name(data.get('place')):
         filters['place'] = data['place']
     filters['location'] = data.get('location_search', data.get('location', '')).strip()[:200]
+    filters['near'] = '1' if filters['location'] and data.get('near') else ''
     return {name: value for name, value in filters.items() if value}
 
 
@@ -37,7 +37,8 @@ def describe(category, filters):
     text = look_up(CATEGORIES[category]['title'])
     where = place_name(filters.get('place')) or filters.get('location', '').split(',')[0]
     if where:
-        text = gettext('%(title)s in %(place_name)s') % {'title': text, 'place_name': where}
+        words = gettext('%(title)s near %(place_name)s') if filters.get('near') else gettext('%(title)s in %(place_name)s')
+        text = words % {'title': text, 'place_name': where}
     picked = [label for item in CATEGORIES[category]['fields'] if item['name'] != 'offer'
               for value, label in item['options'] if value == filters.get(item['name'])]
     if filters.get('offer') and filters['offer'] != CATEGORIES[category]['offer']:
@@ -54,8 +55,9 @@ def describe(category, filters):
 def matches(category, filters):
     items = matching(category, filters)
     if filters.get('location'):
-        area = find_area(filters['location'])
-        items = inside(items, filters['location'], area['boundingbox']) if area else []
+        near = bool(filters.get('near'))
+        area = search_area(filters['location'], near)
+        items = inside(items, filters['location'], area['boundingbox'], near) if area else []
     return list(items)
 
 

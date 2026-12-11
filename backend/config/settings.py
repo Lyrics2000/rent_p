@@ -249,6 +249,11 @@ EMAIL_SUBJECT_PREFIX = '[Rentobay] '
 # Only set on a live server, see docker-compose.live.yml
 BACKUP_DIR = os.environ.get('BACKUP_DIR', '')
 
+# Lets Claude read what people type in the search box when our own rules do not understand it, see homepage/sentence.py.
+# Empty turns it off
+AI_KEY = os.environ.get('AI_KEY', '').strip()
+AI_MODEL = os.environ.get('AI_MODEL', '').strip() or 'claude-opus-5-5'
+
 # M-Pesa. payment/mpesa.py explains the modes
 MPESA_MODE = os.environ.get('MPESA_MODE', '').strip().lower() or ('demo' if DEBUG else 'off')
 MPESA_CONSUMER_KEY = os.environ.get('MPESA_CONSUMER_KEY', '')

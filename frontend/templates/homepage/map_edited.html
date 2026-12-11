@@ -35,10 +35,11 @@
     <div class="map-bar__title">
         <h1>{{formatted}}</h1>
         <p id="room-count" aria-live="polite"></p>
+        {% if asked %}<p class="map-bar__understood"><i class="fas fa-magic"></i> {% blocktrans trimmed %}You asked for “{{ asked }}”. We looked for: {{ understood }}.{% endblocktrans %}{% if unused %} {% blocktrans trimmed %}We can not search for: {{ unused }}.{% endblocktrans %}{% endif %}</p>{% endif %}
     </div>
     <nav class="category-tabs" aria-label="{% trans 'Kind of property' %}">
         {% for item in categories %}
-        <a href="?category={{item.slug}}&amp;location_search={{criteria_mk|urlencode}}" {% if item.slug == category.slug %}class="is-active" aria-current="page"{% endif %}><i class="fas {{item.icon}}"></i> {{item.tab|tr}}</a>
+        <a href="?category={{item.slug}}&amp;location_search={{place_text|urlencode}}" {% if item.slug == category.slug %}class="is-active" aria-current="page"{% endif %}><i class="fas {{item.icon}}"></i> {{item.tab|tr}}</a>
         {% endfor %}
     </nav>
     <div class="map-bar__filters" id="map-filters" data-search-filters data-steps="{{category.steps}}">
@@ -93,7 +94,7 @@
         zoomControl: true
     });
 
-    const searchedArea = {"criteria_location":'{{criteria_mk|escapejs}}',"xminm":'{{xmin}}',"xmaxm":'{{xmax}}',"yminm":'{{ymin}}',"ymaxm":'{{ymax}}',"csrfmiddlewaretoken":CSRF_TOKEN};
+    const searchedArea = {"near":'{% if near %}1{% endif %}',"criteria_location":'{{criteria_mk|escapejs}}',"xminm":'{{xmin}}',"xmaxm":'{{xmax}}',"yminm":'{{ymin}}',"ymaxm":'{{ymax}}',"csrfmiddlewaretoken":CSRF_TOKEN};
 
     MAPINITIALIZER.init({center: [{{main_lat}},{{main_lng}}], area: searchedArea, rings: {{coordinates}}});
     MAPINITIALIZER.initializeMap();

@@ -1,6 +1,7 @@
 import json
 import logging
 import threading
+from urllib.parse import urlencode
 
 import requests
 from django.conf import settings
@@ -28,6 +29,7 @@ from homepage.sendEmailT import SendEmailKanzi
 
 from bookings.actions import NotPossible, book_tour, name_of
 from bookings.forms import TourForm
+from growth.alerts import clean, describe
 from growth.templatetags.words import look_up
 from bookings.models import Reservation
 from insights.counting import count, subject_of
@@ -38,7 +40,8 @@ from trust.actions import stars, trust_of
 
 from .forms import ContactForm
 from .models import Building, County, Listing, Room, SavedRooms, Service, SlidingImages
-from .property_search import CATEGORIES, LISTING_CATEGORIES, category_of, everything, form_for, inside, near, matching, only_saved, place_name, places_for, slider
+from .property_search import CATEGORIES, LISTING_CATEGORIES, category_of, everything, form_for, inside, near, matching, only_saved, place_name, places_for, search_area, slider
+from .sentence import read_search
 from .serializers import ListingSerializer, RoomSerializer
 
 from django.template.loader import get_template
@@ -140,19 +143,26 @@ KENYA = {
 
 
 def map_search_view(request):
+    data,left = read_search(request.GET)
+    if left is not None:
+        # The address then holds the filters, so it can be shared and changed like any other search
+        values = {name:value for name,value in data.items() if value and name not in ('asked','unused')}
+        return redirect(f"{reverse('homepage:map_search')}?{urlencode({**values,'asked':request.GET['location_search'][:200],'unused':', '.join(left)[:200]})}")
+
     formatted = ''
     area = None
-    data = request.POST or request.GET
     category = category_of(data)
     title = look_up(CATEGORIES[category]['title'])
     location = data.get("location_search","").strip()
+    near = bool(data.get('near'))
 
     try:
         if location:
-            area = find_area(location)
+            area = search_area(location,near)
             name = location.split(",")[0]
+            words = gettext("%(title)s near %(place_name)s") if near else gettext("%(title)s in %(place_name)s")
             formatted = (
-                gettext("%(title)s in %(place_name)s") % {'title':title,'place_name':name} if area
+                words % {'title':title,'place_name':name} if area
                 else gettext("We could not find %(name)s in Kenya") % {'name':name})
         if area is None:
             location = ''
@@ -171,6 +181,11 @@ def map_search_view(request):
         'main_lng': area['lng'],
         'coordinates' : area['coordinates'],
         'criteria_mk' : location,
+        'near' : near and bool(location),
+        'place_text' : f'near {location}' if near and location else location,
+        'asked' : data.get('asked',''),
+        'unused' : data.get('unused',''),
+        'understood' : describe(category,clean(category,data)),
         "xmin":float(boundingbox[0]),
         "xmax":float(boundingbox[1]),
         "ymin" : float(boundingbox[2]),
@@ -192,7 +207,7 @@ class GetRoomAl(APIView):
             box = [float(data[edge]) for edge in ('xminm','xmaxm','yminm','ymaxm')]
         except (KeyError,ValueError):
             return Response({"error":"The edges of the map are missing"},status = 400)
-        return cards_response(category,inside(matching(category,data),data.get('criteria_location',''),box))
+        return cards_response(category,inside(matching(category,data),data.get('criteria_location',''),box,bool(data.get('near'))))
 
 
 def cards_response(category,items):

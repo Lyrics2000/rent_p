@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 from account.models import Agent
 from homepage.models import Building, County
 from homepage.property_search import CATEGORIES, category_of
+from homepage.sentence import read_search
 from payment.models import NotPossible
 
 from . import alerts, areas
@@ -33,8 +34,9 @@ def alerts_page(request):
 def alert_new(request):
     """Keeps the search while someone signs in first."""
     if request.method == 'POST':
-        category = category_of(request.POST)
-        waiting = {'category': category, 'filters': alerts.clean(category, request.POST)}
+        data, _ = read_search(request.POST)
+        category = category_of(data)
+        waiting = {'category': category, 'filters': alerts.clean(category, data)}
         if not request.user.is_authenticated:
             request.session['new_alert'] = waiting
             return redirect_to_login(reverse('growth:alert_new'))

@@ -44,7 +44,9 @@
 
         input.addEventListener('input', () => {
             clearTimeout(timer);
-            if (input.value.trim().length < 3) return close();
+            const text = input.value.trim();
+            // A sentence such as "2 bedroom near Westlands" is not the name of a place
+            if (text.length < 3 || /\d/.test(text) || text.split(/\s+/).length > 4) return close();
             timer = setTimeout(suggest, PAUSE);
         });
         form.addEventListener('submit', () => clearTimeout(timer));

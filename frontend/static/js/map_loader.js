@@ -10,6 +10,7 @@ var MYLIBRARY = MYLIBRARY || (function(){
     const filters = document.getElementById('map-filters');
     const form = document.getElementById('place-form'); // the filters belong to it too
     const selects = [...filters.querySelectorAll('select[name]')];
+    const toggles = [...filters.querySelectorAll('input[type=checkbox]')];
     const tr = RoomCard.tr;
 
     function nothingHere() {
@@ -34,7 +35,7 @@ var MYLIBRARY = MYLIBRARY || (function(){
         count.textContent = tr(`${rooms.length} found`);
         if (rooms.length > 0) {
             container.innerHTML = rooms.map(RoomCard.card).join('');
-        } else if (selects.some(select => select.value && select.name !== 'offer')) {
+        } else if (toggles.some(toggle => toggle.checked) || selects.some(select => select.value && select.name !== 'offer')) {
             container.innerHTML = `<p class="empty_message">${tr('Nothing matches. Try a wider price range or fewer filters.')}</p>`;
         } else {
             container.innerHTML = nothingHere();
@@ -75,14 +76,17 @@ var MYLIBRARY = MYLIBRARY || (function(){
     container.addEventListener('mouseleave', () => { hovered = null; });
 
     // One filter can change another (see search_filters.js), so wait for all of them
-    selects.forEach(select => select.addEventListener('change', () => {
+    [...selects, ...toggles].forEach(field => field.addEventListener('change', () => {
         clearTimeout(timer);
         timer = setTimeout(load);
     }));
-    document.getElementById('clear-filters').addEventListener('click', () => selects.forEach(select => {
-        select.selectedIndex = 0;
-        select.dispatchEvent(new Event('change'));
-    }));
+    document.getElementById('clear-filters').addEventListener('click', () => {
+        toggles.forEach(toggle => { toggle.checked = false; });
+        selects.forEach(select => {
+            select.selectedIndex = 0;
+            select.dispatchEvent(new Event('change'));
+        });
+    });
 
     return {
         init : function(Args) {

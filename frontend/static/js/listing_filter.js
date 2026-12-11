@@ -92,6 +92,7 @@
         if (select.name === 'offer') resetPrices();
         load();
     }));
+    form.querySelectorAll('input[type=checkbox]').forEach(toggle => toggle.addEventListener('change', load));
     form.addEventListener('submit', event => {
         if (event.submitter && event.submitter.name === 'alert') {
             const {min, max} = picked();
@@ -107,6 +108,7 @@
     form.addEventListener('reset', () => setTimeout(() => {
         // The fields may start on a picked filter, so a reset has to empty them
         form.querySelectorAll('select').forEach(select => { select.selectedIndex = 0; });
+        form.querySelectorAll('input[type=checkbox]').forEach(toggle => { toggle.checked = false; });
         if (form.tenure) form.tenure.dispatchEvent(new Event('change'));
         resetPrices();
         load();

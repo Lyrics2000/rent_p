@@ -11,8 +11,11 @@
                 {% endfor %}
             </div>
             <div class="place-search place-search--large">
-                {% include './place_search_box.html' with placeholder='Search for a city, neighbourhood or county' %}
+                {% include './place_search_box.html' with placeholder='Try: 2 bedroom near Westlands under 60k with parking' %}
             </div>
+            <p class="home-search__examples">{% trans "Search in your own words:" %}
+                {% for example in examples %}<a href="{% url 'homepage:map_search' %}?location_search={{example|urlencode}}">{{example}}</a>{% endfor %}
+            </p>
             {% for category in categories %}
             <fieldset class="home-search__filters" data-category="{{category.slug}}" data-search-filters data-steps="{{category.steps}}" {% if not forloop.first %}hidden disabled{% endif %}>
                 {% include './search_fields.html' %}

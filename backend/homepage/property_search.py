@@ -11,6 +11,7 @@ import requests
 from django.db.models import Max, Min
 from django.utils.text import slugify
 from shapely.geometry import Point, Polygon
+from shapely.ops import unary_union
 
 from .common.CallLeafet import find_area
 from .models import ROOM_TYPES, County, Listing, MapLocations, Room, SavedRooms
@@ -31,17 +32,26 @@ def field(name, label, anything, options):
     return {'name': name, 'label': label, 'anything': anything, 'options': list(options)}
 
 
+def toggle(name, label):
+    """A filter that is only on or off."""
+    return {**field(name, name, None, [('yes', label)]), 'toggle': True}
+
+
+PARKING, TOUR = toggle('parking', 'With parking'), toggle('tour', '3D tour or video')
+
 CATEGORIES = {
     'rent': {
         'tab': 'Rent', 'icon': 'fa-key', 'title': 'Houses for rent', 'offer': Listing.RENT,
-        'fields': [field('beds', 'Room type', 'Any type', ROOM_TYPES)],
+        'fields': [
+            field('beds', 'Room type', 'Any type', ROOM_TYPES), PARKING,
+            toggle('security', 'With security'), toggle('balcony', 'With a balcony'), TOUR],
     },
     'sale': {
         'tab': 'Buy', 'icon': 'fa-home', 'title': 'Homes for sale', 'offer': Listing.SALE,
         'fields': [
             field('kind', 'Home type', 'Any type', Listing.HOME_KINDS),
             field('bedrooms', 'Bedrooms', 'Any number', [(str(n), f'{n} or more') for n in range(1, 6)]),
-            field('completion', 'Stage', 'Ready or off plan', Listing.COMPLETION),
+            field('completion', 'Stage', 'Ready or off plan', Listing.COMPLETION), PARKING, TOUR,
         ],
     },
     'land': {
@@ -55,6 +65,7 @@ CATEGORIES = {
             field('tenure', 'Ownership', 'Any ownership', Listing.TENURE),
             field('years_left', 'Lease left', 'Any lease length', [(str(n), f'{n} years or more') for n in (20, 40, 60, 80)]),
             field('title_status', 'Title deed', 'Any title status', Listing.TITLE_STATUS),
+            toggle('water', 'With water'), toggle('electricity', 'With electricity'), TOUR,
         ],
     },
     'commercial': {
@@ -63,6 +74,7 @@ CATEGORIES = {
             field('offer', 'Rent or buy', None, [(Listing.RENT, 'To let'), (Listing.SALE, 'For sale')]),
             field('kind', 'Space type', 'Any type', Listing.COMMERCIAL_KINDS),
             field('floor_space', 'Floor space', 'Any size', [(str(n), f'{n:,} sqft or more') for n in (500, 1000, 2500, 5000, 10000)]),
+            PARKING, TOUR,
         ],
     },
 }
@@ -178,6 +190,12 @@ def matching(slug, data, price=True):
     if slug == 'rent':
         if picked('beds'):
             filters['room_type'] = picked('beds')
+        if picked('balcony'):
+            filters['balcony'] = True
+        if picked('security'):
+            filters['building__security'] = True
+        if picked('parking'):
+            items = items.exclude(building__parking_space__iregex=r'^\s*(0|no|none)?\s*$')
         return items.filter(**filters)
 
     filters['offer'] = offer_of(slug, data)
@@ -188,6 +206,11 @@ def matching(slug, data, price=True):
         filters['bedrooms__gte'] = int(picked('bedrooms'))
     if picked('floor_space'):
         filters['floor_space__gte'] = int(picked('floor_space'))
+    if picked('parking'):
+        filters['parking__gte'] = 1
+    for name in ('water', 'electricity'):
+        if picked(name):
+            filters[name] = True
     if picked('size'):
         more_than, up_to = LAND_SIZES[picked('size')]
         filters['acres__gt'] = more_than
@@ -220,23 +243,41 @@ def slider(slug, items, data=None):
     return {'low': low, 'high': high, 'limits': json.dumps(limits)}
 
 
-def inside(items, place, box):
+AROUND_AREA, AROUND_POINT = 3, 5  # kilometres
+KM = 1 / 111.2  # in degrees. Kenya is on the equator, so this is right in both directions
+
+
+def outlines(area):
+    return unary_union([Polygon(ring).buffer(0) for ring in area['coordinates']])
+
+
+def search_area(place, near=False):
+    """Where a search looks: the outline of the place, and some way around it when it has to be near. None when there is no such place."""
+    area = find_area(place)
+    if not area or (area['coordinates'] and not near):
+        return area
+    if area['coordinates']:
+        shape = outlines(area).buffer(AROUND_AREA * KM)
+    else:
+        shape = Point(area['lng'], area['lat']).buffer(AROUND_POINT * KM)
+    west, south, east, north = shape.bounds
+    shapes = getattr(shape.simplify(KM / 20), 'geoms', None) or [shape.simplify(KM / 20)]
+    return {**area, 'boundingbox': [south, north, west, east], 'coordinates': [[list(point) for point in shape.exterior.coords] for shape in shapes]}
+
+
+def inside(items, place, box, near=False):
     """The items in a searched place. box is its south, north, west and east edge."""
     south, north, west, east = map(float, box)
-    found = []
-    for item in items:
-        if item.point and south <= item.point.y <= north and west <= item.point.x <= east:
-            found.append(item)
+    found = [item for item in items if item.point and south <= item.point.y <= north and west <= item.point.x <= east]
 
     # A bounding box also covers parts of the neighbouring areas
     try:
-        area = find_area(place) if place else None
+        area = search_area(place, near) if place else None
     except requests.RequestException:
         area = None
-    if area and area['coordinates']:
-        outlines = [Polygon(ring).buffer(0) for ring in area['coordinates']]
-        found = [item for item in found
-                 if any(outline.contains(Point(item.point.x, item.point.y)) for outline in outlines)]
+    if area:
+        outline = outlines(area)
+        found = [item for item in found if outline.contains(Point(item.point.x, item.point.y))]
     return found
 
 

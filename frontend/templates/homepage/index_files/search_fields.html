@@ -4,12 +4,14 @@ the fields stand outside their form. With "no_price" the price lists are left ou
 static/js/search_filters.js changes the price lists and turns the lease filter on.
 {% endcomment %}
 {% for field in category.fields %}
+{% if not field.toggle %}
 <label class="search-field"><span>{{field.label|tr}}</span>
     <select class="field" name="{{field.name}}" {% if form_id %}form="{{form_id}}"{% endif %} {% if field.off %}disabled{% endif %}>
         {% if field.anything %}<option value="">{{field.anything|tr}}</option>{% endif %}
         {% for value, label in field.options %}<option value="{{value}}" {% if value == field.value %}selected{% endif %}>{{label|tr}}</option>{% endfor %}
     </select>
 </label>
+{% endif %}
 {% endfor %}
 {% if not no_price %}
 <label class="search-field"><span>{% trans "Min price" %}</span>
@@ -25,3 +27,8 @@ static/js/search_filters.js changes the price lists and turns the lease filter o
     </select>
 </label>
 {% endif %}
+<div class="search-toggles">
+    {% for field in category.fields %}{% if field.toggle %}
+    <label class="search-toggle"><input type="checkbox" name="{{field.name}}" value="yes" {% if form_id %}form="{{form_id}}"{% endif %} {% if field.value %}checked{% endif %}><span>{{field.options.0.1|tr}}</span></label>
+    {% endif %}{% endfor %}
+</div>
