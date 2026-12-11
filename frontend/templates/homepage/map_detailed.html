@@ -2,256 +2,77 @@
 {% load static l10n %}
 
 {% block extra_head %}
-
-  <!-- leflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
   integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
   crossorigin=""/>
-
   <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
   integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
   crossorigin=""></script>
-
-
-
 {% endblock extra_head %}
 
-
 {% block content %}
-
-
-<!-- breadbrump -->
-<section class="breadbrump">
-    <div>
-       <div >
-          <h1 class="page-title">Product Details</h1>
-          <div>
-             <ul>
-                <li><a href="#/"><i class="fas fa-home"></i> Home</a></li>
-                <li><a href="#/"><i class="fas fa-angle-double-right"></i> Product Details </a></li>
-             </ul>
-          </div>
-       </div>
+<section class="listing-detail">
+    <p class="listing-detail__back"><a href="{% url 'homepage:listing_listview' %}"><i class="fas fa-angle-left"></i> Houses for rent</a></p>
+    <div class="listing-detail__head">
+        <div>
+            <h1>{{building.building_name}}</h1>
+            {% include 'rating.html' with rating=trust.rating %}
+            {% if building.location_name %}<p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{building.location_name}}</p>{% endif %}
+        </div>
     </div>
-    </div>
-  </section>
-  
-<!-- endbread brump -->
 
-
-<section class="image-container">
-    <div class="container">
-        <div class="mySlides">
-          <div class="numbertext">1 / 6</div>
-          <img src="{{building.building_main_pic.url}}" style="width:100%">
-        </div>
-      
-        {% if building_more_pic %}
-        {% for b in building_more_pic %}
-
-        <div class="mySlides">
-          <div class="numbertext">1 / 6</div>
-          <img src="{{b.image.url}}" style="width:100%">
-        </div>
-        {% endfor %}
-        {% endif %}
-      
-        <a class="prev" onclick="plusSlides(-1)">❮</a>
-        <a class="next" onclick="plusSlides(1)">❯</a>
-      
-        <div class="caption-container">
-          <p id="caption"></p>
-        </div>
-{% comment %}       
-        <div class="row">
-          <div class="column">
-            <img class="demo cursor" src="{{building.building_main_pic.url}}" style="width:100%" onclick="currentSlide(1)" >
-          </div>
-
-          {% if building_more_pic %}
-        {% for b in building_more_pic %}
-        <div class="column">
-          <img class="demo cursor" src="{{b.image.url}}" style="width:100%" onclick="currentSlide(b.id)" alt="Cinque Terre">
-        </div>
-        {% endfor %}
-        {% endif %}
-        
-         
-        </div> {% endcomment %}
-      </div>
-      
-</section>
-
-
-
-<section class="ltn__shop-details-area pb-10">
-    <div class="container">
-      <div class="row">
-        <div class="bigger-column">
-          <div class="ltn__blog-meta">
-            <ul>
-              <li class="ltn__blog-category">
-                  <a href="#">Featured</a>
-              </li>
-              <li class="ltn__blog-category">
-                  <a class="bg-orange" href="#">For Rent</a>
-              </li>
-              <li class="ltn__blog-date">
-                  <i class="far fa-calendar-alt"></i>{{building.created}}
-              </li>
-              
-          </ul>
-  
-          </div>
-          <h1>{{building.building_name}}</h1>
-          <label><span class="ltn__secondary-color"><i class="fas fa-map-pin"></i></span> {{building.location_name}}</label>
-          <h4 class="title-2">Description</h4>
-  
-          <p>{{building.description}}</p>
-  
-           
-              <h4 class="title-2">Property Detail</h4>
-  
-              <div class="section-bg-1">                          
-                <ul>
-                    <li><label>Owner Name:</label> <span>{{building.owner}}</span></li>
-                    <li><label>Parking Space: </label> <span>{{building.parking_space}} sqm</span></li>
-                    <li><label>Number of Floors:</label> <span>{{building.no_of_floors}}</span></li>
-                  
-                </ul>
-                <ul>
-                    {% if building.security == True %}
-                    <li><label>Security:</label> <span>Available </span></li>
-
-                    {% else %}
-
-                    <li><label>Security:</label> <span>UnAvailable </span></li>
-
-
-                    {% endif %}
-
-                    {% if building.tv_connection == True %}
-                    <li><label>Tv connection :</label> <span>Available </span></li>
-
-                    {% else %}
-
-                    <li><label>Tv connection:</label> <span>UnAvailable </span></li>
-
-
-                    {% endif %}
-                    <li><label>Number of Rooms:</label> <span>{{building.no_of_Room}}</span></li>
-                   
-                    
-                </ul>
+    <div class="listing-detail__body">
+        <div>
+            <div class="listing-detail__photos">
+                <div class="mySlides"><img src="{{building.building_main_pic.url}}" alt="{{building.building_name}}"></div>
+                {% for photo in photos %}
+                <div class="mySlides"><img src="{{photo.image.url}}" alt="{{building.building_name}}"></div>
+                {% endfor %}
+                {% if photos %}
+                <button class="listing-detail__step" type="button" onclick="plusSlides(-1)" aria-label="Previous photo"><i class="fas fa-angle-left"></i></button>
+                <button class="listing-detail__step listing-detail__step--next" type="button" onclick="plusSlides(1)" aria-label="Next photo"><i class="fas fa-angle-right"></i></button>
+                {% endif %}
             </div>
-            <h4 class="title-2">Location</h4>
-
-            
+            {% if building.description %}
+            <h2>About this building</h2>
+            <p class="listing-detail__text">{{building.description|linebreaksbr}}</p>
+            {% endif %}
+            <h2>Details</h2>
+            <dl class="listing-facts">
+                <div><dt>Floors</dt><dd>{{building.no_of_floors}}</dd></div>
+                <div><dt>Houses</dt><dd>{{building.no_of_Room}}</dd></div>
+                <div><dt>Security</dt><dd>{{building.security|yesno:"Yes,No"}}</dd></div>
+                <div><dt>TV cables</dt><dd>{{building.tv_connection|yesno:"Yes,No"}}</dd></div>
+                {% if building.parking_space %}<div><dt>Parking</dt><dd>{{building.parking_space}}</dd></div>{% endif %}
+            </dl>
+            {% if trust.title_checked %}<p class="trust-line"><i class="fas fa-check-circle"></i> Our team saw the proof of ownership of this building on {{trust.title_checked|date:"j F Y"}}.</p>{% endif %}
+            <h2>Location</h2>
             {% if building.geom %}
             <div id="map_building" class="detail-map" data-lat="{{building.geom.y|unlocalize}}" data-lng="{{building.geom.x|unlocalize}}" data-name="{{building.building_name}}"></div>
             {% else %}
-            <p>The location of this building has not been added yet.</p>
+            <p class="listing-detail__text">The location has not been added yet.</p>
             {% endif %}
-          
+            {% include 'reviews.html' %}
         </div>
-  
-        <div class="smaller-col">
-  
-          <aside>
-            <div class="widget">
-              <div class="text-center">
-                {% if building.agent.agent_profile_picture %}
-                <img src="{{building.agent.agent_profile_picture.url}}" alt="" srcset="">
-                {% else %}
-                <img src="{% static 'images/place_holder.jpeg' %}" alt="" srcset="">
-                {% endif %}
-                <h5><i style="color:#fb4e2e;padding:0 1rem" class="fa fa-user" aria-hidden="true"></i>{{building.agent.agent_name}}</h5>
-                <small><i style="color:#fb4e2e;padding:0 1rem" class="fa fa-envelope" aria-hidden="true"></i>{{building.agent.email}}</small>
-                <small><i style="color:#fb4e2e;padding:0 1rem" class="fa fa-phone" aria-hidden="true"></i>{{building.agent.mobile_number}} </small>
-              
-              </div>
-  
-            </div>
-  
-          
-  
-          </aside>
-  
-        </div>
-  
-      </div>
-  
+        <aside class="listing-detail__agent">
+            {% include 'agent_box.html' with agent=building.agent %}
+            {% include 'safety_tips.html' with agent=building.agent %}
+        </aside>
     </div>
-  
 </section>
 
-
-<!-- featured section starts  -->
-
-
-<section class="featured" id="featured">
-
-  <h1 class="heading"> <span>all</span> rooms </h1>
-
-  <div class="room-grid">
-      {% for room in rooms %}
-      {% include 'room_card.html' %}
-      {% empty %}
-      <p class="empty_message">No rooms are free in this building right now.</p>
-      {% endfor %}
-  </div>
-
-</section>
-
-<section class="footer">
-
-    <div class="footer-container">
-
-        <div class="box-container">
-
-            <div class="box">
-                <h3>branch location</h3>
-                <a href="#">india</a>
-                <a href="#">USA</a>
-                <a href="#">france</a>
-                <a href="#">russia</a>
-                <a href="#">japan</a>
-            </div> 
-            
-            <div class="box">
-                <h3>quick links</h3>
-                <a href="#">home</a>
-                <a href="#">services</a>
-                <a href="#">featured</a>
-                <a href="#">agents</a>
-                <a href="#">contact</a>
-            </div> 
-
-            <div class="box">
-                <h3>extra links</h3>
-                <a href="#">my account</a>
-                <a href="#">my favorite</a>
-                <a href="#">my list</a>
-            </div> 
-
-            <div class="box">
-                <h3>follow us</h3>
-                <a href="#">facebook</a>
-                <a href="#">twitter</a>
-                <a href="#">instagram</a>
-                <a href="#">linkedin</a>
-            </div> 
-
-        </div>
-
-        <div class="credit">created by <span> mr. web designer </span> | all rights reserved! </div>
-
+<section class="featured">
+    <h1 class="heading"> <span>free</span> houses </h1>
+    <div class="room-grid">
+        {% for room in rooms %}
+        {% include 'room_card.html' %}
+        {% empty %}
+        <p class="empty_message">No houses are free in this building right now.</p>
+        {% endfor %}
     </div>
-
 </section>
-
+{% include './index_files/footer.html' %}
 {% endblock content %}
-
 
 {% block extra_js %}
 <script src="{% static 'js/detail_page.js' %}"></script>

@@ -87,6 +87,7 @@ class Building(BaseModel):
     building_main_pic =  models.ImageField(upload_to = upload_image_path,help_text="The building picture")
     # featured =  models.BooleanField(default=False)
     approved =  models.BooleanField(default=False,help_text="This helps us to know if the building can appear on site or not ")
+    title_checked_at = models.DateTimeField(blank=True,null=True,editable=False,help_text="When staff approved the title deed")
 
 
     def __str__(self):
@@ -181,6 +182,7 @@ class Room(VisitAndBookingRules,BaseModel):
         return {
             'key': f'room-{self.id}',
             'badge': 'For rent',
+            'verified': bool(self.manager.verified_at),
             'price': f'KSh {self.rent:,.0f}',
             'amount': float(self.rent),
             'period': '/month',
@@ -197,6 +199,30 @@ class Room(VisitAndBookingRules,BaseModel):
             'unsave_url': self.get_unsaved_rentals(),
             'point': [self.point.y,self.point.x] if self.point else None
         }
+
+    @property
+    def details(self):
+        """Label and value pairs for the detail page. Empty ones are left out."""
+        building = self.building
+        rows = [
+            ('House number', self.room_name),
+            ('Type', self.room_type),
+            ('Rent deposit', self.deposit and f'KSh {self.deposit:,.0f}'),
+            ('Floor', self.floor),
+            ('Bathrooms', self.bathtab_np),
+            ('Size', self.room_size and f'{self.room_size} sqft'),
+            ('Balcony', 'Yes' if self.balcony else 'No'),
+            ('Security', 'Yes' if building.security else 'No'),
+            ('TV cables', 'Yes' if building.tv_connection else 'No'),
+            ('Parking', building.parking_space),
+            ('Houses in the building', building.no_of_Room),
+        ]
+        return [(label,value) for label,value in rows if value not in ('',None,0)]
+
+    @property
+    def more_photos(self):
+        """Without the main photo, which the first extra photo usually repeats."""
+        return [photo for photo in self.roommorepic_set.order_by('id') if photo.image.name != self.room_picture.name]
 
     def get_absolute_url(self):
         return reverse("homepage:room_detailed", kwargs={
@@ -302,6 +328,7 @@ class Listing(VisitAndBookingRules,BaseModel):
 
     featured = models.BooleanField(default=False,help_text="if true it shows on the home and featured pages")
     approved = models.BooleanField(default=False,help_text="if true it can appear on the site")
+    title_checked_at = models.DateTimeField(blank=True,null=True,editable=False,help_text="When staff approved the title deed")
     taken = models.BooleanField(default=False,verbose_name='sold or let',help_text="if true it no longer appears on the site")
 
     class Meta:
@@ -425,6 +452,7 @@ class Listing(VisitAndBookingRules,BaseModel):
         return {
             'key': f'listing-{self.id}',
             'badge': self.badge,
+            'verified': bool(self.manager.verified_at),
             'price': f'KSh {self.price:,.0f}',
             'amount': float(self.price),
             'period': f'/{self.rent_period}' if self.offer == self.RENT else '',
@@ -465,6 +493,10 @@ class Listing(VisitAndBookingRules,BaseModel):
             ('Reference', self.reference),
         ]
         return [(label,value) for label,value in rows if value]
+
+    @property
+    def more_photos(self):
+        return self.photos.all()
 
     @property
     def ownership(self):
@@ -573,6 +605,7 @@ class BookTour(BaseModel):
     fee_paid = models.BooleanField(default=False)
     remind_before = models.PositiveSmallIntegerField(choices=REMINDERS,default=24,help_text="Hours before the tour")
     remind_at = models.DateTimeField(blank=True,null=True,editable=False)
+    review_asked = models.BooleanField(default=False,editable=False)
 
     class Meta:
         ordering = ['-starts_at','-id']

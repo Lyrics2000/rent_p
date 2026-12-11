@@ -10,7 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from account.limits import client_ip, too_many
 from account.models import Agent,User
-from django.db.models import Count,Q
+from django.db.models import Avg,Count,Q
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -28,9 +28,10 @@ from bookings.forms import TourForm
 from bookings.models import Reservation
 from payment.models import RoomPayment
 from payment.statement import customer_properties
+from trust.actions import stars, trust_of
 
 from .forms import ContactForm
-from .models import Building, BuildingMorePic, County, Listing, Room, RoomMorePic, SavedRooms, Service, SlidingImages
+from .models import Building, County, Listing, Room, SavedRooms, Service, SlidingImages
 from .property_search import CATEGORIES, LISTING_CATEGORIES, category_of, everything, form_for, inside, near, matching, only_saved, slider
 from .serializers import ListingSerializer, RoomSerializer
 
@@ -42,7 +43,7 @@ logger = logging.getLogger(__name__)
 
 def home_extras():
     """The search form of the home page, and its row of land, homes for sale and commercial space."""
-    listings = Listing.objects.filter(approved = True,taken = False,featured = True).select_related('l_name').order_by('id')
+    listings = Listing.objects.filter(approved = True,taken = False,featured = True).select_related('l_name','agent').order_by('id')
     # One of each kind first, so the row is not all land
     ranked = sorted(listings,key=lambda listing:sum(other.category == listing.category and other.id < listing.id for other in listings))
     return {
@@ -66,7 +67,7 @@ def for_cards(*groups):
 
 
 def available_rooms():
-    return Room.objects.filter(approved = True,paid = False).select_related('building__l_name')
+    return Room.objects.filter(approved = True,paid = False).select_related('building__l_name','building__agent')
 
 
 def contact_page(request):
@@ -91,7 +92,7 @@ def services_page(request):
 
 def featured_page(request):
     rooms = available_rooms().filter(featured = True).order_by('-created_at','-id')
-    listings = Listing.objects.filter(approved = True,taken = False,featured = True).select_related('l_name')
+    listings = Listing.objects.filter(approved = True,taken = False,featured = True).select_related('l_name','agent')
     return render(request,'featured.html',{'rooms':for_cards(rooms,listings)})
 
 
@@ -101,6 +102,8 @@ def agents_page(request):
         building_count = Count('building',filter=Q(building__approved=True),distinct=True),
         room_count = Count('building__room',filter=Q(building__room__approved=True,building__room__paid=False),distinct=True),
         listing_count = Count('listings',filter=Q(listings__approved=True,listings__taken=False),distinct=True),
+        rating = Avg('reviews__agent_stars',filter=Q(reviews__hidden=False)),
+        review_count = Count('reviews',filter=Q(reviews__hidden=False),distinct=True),
     ).order_by('agent_name')
     return render(request,'agents.html',{'agents':agents})
 
@@ -108,9 +111,11 @@ def agents_page(request):
 def agent_detail_page(request,agent_id):
     agent = get_object_or_404(Agent,agent_id = agent_id,approved = True)
     rooms = available_rooms().filter(building__agent = agent).order_by('id')
-    listings = agent.listings.filter(approved = True,taken = False).select_related('l_name').order_by('id')
+    listings = agent.listings.filter(approved = True,taken = False).select_related('l_name','agent').order_by('id')
     context = {
         'agent':agent,
+        'reviews':agent.reviews.filter(hidden = False).select_related('user','room__building','listing')[:20],
+        'rating':stars(agent.reviews.filter(hidden = False),'agent_stars'),
         'buildings':Building.objects.filter(agent = agent,approved = True).select_related('l_name').order_by('building_name'),
         'rooms':for_cards(rooms,listings)
     }
@@ -196,34 +201,35 @@ class FilterRoom(APIView):
 
 
 def map_detailed_page(request,id):
-    buildingv = get_object_or_404(Building,id=id)
-    check_visible(request,buildingv.approved,buildingv.agent,buildingv.owned_by)
-    all_rooms =  Room.objects.filter(building = buildingv,approved = True,paid = False )
-    more_building_pic =  BuildingMorePic.objects.filter(building_id = buildingv)
-    
-    context = {
-        'building':buildingv,
-        'rooms' :all_rooms,
-        'building_more_pic' :  more_building_pic
-    }
-    return render(request,'map_detailed.html',context)
+    building = get_object_or_404(Building.objects.select_related('agent__user','owned_by','l_name'),id=id)
+    check_visible(request,building.approved,building.agent,building.owned_by)
+    return render(request,'map_detailed.html',{
+        'building':building,
+        'rooms':Room.objects.filter(building = building,approved = True,paid = False).select_related('building__l_name','building__agent'),
+        'photos':building.buildingmorepic_set.order_by('id'),
+        'trust':trust_of(request,building)
+    })
 
 
 def room_detailed_page(request,id):
-    
-    all_rooms =  get_object_or_404(Room,id = id )
-    check_visible(request,all_rooms.approved,all_rooms.building.agent,all_rooms.building.owned_by)
-    other_images =  RoomMorePic.objects.filter(room_id =  all_rooms)
-    all_rooms_b =  Room.objects.filter(approved = True,paid = False)
-    
-    context = {
-        'rooms_data' :all_rooms,
-        'other_images':other_images,
-        'all_rooms':all_rooms_b
+    room = get_object_or_404(Room.objects.select_related('building__agent__user','building__owned_by','building__l_name'),id = id)
+    check_visible(request,room.approved,room.building.agent,room.building.owned_by)
+    return detail_page(request,room,'rent',available_rooms().filter(building = room.building),room.paid)
 
-      
-    }
-    return render(request,'room_detailed.html',context)
+
+def detail_page(request,item,slug,similar,taken,how_to_pay=False):
+    """One page for rooms, land, homes for sale and commercial space."""
+    return render(request,'property_detail.html',{
+        'item':item,
+        'agent':item.manager,
+        'photos':item.more_photos,
+        'taken':taken,
+        'category':{'url':category_url(slug),**CATEGORIES[slug]},
+        'similar':similar.exclude(id = item.id)[:3],
+        'mine':request.user.is_authenticated and item.payments.filter(user = request.user,status = RoomPayment.PAID).exists(),
+        'how_to_pay':how_to_pay,
+        'trust':trust_of(request,item)
+    })
 
 
 def listing_listview(request,category='rent'):
@@ -257,14 +263,7 @@ def listing_detail(request,id):
     listing = get_object_or_404(Listing.objects.select_related('agent__user','l_name'),id = id)
     check_visible(request,listing.approved,listing.agent,listing.owned_by)
     slug = next(slug for slug,category in LISTING_CATEGORIES.items() if category == listing.category)
-    similar = everything(slug).filter(offer = listing.offer).exclude(id = listing.id)
-    context = {
-        'listing':listing,
-        'category':{'url':category_url(slug),**CATEGORIES[slug]},
-        'similar':similar[:3],
-        'mine':request.user.is_authenticated and listing.payments.filter(user = request.user,status = RoomPayment.PAID).exists()
-    }
-    return render(request,'listing_detail.html',context)
+    return detail_page(request,listing,slug,everything(slug).filter(offer = listing.offer),listing.taken)
 
 
 def book_request(request,id):
@@ -360,11 +359,7 @@ def room_detailed_page_paid(request,id):
     customer = room.payments.filter(user = user,status = RoomPayment.PAID).exists() or room.reservations.filter(user = user,status = Reservation.ACCEPTED).exists()
     if not (customer or user.is_staff or user.id in people):
         return redirect(room.get_absolute_url())
-    return render(request,'room_detailed_paid.html',{
-        'rooms_data':room,
-        'other_images':RoomMorePic.objects.filter(room_id = room),
-        'all_rooms':available_rooms()
-    })
+    return detail_page(request,room,'rent',available_rooms().filter(building = room.building),room.paid,how_to_pay = True)
 
 
 class FilterWithCurrentLocation(APIView):

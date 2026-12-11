@@ -19,6 +19,9 @@ from homepage.models import BookTour, Building, Listing, Room
 from payment import billing, mpesa, sales
 from payment.models import Bill, Product, RoomPayment
 from payment.views import send_prompt
+from trust import actions as trust
+from trust.forms import DocumentForm, ReplyForm
+from trust.models import Check
 
 from .forms import BuildingForm, HireForm, ListingForm, ReceivedForm, RoomForm
 
@@ -389,6 +392,51 @@ def feature(request, profile):
         raise Http404
     attempt(request, 'Your featured places are changed.', sales.use_place, profile, item)
     return redirect('workspace:plans')
+
+
+# ---------- Trust ----------
+@workspace
+def verification(request, profile):
+    """Sends an ID, a licence or a title deed to staff, and shows what they said."""
+    owned = [*mine(Listing, profile).exclude(category=Listing.COMMERCIAL, offer=Listing.RENT), *mine(Building, profile)]
+    properties = {f'{"building" if isinstance(item, Building) else "listing"}-{item.id}': item for item in owned}
+    if request.method == 'POST':
+        kind, item = request.POST.get('kind'), properties.get(request.POST.get('property', ''))
+        form = DocumentForm(request.POST, request.FILES)
+        if kind not in dict(Check.KINDS) or (kind == Check.TITLE) != (item is not None):
+            messages.error(request, 'Pick the property the title deed is for.')
+        elif not form.is_valid():
+            messages.error(request, first_error(form))
+        else:
+            attempt(request, 'We have your document. We usually check it within two working days.',
+                    trust.send_document, profile, kind, form.cleaned_data['document'], item)
+        return redirect('workspace:verification')
+    checks = list(profile.checks.select_related('listing', 'building'))
+    last = lambda kind, item=None: next((check for check in checks if check.kind == kind and check.item == item), None)
+    return page(
+        request, 'verification.html', profile, 'verification',
+        needed=[{'kind': kind, 'label': dict(Check.KINDS)[kind], 'check': last(kind)} for kind in trust.needed_kinds(profile)],
+        properties=[{'key': key, 'item': item, 'check': last(Check.TITLE, item)} for key, item in properties.items()])
+
+
+@workspace
+def reviews(request, profile):
+    return page(
+        request, 'workspace_reviews.html', profile, 'reviews',
+        reviews=profile.reviews.filter(hidden=False).select_related('user', 'room__building', 'listing'),
+        rating=trust.stars(profile.reviews.filter(hidden=False), 'agent_stars'))
+
+
+@workspace
+@require_POST
+def review_reply(request, profile, id):
+    form = ReplyForm(request.POST, instance=get_object_or_404(profile.reviews, id=id, hidden=False))
+    if form.is_valid():
+        form.save()
+        messages.success(request, 'Your answer shows under the review.')
+    else:
+        messages.error(request, first_error(form))
+    return redirect('workspace:reviews')
 
 
 # ---------- Hiring an agent ----------

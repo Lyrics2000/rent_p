@@ -36,6 +36,7 @@ class Agent(md.Model):
     mobile_number = models.CharField(max_length=20,help_text="agent phone number")
     email = models.EmailField(max_length=255,help_text="agent email")
     approved = models.BooleanField(default=False,help_text="if true the profile shows on the site")
+    verified_at = models.DateTimeField(blank=True,null=True,editable=False,help_text="When staff had approved all documents. Gives the verified badge")
     address = md.PointField(srid=4326,help_text="agent address",blank=True,null=True)
 
     account_number = models.CharField(max_length=30, help_text="bank account",blank=True)

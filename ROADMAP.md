@@ -18,9 +18,9 @@ Those parts are built to run on settings in `.env`, with a test mode until the r
 - [x] Featured listings and monthly plans for agents and developers
 
 ## 3. Trust
-- [ ] Verify agents and owners with ID and a licence or title deed, and show a badge
-- [ ] Reviews of agents and properties, and a way to report scam listings
-- [ ] Warn people before they pay outside the site
+- [x] Verify agents and owners with ID and a licence or title deed, and show a badge
+- [x] Reviews of agents and properties, and a way to report scam listings
+- [x] Warn people before they pay outside the site
 
 ## 4. Growth
 - [ ] Saved searches with alerts

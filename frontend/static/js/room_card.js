@@ -32,6 +32,7 @@ const RoomCard = (function () {
             <div class="room-card__media">
                 <a href="${card.url}" aria-label="View ${name}"><img src="${escapeHtml(card.photo)}" alt="${name}"></a>
                 <span class="room-card__badge">${escapeHtml(card.badge)}</span>
+                ${card.verified ? '<span class="room-card__verified"><i class="fas fa-check-circle"></i> Verified agent</span>' : ''}
                 ${heart(card)}
             </div>
             <div class="room-card__body">

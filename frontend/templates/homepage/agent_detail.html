@@ -23,11 +23,14 @@
             <img class="agent_photo" src="{% static 'images/place_holder.jpeg' %}" alt="">
             {% endif %}
             <h3>{{agent.agent_name}}</h3>
+            {% include 'badge.html' %}
+            {% include 'rating.html' %}
             <p class="agent_kind">{{agent.kind}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
             {% if agent.about %}<p>{{agent.about|linebreaksbr}}</p>{% endif %}
             <p><i class="fas fa-phone"></i> <a href="tel:{{agent.mobile_number}}">{{agent.mobile_number}}</a></p>
             <p><i class="fas fa-envelope"></i> <a class="agent_email" href="mailto:{{agent.email}}">{{agent.email}}</a></p>
             {% if agent.user_id and agent.user != user %}<a href="{% url 'bookings:conversation_about' 'agent' agent.agent_id %}" class="btn">message</a>{% endif %}
+            <p class="report-link"><a href="{% url 'trust:report' 'agent' agent.agent_id %}"><i class="fas fa-flag"></i> Report this profile</a></p>
         </div>
         <div class="box">
             <h3>Buildings</h3>
@@ -39,6 +42,13 @@
         </div>
     </div>
 </section>
+
+{% if reviews %}
+<section class="listing-detail listing-detail--reviews">
+    <h2 id="reviews">What customers say</h2>
+    {% for review in reviews %}{% include 'review_card.html' with show_item=True %}{% endfor %}
+</section>
+{% endif %}
 
 {% include './index_files/featured.html' with heading='available' %}
 

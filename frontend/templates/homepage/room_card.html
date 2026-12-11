@@ -9,6 +9,7 @@ static/js/room_card.js draws the same card for properties loaded with ajax, keep
     <div class="room-card__media">
         <a href="{{url}}" aria-label="View {{card.title}} {{card.subtitle}}"><img src="{{card.photo}}" alt="{{card.title}} {{card.subtitle}}" loading="lazy"></a>
         <span class="room-card__badge">{{badge|default:card.badge}}</span>
+        {% if card.verified %}<span class="room-card__verified"><i class="fas fa-check-circle"></i> Verified agent</span>{% endif %}
         {% if card.key in saved_keys %}
         <a class="room-card__heart is-saved" href="{{card.unsave_url}}" aria-label="Remove from saved" title="Remove from saved"><i class="fas fa-heart"></i></a>
         {% else %}

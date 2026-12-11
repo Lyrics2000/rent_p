@@ -1,0 +1,19 @@
+<article class="bill">
+    <div>
+        <h3>{{label}}</h3>
+        <p>{% if not check %}<span class="pill pill--old">Not sent yet</span>{% elif check.status == 'sent' %}<span class="pill pill--pending">Being checked</span>{% elif check.status == 'refused' %}<span class="pill pill--declined">Not accepted</span>{% elif kind == 'title' and not checked %}<span class="pill pill--pending">Changed since we checked it, send it again</span>{% else %}<span class="pill pill--confirmed">Approved</span>{% endif %}{% if check.note %} {{check.note}}{% endif %}</p>
+    </div>
+    {% if check.status != 'sent' %}
+    <details>
+        <summary class="button button--ghost">{% if check %}Send a new one{% else %}Send{% endif %}</summary>
+        <form class="pay-line" method="post" enctype="multipart/form-data" action="{% url 'workspace:verification' %}">
+            {% csrf_token %}
+            <input type="hidden" name="kind" value="{{kind}}">
+            {% if property %}<input type="hidden" name="property" value="{{property}}">{% endif %}
+            <input type="file" name="document" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Photo or PDF" required>
+            <button class="button">Send for checking</button>
+            <p>A photo or PDF, up to 10 MB. All corners and the text must be easy to read.</p>
+        </form>
+    </details>
+    {% endif %}
+</article>

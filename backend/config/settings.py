@@ -58,7 +58,8 @@ INSTALLED_APPS = [
     'rest_framework',
      'payment',
      'bookings',
-     'workspace'
+     'workspace',
+     'trust'
 ]
 
 MIDDLEWARE = [
@@ -86,6 +87,7 @@ TEMPLATES = [
             FRONTEND_DIR / 'templates' / 'payment',
             FRONTEND_DIR / 'templates' / 'bookings',
             FRONTEND_DIR / 'templates' / 'workspace',
+            FRONTEND_DIR / 'templates' / 'trust',
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -155,7 +157,8 @@ CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            'hosts': [REDIS_URL],
+            # The layer waits 5 seconds at a time for news, which is also when the Redis client gives up by itself
+            'hosts': [{'address': REDIS_URL, 'socket_timeout': 30}],
         },
     },
 }
@@ -204,6 +207,8 @@ STATIC_ROOT = os.path.join('static_cdn')
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join('media_cdn')
+# IDs and title deeds that people send. Never under MEDIA_ROOT, which everybody can read
+PRIVATE_ROOT = os.environ.get('PRIVATE_ROOT', 'private')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/3.2/ref/settings/#default-auto-field

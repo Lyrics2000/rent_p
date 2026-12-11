@@ -114,6 +114,12 @@ class Message(BaseModel):
     def __str__(self):
         return self.text[:60]
 
+    @property
+    def is_risky(self):
+        """The other side asks the customer for money, which belongs on the site."""
+        from trust.actions import asks_for_money
+        return self.sender_id != self.conversation.customer_id and asks_for_money(self.text)
+
 
 class Notification(BaseModel):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')

@@ -114,9 +114,9 @@ def form_for(slug, data=None):
 def everything(slug):
     """Every property of a category that can be shown."""
     if slug == 'rent':
-        return Room.objects.filter(approved=True, paid=False).select_related('building__l_name').order_by('id')
+        return Room.objects.filter(approved=True, paid=False).select_related('building__l_name', 'building__agent').order_by('id')
     return Listing.objects.filter(
-        category=LISTING_CATEGORIES[slug], approved=True, taken=False).select_related('l_name').order_by('-featured', 'id')
+        category=LISTING_CATEGORIES[slug], approved=True, taken=False).select_related('l_name', 'agent').order_by('-featured', 'id')
 
 
 def matching(slug, data, price=True):

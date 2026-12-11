@@ -38,6 +38,7 @@
             {% endif %}
             {% if item.booking_deposit %}
             <div data-by="other">
+            <p class="chat__warning"><i class="fas fa-exclamation-triangle"></i> Rentobay cannot get this money back for you. See the property and check who gets the money before you pay. <a href="{% url 'trust:safety' %}">Stay safe</a></p>
             <h3>{% if by_phone %}How to pay by bank or cash{% else %}How to pay the deposit{% endif %}</h3>
             <p class="terms-box">{% if item.pay_to %}{{item.pay_to|linebreaksbr}}{% else %}Ask {{agent.agent_name}} on {{agent.mobile_number}} where to send it.{% endif %}</p>
             </div>

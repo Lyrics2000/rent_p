@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="simple-page">
+    <form class="panel panel--narrow" method="post">
+        {% csrf_token %}
+        <h1>How was it?</h1>
+        <p>{{item.card.title}} {{item.card.subtitle}}</p>
+        {% include 'star_field.html' with field=form.property_stars %}
+        {% include 'star_field.html' with field=form.agent_stars %}
+        <div class="form-row"><label for="id_text">{{form.text.label}}</label>{{form.text}}{% if form.text.errors %}<p class="form-error">{{form.text.errors.0}}</p>{% endif %}</div>
+        <p class="muted">Your first name shows with the review. {{item.manager.agent_name}} can answer it.</p>
+        <button class="button" type="submit">Send review</button>
+    </form>
+</section>
+{% endblock content %}

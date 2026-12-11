@@ -129,3 +129,10 @@ class ProfileForm(SiteForm, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['mobile_number'].validators += User._meta.get_field('phone').validators
+
+    def save(self, commit=True):
+        from trust.actions import lose_badge
+        profile = super().save(commit)
+        if 'agent_name' in self.changed_data:
+            lose_badge(profile)
+        return profile

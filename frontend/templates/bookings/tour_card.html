@@ -43,10 +43,13 @@
             </details>
             <form method="post" action="{% url 'bookings:tour_update' tour.id %}" onsubmit="return confirm('Cancel this tour?')">{% csrf_token %}<button class="link-button" name="action" value="cancel">Cancel the tour</button></form>
         </div>
-        {% elif tour.item.available %}
+        {% elif tour.item.available or tour.is_past and tour.status == 'confirmed' %}
         <div class="deal__actions">
+            {% if tour.is_past and tour.status == 'confirmed' and tour.can_review %}<a class="button" href="{% if tour.room_id %}{% url 'trust:review' 'room' tour.room_id %}{% else %}{% url 'trust:review' 'listing' tour.listing_id %}{% endif %}">Write a review</a>{% endif %}
+            {% if tour.item.available %}
             <a class="button" href="{{card.book_url}}">Book it</a>
             <a class="button button--ghost" href="{{card.tour_url}}">Visit again</a>
+            {% endif %}
         </div>
         {% endif %}
     </div>

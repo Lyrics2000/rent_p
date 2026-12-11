@@ -23,6 +23,8 @@
             <img class="agent_photo" src="{% static 'images/place_holder.jpeg' %}" alt="">
             {% endif %}
             <h3>{{agent.agent_name}}</h3>
+            {% include 'badge.html' %}
+            {% if agent.review_count %}<p class="rating">{% include 'stars.html' with value=agent.rating %} {{agent.rating|floatformat:1}} from {{agent.review_count}} review{{agent.review_count|pluralize}}</p>{% endif %}
             <p class="agent_kind">{{agent.kind}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
             <p>{{agent.building_count}} building{{agent.building_count|pluralize}}, {{agent.room_count}} available room{{agent.room_count|pluralize}}{% if agent.listing_count %}, {{agent.listing_count}} for sale, land or commercial{% endif %}</p>
             <p><i class="fas fa-phone"></i> <a href="tel:{{agent.mobile_number}}">{{agent.mobile_number}}</a></p>

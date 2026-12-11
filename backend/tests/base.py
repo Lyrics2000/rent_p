@@ -38,7 +38,7 @@ class Browser(Client):
 
 
 @override_settings(
-    MEDIA_ROOT=MEDIA, CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
+    MEDIA_ROOT=MEDIA, PRIVATE_ROOT=MEDIA + '/private', CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
     CHANNEL_LAYERS={'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}},
     STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
               'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}},

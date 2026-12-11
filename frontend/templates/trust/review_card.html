@@ -1,0 +1,6 @@
+<article class="review">
+    <p class="rating">{% include 'stars.html' with value=review.property_stars %} <strong>{{review.author}}</strong></p>
+    <small>{% if review.lived_there %}Booked it{% else %}Visited it{% endif %}{% if review.room %}, {{review.room.building.building_name}} {{review.room.room_name}}{% elif show_item %}, {{review.listing}}{% endif %}, {{review.created_at|date:"F Y"}}</small>
+    {% if review.text %}<p>{{review.text|linebreaksbr}}</p>{% endif %}
+    {% if review.reply %}<blockquote><strong>{{review.agent.agent_name}}:</strong> {{review.reply|linebreaksbr}}</blockquote>{% endif %}
+</article>

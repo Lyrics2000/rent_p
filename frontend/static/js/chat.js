@@ -21,7 +21,7 @@
     function load() {
         // One at a time, so a line is never added twice
         loading = loading.then(() => {
-            const last = list.querySelector('[data-id]:last-of-type');
+            const last = [...list.querySelectorAll('[data-id]')].pop();
             return fetch(`${newsUrl}?after=${last ? last.dataset.id : 0}`)
                 .then(response => response.json())
                 .then(({messages}) => {
@@ -34,6 +34,7 @@
                         time.textContent = message.time;
                         line.append(time);
                         list.append(line);
+                        if (message.risky) list.append(document.getElementById('money-warning').content.cloneNode(true));
                     });
                     if (messages.length) toEnd();
                 });

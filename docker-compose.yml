@@ -35,6 +35,7 @@ services:
     volumes:
       - static_files:/app/static_cdn
       - ./backend/media_cdn:/app/media_cdn
+      - private_files:/app/private
     depends_on:
       db:
         condition: service_healthy
@@ -47,7 +48,7 @@ services:
       retries: 30
       start_period: 60s
 
-  # Sends the tour reminders that people asked for
+  # Sends reminders and does the other things that happen by themselves
   reminders:
     build:
       context: ./backend
@@ -59,6 +60,8 @@ services:
       DB_HOST: db
       DB_PORT: "5432"
       REDIS_URL: redis://redis:6379
+    volumes:
+      - private_files:/app/private
     init: true
     depends_on:
       backend:
@@ -78,3 +81,5 @@ services:
 volumes:
   db_data:
   static_files:
+  # IDs and title deeds that people send, only staff can open them
+  private_files:

@@ -4,3 +4,4 @@ __pycache__/
 env/
 media_cdn/
 static_cdn/
+private/

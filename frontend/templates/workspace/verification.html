@@ -1,0 +1,13 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Verification</h1>
+<p class="muted">{% if profile.verified_at %}You have the verified badge since {{profile.verified_at|date:"j F Y"}}.{% else %}Show who you are and get the verified badge. People trust it, and book sooner.{% endif %} Only our staff can open what you send. We delete each file 30 days after we checked it.</p>
+
+<h2>Your badge {% include 'badge.html' with agent=profile %}</h2>
+{% for row in needed %}{% include 'document_row.html' with label=row.label check=row.check kind=row.kind %}{% endfor %}
+
+<h2>Title deeds</h2>
+<p class="muted">Send the title deed, lease or sale agreement of a property you sell or let. Its page then says that our team saw it.</p>
+{% for row in properties %}{% include 'document_row.html' with label=row.item check=row.check kind='title' property=row.key checked=row.item.title_checked_at %}{% empty %}<p class="muted">You have no properties yet.</p>{% endfor %}
+{% endblock workspace %}

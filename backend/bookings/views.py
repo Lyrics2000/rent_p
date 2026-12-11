@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from account.models import Agent
 from payment import billing, mpesa
 from payment.views import send_prompt
+from trust.actions import can_review
 from homepage.models import BookTour, Listing, Room
 
 from . import actions
@@ -33,9 +34,12 @@ def tours(request):
     mine = request.user.tours.select_related('room__building__l_name', 'room__building__agent__user', 'listing__agent__user')
     open_tours = sorted(
         (tour for tour in mine if tour.is_open), key=lambda tour: tour.starts_at or timezone.now())
+    old_tours = [tour for tour in mine if not tour.is_open]
+    for tour in old_tours:
+        tour.can_review = tour.status == BookTour.CONFIRMED and can_review(request.user, tour.item)
     return render(request, 'tours.html', {
         'open_tours': open_tours,
-        'old_tours': [tour for tour in mine if not tour.is_open],
+        'old_tours': old_tours,
         'reminders': BookTour.REMINDERS,
     })
 
@@ -121,6 +125,8 @@ def book(request, kind, id):
 def bookings(request):
     mine = request.user.reservations.select_related(
         'room__building__l_name', 'room__building__agent__user', 'listing__agent__user', 'payment')
+    for booking in mine:
+        booking.can_review = booking.status == 'accepted' and can_review(request.user, booking.item)
     return render(request, 'bookings.html', {'reservations': mine, 'can_pay': mpesa.enabled()})
 
 
@@ -179,8 +185,8 @@ def open_chat(request, conversation):
         'conversation': conversation,
         'name': conversation.other_name(user),
         'calls': conversation.agent.mobile_number if user == conversation.customer else conversation.customer.phone,
-        'chat_messages': conversation.messages.select_related('sender') if conversation.id else [],
-        'problem': problem,
+        'chat_messages': conversation.messages.select_related('sender', 'conversation') if conversation.id else [],
+        'problem': problem, 'is_customer': user == conversation.customer,
     })
 
 
@@ -197,6 +203,7 @@ def conversation_news(request, id):
     lines = chat.messages.filter(id__gt=int(after) if after.isdigit() else 0)
     found = [
         {'id': line.id, 'text': line.text, 'mine': line.sender_id == request.user.id,
+         'risky': line.is_risky and request.user.id == chat.customer_id,
          'time': f'{timezone.localtime(line.created_at):%H:%M}'} for line in lines]
     actions.mark_read(chat, request.user)
     return JsonResponse({'messages': found})

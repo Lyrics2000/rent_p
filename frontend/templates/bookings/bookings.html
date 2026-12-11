@@ -27,6 +27,7 @@
                 {% if booking.payment %}<a href="{% url 'payment:statement' %}?property={{card.key}}"><i class="fas fa-receipt"></i> Payments</a>{% endif %}
                 {% if booking.status == 'accepted' and booking.starts_on %}<a href="{% url 'payment:bills' %}"><i class="fas fa-file-invoice"></i> Bills to pay</a>{% endif %}
             </div>
+            {% if booking.status == 'accepted' and booking.can_review %}<a class="button button--ghost" href="{% if booking.room_id %}{% url 'trust:review' 'room' booking.room_id %}{% else %}{% url 'trust:review' 'listing' booking.listing_id %}{% endif %}">Write a review</a>{% endif %}
             {% if booking.status == 'requested' and booking.payment.collected and booking.payment.status != 'paid' and can_pay %}
             <form class="pay-line" method="post" action="{% url 'payment:pay_again' booking.payment.id %}">
                 {% csrf_token %}

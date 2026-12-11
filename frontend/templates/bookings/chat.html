@@ -29,8 +29,10 @@
         <div class="chat__lines" aria-live="polite">
             {% for message in chat_messages %}
             <p class="chat__line {% if message.sender_id == user.id %}is-mine{% endif %}" data-id="{{message.id}}">{{message.text|linebreaksbr}}<small>{{message.created_at|date:"j M, H:i"}}</small></p>
+            {% if is_customer and message.is_risky %}{% include 'money_warning.html' %}{% endif %}
             {% endfor %}
         </div>
+        <template id="money-warning">{% include 'money_warning.html' %}</template>
         <form class="chat__form" method="post" action="{{request.path}}" {% if conversation.id %}data-news="{% url 'bookings:conversation_news' conversation.id %}"{% endif %}>
             {% csrf_token %}
             <p class="form-message" role="status" {% if not problem %}hidden{% endif %}>{{problem|default:""}}</p>

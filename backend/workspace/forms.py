@@ -84,6 +84,9 @@ class PropertyForm(SiteForm, forms.ModelForm):
 
 class PlacedForm(PropertyForm):
     """For things with a place of their own. The map of the page fills lat and lng."""
+    # The title deed was checked for these, so staff have to check it again when they change
+    TITLE_FIELDS = {'title_number', 'acres', 'plot_size', 'tenure', 'owner', 'lat', 'lng'}
+
     area = forms.CharField(max_length=255, label='Area or town', widget=forms.TextInput(attrs={'placeholder': 'Example: Kilimani'}))
     lat = forms.FloatField(min_value=-90, max_value=90, widget=forms.HiddenInput, error_messages={'required': 'Click the map to show where it is.'})
     lng = forms.FloatField(min_value=-180, max_value=180, widget=forms.HiddenInput, error_messages={'required': 'Click the map to show where it is.'})
@@ -99,6 +102,8 @@ class PlacedForm(PropertyForm):
         data = self.cleaned_data
         area = data['area'].strip()
         self.instance.geom = Point(data['lng'], data['lat'], srid=4326)
+        if self.TITLE_FIELDS & set(self.changed_data):
+            self.instance.title_checked_at = None
         self.instance.l_name = MapLocations.objects.filter(area_name__iexact=area).first() or MapLocations.objects.create(
             area_name=area, main_lat=str(data['lat']), main_lng=str(data['lng']))
         return super().save(commit)

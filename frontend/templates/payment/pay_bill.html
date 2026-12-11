@@ -26,6 +26,7 @@
         {% endif %}
         <details class="deal__terms" {% if not can_pay %}open{% endif %}>
             <summary>Pay by bank or cash</summary>
+            <p class="chat__warning"><i class="fas fa-exclamation-triangle"></i> Rentobay cannot get this money back for you. See the property and check who gets the money before you pay. <a href="{% url 'trust:safety' %}">Stay safe</a></p>
             <p>{% if bill.item.pay_to %}{{bill.item.pay_to|linebreaksbr}}{% else %}Ask {{agent.agent_name}} on {{agent.mobile_number}} where to pay.{% endif %}</p>
             <p>{{agent.agent_name}} marks the bill as paid when the money is in, and you get a receipt.</p>
         </details>

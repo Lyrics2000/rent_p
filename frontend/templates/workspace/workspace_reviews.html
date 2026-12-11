@@ -1,0 +1,20 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Reviews</h1>
+{% include 'rating.html' %}
+{% for review in reviews %}
+<div class="review-block" id="reviews">
+    {% include 'review_card.html' with show_item=True %}
+    <p class="rating">{% include 'stars.html' with value=review.agent_stars %} for you</p>
+    <details>
+        <summary class="link-button">{% if review.reply %}Change your answer{% else %}Answer{% endif %}</summary>
+        <form class="answer-form" method="post" action="{% url 'workspace:review_reply' review.id %}">
+            {% csrf_token %}
+            <textarea class="field field--text" name="reply" rows="3" maxlength="1000" aria-label="Your answer">{{review.reply}}</textarea>
+            <button class="button">Save</button>
+        </form>
+    </details>
+</div>
+{% empty %}<p class="muted">No reviews yet. People can write one after they visited or booked a property.</p>{% endfor %}
+{% endblock workspace %}

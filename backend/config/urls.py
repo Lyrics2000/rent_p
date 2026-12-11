@@ -11,6 +11,7 @@ urlpatterns = [
     path('',include('homepage.urls',namespace="homepage")),
     path('social-auth/', include('social_django.urls', namespace="social")),
     path('',include('bookings.urls',namespace="bookings")),
+    path('',include('trust.urls',namespace="trust")),
     path('workspace/',include('workspace.urls',namespace="workspace")),
     path('payments/',include('payment.urls',namespace="payment"))
 ]

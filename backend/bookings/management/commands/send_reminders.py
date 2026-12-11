@@ -5,10 +5,12 @@ from django.db import close_old_connections
 
 from bookings.actions import send_due_reminders
 from payment import billing, sales
+from trust.actions import ask_for_reviews, delete_old_documents
 
 # Each runs on its own, so one that fails does not stop the others
 JOBS = (
-    billing.check_waiting, billing.add_due_bills, send_due_reminders, billing.send_bill_reminders, sales.end_old_places)
+    billing.check_waiting, billing.add_due_bills, send_due_reminders, billing.send_bill_reminders, sales.end_old_places,
+    ask_for_reviews, delete_old_documents)
 
 
 class Command(BaseCommand):

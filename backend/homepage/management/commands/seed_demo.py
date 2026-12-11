@@ -16,6 +16,7 @@ from django.utils import timezone
 from account.models import Agent, User
 from homepage.demo_people import PROFILES, create_people, create_profiles
 from homepage.demo_plots import draw_plot
+from trust.demo import create_trust
 from homepage.models import (
     Booking, BookingRequest, Building, BuildingMorePic, Listing, ListingPhoto, MapLocations,
     Room, RoomMorePic, SavedRooms, Service, SlidingImages,
@@ -379,6 +380,7 @@ class Command(BaseCommand):
             self.create_payments()
             self.create_people()
             self.create_bills()
+            create_trust()
         self.stdout.write(f'Demo data: {len(rooms)} available rooms added, {listings} listings for sale, land and commercial.')
 
     def copy_photos(self):
