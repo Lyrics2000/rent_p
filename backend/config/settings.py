@@ -2,6 +2,8 @@
 from pathlib import Path
 import os
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -16,9 +18,23 @@ FRONTEND_DIR = Path(os.environ.get('FRONTEND_DIR', BASE_DIR.parent / 'frontend')
 SECRET_KEY = os.environ['SECRET_KEY']
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True').lower() == 'true'
+DEBUG = os.environ.get('DEBUG', 'False').lower() == 'true'
+if not DEBUG and SECRET_KEY.startswith('change-me'):
+    raise ImproperlyConfigured('Set SECRET_KEY in .env to a long random string before going live.')
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '.herokuapp.com,127.0.0.1,localhost').split(',')
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
+
+# Address of the site. Links in emails start with it. An https address also turns on the secure settings below.
+SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')
+if SITE_URL.startswith('https://'):
+    # nginx passes on how the visitor reached the site
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    CSRF_TRUSTED_ORIGINS = [SITE_URL]
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'  # the maps need to know the site
+
 
 
 # Application definition
@@ -35,14 +51,11 @@ INSTALLED_APPS = [
     'django.contrib.gis',
 
 
-    'djgeojson',
-
     'channels',
     'homepage',
     'account',
     'leaflet',
     'rest_framework',
-     'rest_framework_gis',
      'payment',
      'bookings',
      'workspace'
@@ -83,6 +96,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'homepage.context_processors.saved_rooms',
                 'bookings.context_processors.unread',
+                'homepage.context_processors.contact',
             ],
         },
     },
@@ -93,8 +107,6 @@ ASGI_APPLICATION = 'config.asgi.application'
 
 # add this
 AUTHENTICATION_BACKENDS = [
-    'social_core.backends.linkedin.LinkedinOAuth2',
-    'social_core.backends.instagram.InstagramOAuth2',
     'social_core.backends.facebook.FacebookOAuth2',
     'django.contrib.auth.backends.ModelBackend',
 ]
@@ -103,13 +115,6 @@ SOCIAL_AUTH_FACEBOOK_KEY = os.environ.get('SOCIAL_AUTH_FACEBOOK_KEY', '')       
 SOCIAL_AUTH_FACEBOOK_SECRET = os.environ.get('SOCIAL_AUTH_FACEBOOK_SECRET', '')
 # Database
 # https://docs.djangoproject.com/en/3.2/ref/settings/#databases
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
 
 DATABASES = {
     'default': {
@@ -121,13 +126,6 @@ DATABASES = {
         'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
-
-
-# steps
-# utilize
-# payment shoud dissapear
-
-
 
 
 # Password validation
@@ -149,11 +147,15 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+REDIS_URL = os.environ.get('REDIS_URL', 'redis://localhost:6379')
+CACHES = {
+    'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': REDIS_URL + '/1'},
+}
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
         'CONFIG': {
-            "hosts": [os.environ.get('REDIS_URL', 'redis://localhost:6379')],
+            'hosts': [REDIS_URL],
         },
     },
 }
@@ -166,8 +168,6 @@ LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Africa/Nairobi'
 
 USE_I18N = True
-
-USE_L10N = True
 
 USE_TZ = True
 
@@ -218,12 +218,17 @@ EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_PORT = 587
 EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'webmaster@localhost'
-# Links in emails that are sent without a visitor on the site, such as tour reminders
-SITE_URL = os.environ.get('SITE_URL', 'http://localhost:8000').rstrip('/')
+# Where the messages of the contact page go, and what that page shows. Empty ones are left out.
+CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', '')
+CONTACT_PHONE = os.environ.get('CONTACT_PHONE', '')
+CONTACT_ADDRESS = os.environ.get('CONTACT_ADDRESS', '')
 
-
-
-
-
-VASPRO_API  = os.environ.get('VASPRO_API', '')
-
+# Errors go to the log of the container, also when DEBUG is off
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {'line': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'}},
+    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'line'}},
+    'root': {'handlers': ['console'], 'level': 'INFO'},
+    'loggers': {'django': {'handlers': ['console'], 'level': 'INFO', 'propagate': False}},
+}

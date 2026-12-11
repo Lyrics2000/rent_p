@@ -14,6 +14,7 @@ from .models import (
     MapLocations,
     Coordinated,
     Service,
+    ContactMessage,
     County,
     Listing,
     ListingPhoto
@@ -97,3 +98,10 @@ class ListingAdmin(ApprovalAdmin,LeafletGeoAdmin):
 
 
 admin.site.register(Listing,ListingAdmin)
+
+
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ['name','email','phone','message','created_at','answered']
+    list_filter = ['answered']
+    list_editable = ['answered']

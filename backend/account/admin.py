@@ -8,6 +8,7 @@ class UserAdmin(admin.ModelAdmin):
     list_display = ['email', 'name', 'role', 'country', 'newsletter', 'is_active', 'date_joined']
     list_filter = ['role', 'newsletter', 'is_active', 'country']
     search_fields = ['email', 'name', 'phone']
+    exclude = ['password']  # people set their own, with Forgot password
 
 
 class AgentAdmin(LeafletGeoAdmin):

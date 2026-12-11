@@ -1,18 +1,11 @@
 # from django.db import models
 import datetime
-from email.charset import BASE64
-from operator import mod
-from pyexpat import model
 import random
 import os
-from statistics import mode
-from urllib import request
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 from django.shortcuts import reverse
 from account.models import User,Agent
-from location_field.models.plain import PlainLocationField
-from djgeojson.fields import PolygonField
 from django.contrib.gis.db import models
 
 
@@ -638,8 +631,16 @@ class Coordinated(models.Model):
         return str(self.map_frame)
 
 
+class ContactMessage(BaseModel):
+    """What someone wrote on the contact page."""
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    phone = models.CharField(max_length=20,blank=True)
+    message = models.TextField(max_length=3000)
+    answered = models.BooleanField(default=False)
 
+    class Meta:
+        ordering = ['answered','-id']
 
-
-
-
+    def __str__(self):
+        return f"{self.name}, {self.created_at:%d %B %Y}"

@@ -1,4 +1,10 @@
+from django.conf import settings
+
 from .models import SavedRooms
+
+
+def contact(request):
+    return {'contact': {'email': settings.CONTACT_EMAIL, 'phone': settings.CONTACT_PHONE, 'address': settings.CONTACT_ADDRESS}}
 
 
 def saved_rooms(request):

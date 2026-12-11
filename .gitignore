@@ -3,3 +3,4 @@ env/
 __pycache__/
 *.pyc
 backend/media_cdn/demo/
+backend/static_cdn/

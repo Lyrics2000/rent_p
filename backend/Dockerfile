@@ -1,11 +1,11 @@
-FROM python:3.9-slim-bookworm
+FROM python:3.12-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# GDAL, GEOS and PROJ are needed by GeoDjango; build-essential compiles python-Levenshtein.
+# GDAL, GEOS and PROJ are needed by GeoDjango.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gdal-bin libgeos-dev build-essential \
+    && apt-get install -y --no-install-recommends gdal-bin libgeos-dev \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

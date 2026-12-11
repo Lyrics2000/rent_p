@@ -1,42 +1,20 @@
-from django.db.models import fields
 from rest_framework import serializers
-from rest_framework_gis.serializers import GeoFeatureModelSerializer
-from .models import (
-    Room,
-    Building,
-    Listing,
-    Coordinated
-)
 
-class BuildingSerializer(GeoFeatureModelSerializer):
-    class Meta:
-        model = Building
-        geo_field = "geom"
-        fields = '__all__'
+from .models import Listing, Room
 
+
+# Only what a card shows. The other columns hold things like the owner's account number.
 class RoomSerializer(serializers.ModelSerializer):
-    location_name = serializers.CharField(source='building.location_name',read_only=True)
     card = serializers.ReadOnlyField()
 
     class Meta:
         model = Room
-        depth = 1
-        fields = '__all__'
+        fields = ['id', 'card']
+
 
 class ListingSerializer(serializers.ModelSerializer):
     card = serializers.ReadOnlyField()
 
     class Meta:
         model = Listing
-        fields = ['id','card']
-
-
-
-class CoordinatedSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Coordinated
-        depth = 1
-        fields = '__all__'
-
-
-
+        fields = ['id', 'card']

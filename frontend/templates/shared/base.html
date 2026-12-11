@@ -30,7 +30,7 @@
 
 <header>
 
-    <a href="#" class="logo">
+    <a href="/" class="logo" aria-label="Rentobay home">
         <img src="{% static '/images/background.png' %}" alt="">
     </a>
 
@@ -53,7 +53,7 @@
             <li><a href="{% url 'homepage:listing_listview' %}">For rent</a></li>
             <li><a href="{% url 'homepage:listings' 'sale' %}">For sale</a></li>
             <li><a href="{% url 'homepage:listings' 'land' %}">Land</a></li>
-            <li><a href="#contact">contact</a></li>
+            <li><a href="{% url 'homepage:contact' %}">contact</a></li>
             
         </ul>
         

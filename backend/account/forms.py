@@ -1,5 +1,7 @@
 from django import forms
+from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.password_validation import validate_password
+from django.db.models import Q
 from django.utils import timezone
 
 from .models import Agent, User
@@ -69,6 +71,13 @@ class SignUpForm(SiteForm, forms.ModelForm):
         user.terms_version = TERMS_VERSION
         user.save()
         return user
+
+
+class ForgotPasswordForm(PasswordResetForm):
+    def get_users(self, email):
+        """Also people who never confirmed their email. Not accounts that staff closed."""
+        users = User.objects.filter(Q(is_active=True) | Q(email_confirmed_at=None), email__iexact=email)
+        return [user for user in users if user.has_usable_password()]
 
 
 class SettingsForm(SiteForm, forms.ModelForm):

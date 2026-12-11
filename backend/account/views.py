@@ -14,7 +14,8 @@ from django.utils.encoding import force_bytes
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
 
 from homepage.common.SendEmailThread import SendEmailThread
-from .forms import SettingsForm, SignInForm, SignUpForm
+from .forms import ForgotPasswordForm, SettingsForm, SignInForm, SignUpForm
+from .limits import MINUTES_15, client_ip, forget, too_many
 from .models import User
 from .token import account_activation_token
 
@@ -60,9 +61,15 @@ def index(request):
     form = SignInForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
         email, password = form.cleaned_data['email'], form.cleaned_data['password']
+        who = f'{email}:{client_ip(request)}'
+        if too_many('sign-in', who, 10, MINUTES_15) or too_many('sign-in', client_ip(request), 100, MINUTES_15):
+            form.add_error(None, 'Too many tries. Wait 15 minutes, or reset your password.')
+            return render(request, 'signin.html', {
+                'form': form, 'next': next_page(request), 'facebook': bool(settings.SOCIAL_AUTH_FACEBOOK_KEY)}, status=429)
         account = User.objects.filter(email__iexact=email).first()
         user = authenticate(request, username=account.email if account else email, password=password)
         if user is not None:
+            forget('sign-in', who)
             login(request, user)
             return redirect(next_page(request) or home_of(user))
         if account and not account.is_active and not account.email_confirmed_at and account.check_password(password):
@@ -79,6 +86,8 @@ def signup(request):
     role = request.GET.get('as')
     form = SignUpForm(request.POST or None, initial={'role': role if role in dict(User.ROLES) else User.CUSTOMER})
     if request.method == 'POST' and form.is_valid():
+        if too_many('sign-up', client_ip(request), 20):
+            return render(request, 'too_many.html', status=429)
         user = form.save()
         send_confirmation(request, user)
         return render(request, 'send_email_user.html', {'email': user.email})
@@ -94,6 +103,14 @@ ROLE_CARDS = [
 ]
 
 
+def confirm(user):
+    user.is_active = True
+    user.email_confirmed_at = timezone.now()
+    user.save()
+    if user.role != User.CUSTOMER:
+        user.open_profile()
+
+
 def activate_account(request, uidb64, token):
     try:
         user = User.objects.get(pk=urlsafe_base64_decode(uidb64).decode())
@@ -102,11 +119,7 @@ def activate_account(request, uidb64, token):
     if user is None or user.email_confirmed_at or not account_activation_token.check_token(user, token):
         return render(request, 'invalid_link.html', status=400)
 
-    user.is_active = True
-    user.email_confirmed_at = timezone.now()
-    user.save()
-    if user.role != User.CUSTOMER:
-        user.open_profile()
+    confirm(user)
     login(request, user, backend=PASSWORD_LOGIN)
     return render(request, 'your_account_activated.html', {'home': home_of(user)})
 
@@ -130,12 +143,15 @@ def privacy(request):
 
 
 class ForgotPassword(auth_views.PasswordResetView):
+    form_class = ForgotPasswordForm
     template_name = 'forgot_password.html'
     email_template_name = 'reset_password_email.html'
     subject_template_name = 'reset_password_subject.txt'
     success_url = reverse_lazy('account:forgot_password_sent')
 
     def form_valid(self, form):
+        if too_many('reset', form.cleaned_data['email'], 5) or too_many('reset', client_ip(self.request), 30):
+            return render(self.request, 'too_many.html', status=429)
         try:
             return super().form_valid(form)
         except (OSError, SMTPException) as error:
@@ -149,5 +165,8 @@ class ResetPassword(auth_views.PasswordResetConfirmView):
     success_url = reverse_lazy('account:sign_in')
 
     def form_valid(self, form):
+        response = super().form_valid(form)
+        if not self.user.email_confirmed_at:  # opening the link from the email confirms the address
+            confirm(self.user)
         messages.success(self.request, 'Your password is changed. Sign in with the new one.')
-        return super().form_valid(form)
+        return response

@@ -1,3 +1,4 @@
+import datetime
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
@@ -72,8 +73,8 @@ def tour_calendar(request, id):
     tour = get_object_or_404(BookTour, Q(user=request.user) | Q(room__building__agent__user=request.user) | Q(listing__agent__user=request.user), id=id)
     if not tour.starts_at:
         raise Http404
-    write = lambda moment: moment.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
-    escape = lambda text: text.replace('\\', '\\\\').replace(';', '\;').replace(',', '\\,').replace('\r', '').replace('\n', '\\n')
+    write = lambda moment: moment.astimezone(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    escape = lambda text: text.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\r', '').replace('\n', '\\n')
     lines = [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rentobay//Tours//EN', 'BEGIN:VEVENT',
         f'UID:tour-{tour.id}@rentobay', f'DTSTAMP:{write(timezone.now())}', f'DTSTART:{write(tour.starts_at)}', 'DURATION:PT1H',

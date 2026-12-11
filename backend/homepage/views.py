@@ -1,25 +1,23 @@
-
-import json
+import logging
 import threading
-import requests
-# from django.contrib.gis.geos import Polygon
-from fuzzywuzzy import fuzz
 
+import requests
+from django.conf import settings
+
+
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
-from account.models import  Agent,User
-from django.views.decorators.csrf import csrf_exempt
+from django.http import Http404, JsonResponse
+from account.limits import client_ip, too_many
+from account.models import Agent,User
 from django.db.models import Count,Q
 
-from django.forms.models import model_to_dict
-from django.http import JsonResponse
-from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
-from homepage.common.CallGlovo import CallGlovo
-from homepage.common.CallLeafet import GetLeafletDate, find_area
+from homepage.common.CallLeafet import find_area
 from homepage.common.SendEmailThread import SendEmailThread
 
 from homepage.common.sendsms import sendSms
@@ -27,20 +25,21 @@ from homepage.sendEmailT import SendEmailKanzi
 
 from bookings.actions import NotPossible, book_tour, name_of
 from bookings.forms import TourForm
+from bookings.models import Reservation
 from payment.models import RoomPayment
 from payment.statement import customer_properties
 
-from .models import Building, BuildingMorePic, Coordinated, County, Listing, MapLocations, Room, RoomMorePic, SavedRooms, Service, SlidingImages
-from .property_search import CATEGORIES, LISTING_CATEGORIES, category_of, everything, form_for, inside, matching, only_saved, slider
-from .serializers import BuildingSerializer, CoordinatedSerializer, ListingSerializer, RoomSerializer
+from .forms import ContactForm
+from .models import Building, BuildingMorePic, County, Listing, Room, RoomMorePic, SavedRooms, Service, SlidingImages
+from .property_search import CATEGORIES, LISTING_CATEGORIES, category_of, everything, form_for, inside, near, matching, only_saved, slider
+from .serializers import ListingSerializer, RoomSerializer
 
-from django.core.mail import EmailMultiAlternatives
 from django.template.loader import get_template
-from django.template import Context
-from shapely.geometry import Point, Polygon 
 
 
-# Create your views here.
+logger = logging.getLogger(__name__)
+
+
 def home_extras():
     """The search form of the home page, and its row of land, homes for sale and commercial space."""
     listings = Listing.objects.filter(approved = True,taken = False,featured = True).select_related('l_name').order_by('id')
@@ -53,95 +52,12 @@ def home_extras():
 
 
 def index(request):
-
-    if request.user.is_authenticated:
-            all_room =  Room.objects.filter(approved = True,paid = False).order_by('-featured','id')
-            user_obj =  User.objects.get(id = request.user.id)
-            all_sliding =  SlidingImages.objects.first()
-            all_room_pic =  RoomMorePic.objects.all()
-            all_room_pic_count =  RoomMorePic.objects.count()
-            saved_rentals =  SavedRooms.objects.filter(user =  user_obj,liked=True)
-            print(saved_rentals)
-            empty_list = []
-            if saved_rentals:
-               
-                for j in  all_room:
-                    try:
-                        sv = SavedRooms.objects.get(user =  user_obj,liked=True,room__id = j.id)
-                       
-                        dicti = {}
-                        dicti['room'] = j
-                        dicti['saved'] = True
-                        empty_list.append(dicti)
-                    except SavedRooms.DoesNotExist:
-                        dicti = {}
-                        dicti['room'] = j
-                        dicti['saved'] = False
-                        empty_list.append(dicti)
-
-
-
-                    
-
-
-                
-                            
-                       
-
-            else:
-                for i in  all_room:
-                        dicti = {}
-                        dicti['room'] = i
-                        dicti['saved'] = False
-                        empty_list.append(dicti)
-
-            print(empty_list)
-
-
-                    
-            
-            # get current ip
-            
-            context = {
-                'rooms' :  empty_list[:6],
-                'sliding' :  all_sliding,
-                'all_room_pic_count' : all_room_pic_count,
-                'all_room_pic' : all_room_pic,
-                'saved_rentals':saved_rentals,
-                'services' : Service.objects.filter(active=True),
-                **home_extras()
-                
-            }
-            return render(request,'index.html',context)
-
-
-    all_room =  Room.objects.filter(approved = True,paid = False).order_by('-featured','id')
-    all_sliding =  SlidingImages.objects.first()
-    all_room_pic =  RoomMorePic.objects.all()
-    all_room_pic_count =  RoomMorePic.objects.count()
-    # get current ip
-    empty_list= []
-    for i in  all_room:
-                dicti = {}
-                dicti['room'] = i
-                dicti['saved'] = False
-                empty_list.append(dicti)
-
-    print(empty_list)
-
-
-    
-    context = {
-        'rooms' :  empty_list[:6],
-        'sliding' :  all_sliding,
-        'all_room_pic_count' : all_room_pic_count,
-        'all_room_pic' : all_room_pic,
-        'saved_rentals':None,
-        'services' : Service.objects.filter(active=True),
+    return render(request,'index.html',{
+        'rooms':for_cards(available_rooms().order_by('-featured','id')[:6]),
+        'sliding':SlidingImages.objects.first(),
+        'services':Service.objects.filter(active=True),
         **home_extras()
-        
-    }
-    return render(request,'index.html',context)
+    })
 
 
 def for_cards(*groups):
@@ -151,6 +67,22 @@ def for_cards(*groups):
 
 def available_rooms():
     return Room.objects.filter(approved = True,paid = False).select_related('building__l_name')
+
+
+def contact_page(request):
+    user = request.user
+    known = {'name':user.name,'email':user.email,'phone':user.phone} if user.is_authenticated else None
+    form = ContactForm(request.POST or None,initial = known)
+    if request.method == "POST" and form.is_valid():
+        if too_many('contact',client_ip(request),5):
+            form.add_error(None,'You have sent several messages already. Please try again in an hour.')
+        else:
+            note = form.save()
+            if settings.CONTACT_EMAIL:
+                SendEmailThread(email=settings.CONTACT_EMAIL,subject="Message from the contact page",message=f"{note.name}, {note.email} {note.phone}\n\n{note.message}").start()
+            messages.success(request,'Thank you. We have your message and will answer by email.')
+            return redirect('homepage:contact')
+    return render(request,'contact.html',{'form':form})
 
 
 def services_page(request):
@@ -211,7 +143,7 @@ def map_search_view(request):
             location = ''
             area = find_area("Kenya")
     except requests.RequestException as error:
-        print("map lookup failed",error)
+        logger.warning("Map lookup failed: %s",error)
         if location:
             formatted = "Map search is not available right now, please try again"
         location = ''
@@ -236,54 +168,21 @@ def map_search_view(request):
     return render(request,'map_edited.html',context)
 
 
-class GetBUildingAPIVIEW(APIView):
-    def get(self, request):
-        buidlings = Building.objects.all()
-        print(buidlings)
-        # the many param informs the serializer that it will be serializing more than a single article.
-        serializer = BuildingSerializer(buidlings,many = True)
-        return Response(serializer.data)
-
-
-    def post(self,request):
-        id =  request.data['id']
-        print("the id",id)
-        buidlings = Building.objects.get(id = int(id))
-        print("building d",buidlings)
-        # the many param informs the serializer that it will be serializing more than a single article.
-        serializer = BuildingSerializer(buidlings)
-        return Response(serializer.data)
-
-
-
 class GetRoomAl(APIView):
-    def get(self,request):
-        criteria = request.query_params
-        print(criteria)
-        all_roomms = Room.objects.filter(approved = True,paid = False)
-        room_serializer =  RoomSerializer(all_roomms,many = True)
-        return Response(room_serializer.data)
-
-
+    """The properties of one category in the searched place, for the map."""
     def post(self,request):
         data = request.data
         category = category_of(data)
-        box = [data['xminm'],data['xmaxm'],data['yminm'],data['ymaxm']]
-        return cards_response(category,inside(matching(category,data),data['criteria_location'],box))
+        try:
+            box = [float(data[edge]) for edge in ('xminm','xmaxm','yminm','ymaxm')]
+        except (KeyError,ValueError):
+            return Response({"error":"The edges of the map are missing"},status = 400)
+        return cards_response(category,inside(matching(category,data),data.get('criteria_location',''),box))
 
 
 def cards_response(category,items):
     serializer = RoomSerializer if category == 'rent' else ListingSerializer
     return Response(serializer(items,many = True).data)
-
-
-class GetRoom(APIView):
-    def get(self, request):
-        rooms = Room.objects.filter(approved = True,paid = False)
-        # the many param informs the serializer that it will be serializing more than a single article.
-        serializer = RoomSerializer(rooms, many=True)
-        return Response(serializer.data)
-
 
 
 class FilterRoom(APIView):
@@ -317,8 +216,6 @@ def room_detailed_page(request,id):
     other_images =  RoomMorePic.objects.filter(room_id =  all_rooms)
     all_rooms_b =  Room.objects.filter(approved = True,paid = False)
     
-    print(model_to_dict(all_rooms))
-    
     context = {
         'rooms_data' :all_rooms,
         'other_images':other_images,
@@ -327,12 +224,6 @@ def room_detailed_page(request,id):
       
     }
     return render(request,'room_detailed.html',context)
-
-
-def request_booking(request,room_id,agent_id,user_id):
-    return render(request,'booking_request.html')
-
-
 
 
 def listing_listview(request,category='rent'):
@@ -392,6 +283,9 @@ def book_visit(request,item):
         if not form.is_valid():
             return JsonResponse({"error":next(iter(form.errors.values()))[0]},status = 400)
         data = form.cleaned_data
+        # Each request sends an SMS and an email
+        if too_many('tour',client_ip(request),20) or too_many('tour',data['phone'],10):
+            return JsonResponse({"error":"That is a lot of requests. Please try again in an hour, or call the agent."},status = 429)
         try:
             tour = book_tour(item,data['starts_at'],data['phone'],data['email'],user)
         except NotPossible as problem:
@@ -406,9 +300,7 @@ def book_visit(request,item):
 
 
 def set_room_saved(user,room_id,liked):
-    obj,created = SavedRooms.objects.get_or_create(room = Room.objects.get(id = room_id),user = user)
-    obj.liked = liked
-    obj.save()
+    SavedRooms.objects.update_or_create(room = get_object_or_404(Room,id = room_id),user = user,defaults = {'liked':liked})
 
 
 def render_saved_rooms(request):
@@ -454,379 +346,71 @@ def listing_save(request,id,liked=True):
 
 
 @login_required(login_url="account:sign_in")
-def book_room_payment(request,id):
-
-    specific_room =  Room.objects.get(id =  id)
-
-    context = {
-        'specific_room':specific_room
-    }
-    
-    return render(request,'payment_page.html',context)
-
-
-@login_required(login_url="account:sign_in")
-def payment_waiting(request):
-    return render(request,'payment_waiting.html')
-
-@login_required(login_url="account:sign_in")
 def paid_rooms(request):
     return render(request,'paid_rooms.html',{'entries':customer_properties(request.user)})
 
 
 
 @login_required(login_url="account:sign_in")
-def payment_Processing(request):
-    return render(request,'payment_proccessing_c2b.html')
-
-@login_required(login_url="account:sign_in")
 def room_detailed_page_paid(request,id):
-    
-    all_rooms =  Room.objects.get(id = id )
-    other_images =  RoomMorePic.objects.filter(room_id =  all_rooms)
-    all_rooms_b =  Room.objects.filter(approved = True,paid = False)
-    
-    print(model_to_dict(all_rooms))
-    
-    context = {
-       
-        'rooms_data' :all_rooms,
-        'other_images':other_images,
-        'all_rooms':all_rooms_b
-
-      
-    }
-    return render(request,'room_detailed_paid.html',context)
-
-# reviews
-# responsive out scroller  and no of images to scrooll,the image should reduce
-# paginations on site ..
-
-
-class SendHTML(APIView):
-    def post(self,request):
-        plaintext = str(request.data)
-        htmly     = get_template('app.html')
-
-        fname =  request.data['fname']
-        lname =  request.data['lname']
-        sname =  request.data['sname']
-        dob =  request.data['dob']
-        gender =  request.data['gender']
-        knwo_abt_kanzi =  request.data['knwo_abt_kanzi']
-        gade_intrested = request.data['gade_intrested']
-        email_address =  request.data['email_address']
-        contact_info = request.data['contact_info']
-        person_inquiring =  request.data['person_inquiring']
-        physical_address =  request.data['physical_address']
-        mobile_number =  request.data['mobile_number']
-        current_school =  request.data['current_school']
-
-        d = {"fname":fname,
-        "lname":lname,
-        "sname":sname,
-        "dob":dob,
-        "gender":gender,
-        "knwo_abt_kanzi":knwo_abt_kanzi,
-        "gade_intrested":gade_intrested,
-        "email_address":email_address,
-        "contact_info":contact_info,
-        "person_inquiring":person_inquiring,
-        "physical_address":physical_address,
-        "mobile_number":mobile_number,
-        "current_school":current_school
-
-        }
-
-        print(d)
-
-        SendEmailKanzi("Student Admission","thomasambetsa@gmail.com","admin@kanzischool.sc.ke",d,htmly,plaintext).start()
-
-        return Response({"success":True})
-
-
-
-
-
-class SendContactMail(APIView):
-    def post(self,request):
-        plaintext = str(request.data)
-        htmly     = get_template('app_copy.html')
-
-        name =  request.data['name']
-        email =  request.data['email']
-        message =  request.data['message']
-        subject =  request.data['subject']
-    
-        d = {"fname":name,
-        "email":email,
-        "message":message,
-     
-        }
-
-        print(d)
-
-        SendEmailKanzi(f"Inquiry {subject}","thomasambetsa@gmail.com","admin@kanzischool.sc.ke",d,htmly,plaintext).start()
-        return Response({"success":True})
-
-class SendContactAdminMail(APIView):
-    def post(self,request):
-        plaintext = str(request.data)
-        htmly     = get_template('app_copy.html')
-
-        name =  request.data['name']
-        email =  request.data['email']
-        message =  request.data['message']
-        subject =  request.data['subject']
-    
-        d = {"fname":name,
-        "email":email,
-        "message":message,
-     
-        }
-
-        print(d)
-
-        SendEmailKanzi(f"Inquiry {subject}","thomasambetsa@gmail.com","admin@ghecko.africa",d,htmly,plaintext).start()
-        return Response({"success":True})
-
-@login_required(login_url="account:sign_in")
-def map_search_view_authenticated(request):
-    
-    if request.is_ajax and request.method == "POST":
-        user_obj =  User.objects.get(id =  request.user.id)
-        sv = SavedRooms.objects.filter(user =  user_obj,liked=True)
-       
-     
-        location =  request.POST.get("location_search")
-        building =  request.POST.get('building')
-        if(building  == "building"):
-            print("checking 1")
-          
-            
-            all_rooms =  Room.objects.filter(approved = True,paid = False,building__building_name =location )
-            context= {
-
-                'saved_room':sv,
-                'type': building,
-                'criteria_mk' : location,
-                'formatted' : f"Search for : {location}",
-                'all_rooms'  : all_rooms
-            }
-            
-            return render(request,'map.html',context)
-
-        elif (building  == "location"):
-            print("checking 2")
-            all_rooms =  Room.objects.filter(approved = True,paid = False,building__building_name = location )
-            context= {
-                'saved_room':sv,
-                'type': building,
-                'criteria_mk' : location,
-                'formatted' : f"Search for : {location}",
-                'all_rooms'  : all_rooms
-            }
-            
-            return render(request,'map.html',context)
-    all_rooms =  Room.objects.filter(approved = True,paid = False)
-
-    context= {
-        'saved_room':sv,
-        'rooms' :  all_rooms
-    }
-    
-    return render(request,'fullmap.html',context)
-
-
-
-class PostLocationCoordinates(APIView):
-    def get(self,request):
-        all_roomms = Coordinated.objects.all()
-        print(all_roomms)
-        room_serializer =  CoordinatedSerializer(all_roomms,many = True)
-        return Response(room_serializer.data)
-
-
-    def post(self,request):
-        data =  request.data
-        features_name = data['features'][0]['properties']['NAME']
-        mail_lat = data['features'][0]['properties']['main_lat']
-        main_lng = data['features'][0]['properties']['main_lng']
-
-        coordinates = data['features'][0]['geometry']['coordinates']
-
-        obj,created = MapLocations.objects.get_or_create(area_name = features_name )
-        obj.main_lat = mail_lat
-        obj.main_lng = main_lng
-        obj.save()
-
-        for i in coordinates:
-            
-            for k in i:
-                print(k)
-                Coordinated.objects.create(
-                    map_frame = obj,
-                    lat = k[1],
-                    lng = k[0]
-
-                )
-
-
-
-        
-     
-        return Response({"success":"ok"})
-
-
-
-
-class CallGlovoAPiview(APIView):
-    def post(self,request):
-        data =  request.data['name']
-        app = CallGlovo(data)
-        resp =  app.request_data()
-        return Response(resp)
-
+    """Has the account number to pay to, so only the customer, the manager and staff can open it."""
+    room = get_object_or_404(Room.objects.select_related('building__agent','building__owned_by'),id = id)
+    user = request.user
+    people = [profile.user_id for profile in (room.building.agent,room.building.owned_by) if profile]
+    customer = room.payments.filter(user = user,status = RoomPayment.PAID).exists() or room.reservations.filter(user = user,status = Reservation.ACCEPTED).exists()
+    if not (customer or user.is_staff or user.id in people):
+        return redirect(room.get_absolute_url())
+    return render(request,'room_detailed_paid.html',{
+        'rooms_data':room,
+        'other_images':RoomMorePic.objects.filter(room_id = room),
+        'all_rooms':available_rooms()
+    })
 
 
 class FilterWithCurrentLocation(APIView):
-    def get(self,request):
-        criteria = request
-        print(criteria)
-        all_roomms = Room.objects.filter(approved = True,paid = False)
-        room_serializer =  RoomSerializer(all_roomms,many = True)
-        return Response(room_serializer.data)
+    """Rooms around the visitor, the closest first."""
+    def post(self,request):
+        try:
+            lat,lng = float(request.data['lat']),float(request.data['lon'])
+        except (KeyError,TypeError,ValueError):
+            return Response({"error":"Your location is missing"},status = 400)
+        return cards_response('rent',near(matching('rent',request.data),lat,lng))
 
+
+# ---------- Forms of the Kanzi school website, which sends its enquiries through this server ----------
+class SchoolFormThrottle(AnonRateThrottle):
+    rate = '10/hour'
+
+
+class SchoolForm(APIView):
+    throttle_classes = [SchoolFormThrottle]
+    template = 'app_copy.html'
+    receiver = 'admin@kanzischool.sc.ke'
+    fields = ['name','email','message','subject']
 
     def post(self,request):
-        room_type = request.data['room_type']
-      
+        missing = [name for name in self.fields if name not in request.data]
+        if missing:
+            return Response({"error":f"Missing: {', '.join(missing)}"},status = 400)
+        data = {name:str(request.data[name])[:5000] for name in self.fields}
+        SendEmailKanzi(self.subject(data),settings.DEFAULT_FROM_EMAIL,self.receiver,{**data,"fname":data.get('fname',data.get('name'))},get_template(self.template),str(data)).start()
+        return Response({"success":True})
+
+    def subject(self,data):
+        return f"Inquiry {data['subject']}".replace('\n',' ').replace('\r',' ')[:150]
 
 
-        if room_type == "RM":
-                    criteria_location =  request.data['criteria_location']
-                    print(criteria_location)
-                    area = find_area(criteria_location)
-                    if area is None:
-                        return Response([])
-                    boundingbox = area['boundingbox']
-                    xminn =  float(boundingbox[0])
-                    xmaxx =  float(boundingbox[1])
-                    yminn =  float(boundingbox[2])
-                    ymaxx =  float(boundingbox[3])
-                  
+class SendHTML(SchoolForm):
+    template = 'app.html'
+    fields = ['fname','lname','sname','dob','gender','knwo_abt_kanzi','gade_intrested','email_address','contact_info','person_inquiring','physical_address','mobile_number','current_school']
 
-                    bbbox = (float(xminn),float(yminn),float(ymaxx),float(xmaxx))
-
-                    pp =  Polygon.from_bounds(xmin=float(xminn),ymin=float(yminn),xmax=float(xmaxx),ymax=float(ymaxx))
-                    print("oo",pp)
-                    print("xmin",xminn)
-                    print("lloo",json.loads(json.dumps((criteria_location))))
-
-                    building_filter  = Building.objects.all()
-                    print("buiding filter",building_filter)
-            
-
-                    rms =  Room.objects.filter(approved = True,paid = False)
-                    empty_list = []
-                    for i in rms:
-                        for j in building_filter:
-                            point = Point(j.geom.y,j.geom.x)
-                            print("point",point)
-                            if(pp.contains(point)):
-                                if(i.building.id) == j.id:
-
-                                    point = Point(j.geom.x,j.geom.y)
-                        # if i.building.l_name:
-                        #     ratio = fuzz.partial_ratio(i.building.l_name.area_name.lower(),criteria_location.lower())
-                        #     if (ratio >=70):
-                                    print("jgeom",j.geom.x,j.geom.y)
-                                    empty_list.append(i)
-
-                    print(empty_list)
-                    room_serializer =  RoomSerializer(empty_list,many = True)
-                    return Response(room_serializer.data)
+    def subject(self,data):
+        return "Student Admission"
 
 
-        
-        else:
-            latitude =  request.data['lat']
-            longitude = request.data['lon']
-            room_type = request.data.get('beds') or ''
-
-            app = GetLeafletDate("nairobi").leafletReverse(lat=latitude,lon=longitude)
-            print("app",app)
-            boundingbox = app[0]['boundingbox']
-            print("bounding box",boundingbox)
-
-            xmin  = float(boundingbox.split(",")[0])
-            xmax = float(boundingbox.split(",")[1])
-            ymin   = float(boundingbox.split(",")[2])
-            ymax = float(boundingbox.split(",")[3])
-
-    
-            pp =  Polygon.from_bounds(xmin=float(xmin),ymin=float(ymin),xmax=float(xmax),ymax=float(ymax))
-            print("oo",pp)
-            print("xmin",xmin)
-
-            building_filter  = Building.objects.all()
-            print("buiding filter",building_filter)
-
-            rms =  matching('rent',{**request.data.dict(),'beds':room_type})
-            empty_list = []
-            for i in rms:
-                for j in building_filter:
-                    point = Point(j.geom.y,j.geom.x)
-                    print("point",point)
-                    if(pp.contains(point)):
-                        if(i.building.id) == j.id:
-
-                            point = Point(j.geom.x,j.geom.y)
-            
-                            print("jgeom",j.geom.x,j.geom.y)
-                            empty_list.append(i)
-
-            print(empty_list)
-            room_serializer =  RoomSerializer(empty_list,many = True)
-            return Response(room_serializer.data)
+class SendContactMail(SchoolForm):
+    pass
 
 
-
-
-class GetCoordinatesAndBounds(APIView):
-    def get(self,request):
-        criteria = request
-        print(criteria)
-        all_roomms = Room.objects.filter(approved = True,paid = False)
-        room_serializer =  RoomSerializer(all_roomms,many = True)
-        return Response(room_serializer.data)
-
-
-    def post(self,request):
-        criteria_location =  request.data['criteria_location']
-        print(criteria_location)
-        area = find_area(criteria_location)
-        if area is None:
-            return Response({"error":"Place not found"},status=404)
-        boundingbox = area['boundingbox']
-        context = {
-            'boundingbox':boundingbox,
-            'main_lat': area['lat'],
-            'main_lng': area['lng'],
-            'coordinates' : area['coordinates'],
-            'criteria_mk' : criteria_location,
-            "xmin":float(boundingbox[0]),
-            "xmax":float(boundingbox[1]),
-            "ymin" : float(boundingbox[2]),
-            "ymax" : float(boundingbox[3]),
-        }
-        
-        return Response(context)
-
-
-
-
-
-
-
-
+class SendContactAdminMail(SchoolForm):
+    receiver = 'admin@ghecko.africa'

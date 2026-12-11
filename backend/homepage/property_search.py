@@ -195,3 +195,14 @@ def inside(items, place, box):
         found = [item for item in found
                  if any(outline.contains(Point(item.point.x, item.point.y)) for outline in outlines)]
     return found
+
+
+def near(items, lat, lng, km=5):
+    """The items within km of a place, the closest first."""
+    def distance(item):
+        north = (item.point.y - lat) * 111.2
+        east = (item.point.x - lng) * 111.2 * math.cos(math.radians(lat))
+        return math.hypot(north, east)
+
+    found = [(distance(item), item.id, item) for item in items if item.point]
+    return [item for away, _, item in sorted(found) if away <= km]

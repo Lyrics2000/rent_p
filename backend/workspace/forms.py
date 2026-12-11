@@ -16,15 +16,26 @@ RULE_LABELS = {
 MONEY = forms.NumberInput(attrs={'min': 0, 'step': 1})
 
 
+class PhotosInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class PhotosField(forms.FileField):
+    """Several files. PropertyForm.clean_photos checks them one by one."""
+    widget = PhotosInput(attrs={'multiple': True, 'accept': 'image/*'})
+
+    def clean(self, data, initial=None):
+        return data
+
+
 class PropertyForm(SiteForm, forms.ModelForm):
     """Shared by the forms for listings, buildings and rooms: more photos, and an optional place on the map."""
     photo_model = None  # the model of the extra photos, and its link back to the property
     photo_link = None
     sections = []
 
-    photos = forms.FileField(
-        required=False, label='More photos', widget=forms.ClearableFileInput(attrs={'multiple': True, 'accept': 'image/*'}),
-        help_text=f'Up to {MAX_PHOTOS}, each under {MAX_PHOTO_MB} MB.')
+    photos = PhotosField(
+        required=False, label='More photos', help_text=f'Up to {MAX_PHOTOS}, each under {MAX_PHOTO_MB} MB.')
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

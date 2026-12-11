@@ -6,9 +6,10 @@ app = get_asgi_application()
 
 from channels.routing import ProtocolTypeRouter,URLRouter
 from channels.auth import AuthMiddlewareStack
+from channels.security.websocket import AllowedHostsOriginValidator
 from homepage.websockets.routing import ws_urlpattern
 
 application = ProtocolTypeRouter({
     'http':app,
-    'websocket':AuthMiddlewareStack(URLRouter(ws_urlpattern))
+    'websocket':AllowedHostsOriginValidator(AuthMiddlewareStack(URLRouter(ws_urlpattern)))
 }) 
