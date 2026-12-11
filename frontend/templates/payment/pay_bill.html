@@ -4,33 +4,33 @@
 {% with card=bill.item.card agent=bill.reservation.manager %}
 <section class="simple-page">
     <div class="panel panel--narrow">
-        <h1>{{bill.purpose}}</h1>
+        <h1>{{bill.purpose|tr}}</h1>
         <p>{{card.title}} {{card.subtitle}}</p>
         <p class="pay-amount">KSh {{bill.left|floatformat:"-2g"}} {% include 'due.html' %}</p>
         {% if can_pay %}
         <form method="post">
             {% csrf_token %}
             <div class="form-row">
-                <label for="amount">Amount (KSh)</label>
+                <label for="amount">{% trans "Amount (KSh)" %}</label>
                 <input class="field" id="amount" type="number" name="amount" min="1" max="{% if left > limit %}{{limit}}{% else %}{{left}}{% endif %}" step="1" value="{{form.amount.value|default:''}}" required>
-                <small>{% if left > limit %}One M-Pesa payment can be up to KSh {{limit|floatformat:"g"}}, so pay this bill in parts or by bank.{% else %}You can also pay a part now.{% endif %}</small>
-                {% if form.amount.errors %}<p class="form-error">{{form.amount.errors.0}}</p>{% endif %}
+                <small>{% if left > limit %}{% blocktrans trimmed with limit=limit|floatformat:"g" %}One M-Pesa payment can be up to KSh {{ limit }}, so pay this bill in parts or by bank.{% endblocktrans %}{% else %}{% trans "You can also pay a part now." %}{% endif %}</small>
+                {% if form.amount.errors %}<p class="form-error">{{form.amount.errors.0|tr}}</p>{% endif %}
             </div>
             <div class="form-row">
-                <label for="phone">M-Pesa phone number</label>
+                <label for="phone">{% trans "M-Pesa phone number" %}</label>
                 <input class="field" id="phone" type="tel" name="phone" value="{{form.phone.value|default:''}}" required>
-                {% if form.phone.errors %}<p class="form-error">{{form.phone.errors.0}}</p>{% endif %}
+                {% if form.phone.errors %}<p class="form-error">{{form.phone.errors.0|tr}}</p>{% endif %}
             </div>
-            <button class="button" type="submit">Pay with M-Pesa</button>
+            <button class="button" type="submit">{% trans "Pay with M-Pesa" %}</button>
         </form>
         {% endif %}
         <details class="deal__terms" {% if not can_pay %}open{% endif %}>
-            <summary>Pay by bank or cash</summary>
-            <p class="chat__warning"><i class="fas fa-exclamation-triangle"></i> Rentobay cannot get this money back for you. See the property and check who gets the money before you pay. <a href="{% url 'trust:safety' %}">Stay safe</a></p>
-            <p>{% if bill.item.pay_to %}{{bill.item.pay_to|linebreaksbr}}{% else %}Ask {{agent.agent_name}} on {{agent.mobile_number}} where to pay.{% endif %}</p>
-            <p>{{agent.agent_name}} marks the bill as paid when the money is in, and you get a receipt.</p>
+            <summary>{% trans "Pay by bank or cash" %}</summary>
+            <p class="chat__warning"><i class="fas fa-exclamation-triangle"></i> {% trans "Rentobay cannot get this money back for you. See the property and check who gets the money before you pay." %} <a href="{% url 'trust:safety' %}">{% trans "Stay safe" %}</a></p>
+            <p>{% if bill.item.pay_to %}{{bill.item.pay_to|linebreaksbr}}{% else %}{% blocktrans trimmed with agent_name=agent.agent_name mobile_number=agent.mobile_number %}Ask {{ agent_name }} on {{ mobile_number }} where to pay.{% endblocktrans %}{% endif %}</p>
+            <p>{% blocktrans trimmed with agent_name=agent.agent_name %}{{ agent_name }} marks the bill as paid when the money is in, and you get a receipt.{% endblocktrans %}</p>
         </details>
-        <p class="panel__links"><a href="{% url 'payment:bills' %}">Back to your bills</a></p>
+        <p class="panel__links"><a href="{% url 'payment:bills' %}">{% trans "Back to your bills" %}</a></p>
     </div>
 </section>
 {% endwith %}

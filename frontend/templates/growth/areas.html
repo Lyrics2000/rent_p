@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block title %}Property by county and neighbourhood in Kenya{% endblock %}
-{% block description %}Houses to rent, homes for sale, land and commercial space by county and neighbourhood.{% endblock %}
+{% block title %}{% trans "Property by county and neighbourhood in Kenya" %}{% endblock %}
+{% block description %}{% trans "Houses to rent, homes for sale, land and commercial space by county and neighbourhood." %}{% endblock %}
 
 {% block content %}
-<section class="page-head"><h1>Counties and neighbourhoods</h1></section>
+<section class="page-head"><h1>{% trans "Counties and neighbourhoods" %}</h1></section>
 <section class="area-list">
     {% for county, areas in counties %}
     <div class="panel">
@@ -11,7 +11,7 @@
         <ul>{% for area in areas %}<li><a href="/areas/{{area.place}}/">{{area.area_name}}</a> <span>{{area.total}}</span></li>{% endfor %}</ul>
     </div>
     {% empty %}
-    <div class="panel panel--note"><p>Nothing here yet. New areas show up by themselves once they have a property.</p></div>
+    <div class="panel panel--note"><p>{% trans "Nothing here yet. New areas show up by themselves once they have a property." %}</p></div>
     {% endfor %}
 </section>
 {% include './index_files/footer.html' %}

@@ -9,28 +9,28 @@
             {% with card=item.card %}
             <img src="{{card.photo}}" alt="{{card.title}} {{card.subtitle}}">
             <div>
-                <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period}}</small>{% endif %}</p>
+                <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period|tr}}</small>{% endif %}</p>
                 <h1>{{card.title}}{% if card.subtitle %} <span>{{card.subtitle}}</span>{% endif %}</h1>
                 {% if card.location %}
                 <p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{card.location}}</p>
                 {% endif %}
-                <a href="{{card.url}}">See the details again</a>
+                <a href="{{card.url}}">{% trans "See the details again" %}</a>
             </div>
             {% endwith %}
         </div>
 
         <form id="tour-form" novalidate>
             {% csrf_token %}
-            <h2>Book a tour</h2>
-            <p class="tour-card__about">This is only a visit, it does not commit you to anything. {% if item.tour_fee %}<strong>The visit costs KSh {{item.tour_fee|floatformat:"-2g"}}</strong>, which you pay {{item.manager.agent_name}} directly.{% else %}The visit is free.{% endif %} Ready to take it? <a href="{{item.card.book_url}}">Book the property</a></p>
+            <h2>{% trans "Book a tour" %}</h2>
+            <p class="tour-card__about">{% trans "This is only a visit, it does not commit you to anything." %} {% if item.tour_fee %}{% blocktrans trimmed with tour_fee=item.tour_fee|floatformat:"-2g" agent_name=item.manager.agent_name %}The visit costs KSh {{ tour_fee }}, which you pay {{ agent_name }} directly.{% endblocktrans %}{% else %}{% trans "The visit is free." %}{% endif %} {% trans "Ready to take it?" %} <a href="{{item.card.book_url}}">{% trans "Book the property" %}</a></p>
             {% if item.tour_advice %}<p class="terms-box">{{item.tour_advice|linebreaksbr}}</p>{% endif %}
 
             <fieldset>
-                <legend>Pick a day</legend>
+                <legend>{% trans "Pick a day" %}</legend>
                 <div class="tour-days"></div>
             </fieldset>
 
-            <label for="time">Tour time</label>
+            <label for="time">{% trans "Tour time" %}</label>
             <select class="field" name="time" id="time">
                 <option value="09:00">9:00 AM</option>
                 <option value="10:00">10:00 AM</option>
@@ -44,18 +44,18 @@
 
             <div class="tour-card__contacts">
                 <div>
-                    <label for="phone">Phone</label>
+                    <label for="phone">{% trans "Phone" %}</label>
                     <input class="field" type="tel" name="phone" id="phone" autocomplete="tel" placeholder="07XX XXX XXX" value="{{user.phone|default:''}}">
                 </div>
                 <div>
-                    <label for="email">Email</label>
+                    <label for="email">{% trans "Email" %}</label>
                     <input class="field" type="email" name="email" id="email" autocomplete="email" placeholder="you@example.com" value="{{user.email|default:''}}">
                 </div>
             </div>
 
             <p class="form-message" role="status" hidden></p>
-            <p id="follow-tour" class="tour-card__about" hidden><a href="{% url 'account:sign_up' %}">Sign up</a> or <a href="{% url 'account:sign_in' %}?next={% url 'bookings:tours' %}">sign in</a> with the same email to follow your tour, chat and set a reminder.</p>
-            <button class="button" type="submit">Ask for this tour</button>
+            <p id="follow-tour" class="tour-card__about" hidden><a href="{% url 'account:sign_up' %}">{% trans "Sign up" %}</a> {% trans "or" %} <a href="{% url 'account:sign_in' %}?next={% url 'bookings:tours' %}">{% trans "sign in" %}</a> {% trans "with the same email to follow your tour, chat and set a reminder." %}</p>
+            <button class="button" type="submit">{% trans "Ask for this tour" %}</button>
         </form>
     </div>
 </section>
@@ -75,11 +75,11 @@
         for (let offset = 0; offset < 7; offset++) {
             const day = new Date();
             day.setDate(day.getDate() + offset);
-            const write = options => day.toLocaleDateString('en-GB', options);
+            const write = options => day.toLocaleDateString('{{LANGUAGE_CODE}}' === 'sw' ? 'sw-KE' : 'en-GB', options);
             days.insertAdjacentHTML('beforeend', `
                 <label class="tour-day">
                     <input type="radio" name="date" value="${day.toLocaleDateString('en-CA')}">
-                    <span><small>${offset === 0 ? 'Today' : write({weekday: 'short'})}</small><strong>${day.getDate()}</strong><small>${write({month: 'short'})}</small></span>
+                    <span><small>${offset === 0 ? '{% trans "Today" %}' : write({weekday: 'short'})}</small><strong>${day.getDate()}</strong><small>${write({month: 'short'})}</small></span>
                 </label>`);
         }
 
@@ -91,13 +91,13 @@
 
         form.addEventListener('submit', event => {
             event.preventDefault();
-            if (!form.date.value) return tell('Pick a day for the tour.');
-            if (!form.phone.value.trim()) return tell('Enter your phone number.');
-            if (!form.email.value.trim() || !form.email.checkValidity()) return tell('Enter a valid email address.');
+            if (!form.date.value) return tell('{% trans "Pick a day for the tour." %}');
+            if (!form.phone.value.trim()) return tell('{% trans "Enter your phone number." %}');
+            if (!form.email.value.trim() || !form.email.checkValidity()) return tell('{% trans "Enter a valid email address." %}');
 
             message.hidden = true;
             submit.disabled = true;
-            submit.textContent = 'Sending';
+            submit.textContent = '{% trans "Sending" %}';
             $.ajax({
                 type: 'POST',
                 url: '{{item.card.tour_url}}',
@@ -111,15 +111,15 @@
                     {% if user.is_authenticated %}
                     location.href = '{% url 'bookings:tours' %}';
                     {% else %}
-                    tell('Your request is sent. We email you when it is confirmed.', true);
+                    tell('{% trans "Your request is sent. We email you when it is confirmed." %}', true);
                     document.getElementById('follow-tour').hidden = false;
-                    submit.textContent = 'Sent';
+                    submit.textContent = '{% trans "Sent" %}';
                     {% endif %}
                 },
                 error: response => {
-                    tell(response.responseJSON && response.responseJSON.error || 'The tour could not be booked. Please try again.');
+                    tell(response.responseJSON && response.responseJSON.error || '{% trans "The tour could not be booked. Please try again." %}');
                     submit.disabled = false;
-                    submit.textContent = 'Ask for this tour';
+                    submit.textContent = '{% trans "Ask for this tour" %}';
                 }
             });
         });

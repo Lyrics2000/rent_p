@@ -4,9 +4,9 @@
 <section class="simple-page">
     <div class="panel panel--narrow panel--note">
         <i class="fas fa-envelope-open-text"></i>
-        <h1>Check your email</h1>
-        <p>We sent a link to <strong>{{email}}</strong>. Open it to confirm your account. If you do not see it, look in your spam folder.</p>
-        <p>Need a new link? <a href="{% url 'account:sign_in' %}">Sign in</a> with your password and we send it again.</p>
+        <h1>{% trans "Check your email" %}</h1>
+        <p>{% trans "We sent a link to" %} <strong>{{email}}</strong>. {% trans "Open it to confirm your account. If you do not see it, look in your spam folder." %}</p>
+        <p>{% trans "Need a new link?" %} <a href="{% url 'account:sign_in' %}">{% trans "Sign in" %}</a> {% trans "with your password and we send it again." %}</p>
     </div>
 </section>
 {% endblock content %}

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{LANGUAGE_CODE}}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Something went wrong | Rentobay</title>
+    <title>{% trans "Something went wrong" %} | Rentobay</title>
     <style>
         body { margin: 0; min-height: 100vh; display: grid; place-content: center; gap: 1rem; padding: 2rem; box-sizing: border-box; text-align: center; font-family: Nunito, system-ui, sans-serif; color: #262626; background: #faf9f8; }
         h1 { margin: 0; font-size: 2rem; }
@@ -12,8 +12,8 @@
     </style>
 </head>
 <body>
-    <h1>Something went wrong</h1>
-    <p>It is our mistake, and it has been noted. Please try again in a few minutes.</p>
-    <a href="/">Go to the home page</a>
+    <h1>{% trans "Something went wrong" %}</h1>
+    <p>{% trans "It is our mistake, and it has been noted. Please try again in a few minutes." %}</p>
+    <a href="/">{% trans "Go to the home page" %}</a>
 </body>
 </html>

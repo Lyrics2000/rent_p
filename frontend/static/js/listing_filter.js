@@ -57,12 +57,12 @@
             data: {...Object.fromEntries(new FormData(form)), min: sliders[0].value, max: sliders[1].value},
             success: function (response) {
                 if (request !== latest) return;
-                count.textContent = `${response.length} ${form.dataset.noun}${response.length === 1 ? '' : 's'}`;
-                list.innerHTML = response.map(RoomCard.card).join('') || `<p class="empty_message">No ${form.dataset.noun}s match. Try a wider price range or fewer filters.</p>`;
+                count.textContent = RoomCard.tr(`${response.length} found`);
+                list.innerHTML = response.map(RoomCard.card).join('') || `<p class="empty_message">${RoomCard.tr('Nothing matches. Try a wider price range or fewer filters.')}</p>`;
             },
             error: function () {
                 if (request !== latest) return;
-                list.innerHTML = '<p class="empty_message">The list could not be loaded. Please try again.</p>';
+                list.innerHTML = `<p class="empty_message">${RoomCard.tr('The list could not be loaded. Please try again.')}</p>`;
             }
         });
     }

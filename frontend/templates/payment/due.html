@@ -1,1 +1,3 @@
-<span class="pill pill--{% if bill.days_late > 0 %}declined">{{bill.days_late}} day{{bill.days_late|pluralize}} late{% elif bill.days_late == 0 %}pending">Due today{% else %}old">Due {{bill.due_on|date:"j M Y"}}{% endif %}</span>
+{% if bill.days_late > 0 %}<span class="pill pill--declined">{% blocktrans count n=bill.days_late trimmed %}{{ n }} day late{% plural %}{{ n }} days late{% endblocktrans %}</span>
+{% elif bill.days_late == 0 %}<span class="pill pill--pending">{% trans "Due today" %}</span>
+{% else %}<span class="pill pill--old">{% blocktrans trimmed with due_on=bill.due_on|date:"j M Y" %}Due {{ due_on }}{% endblocktrans %}</span>{% endif %}

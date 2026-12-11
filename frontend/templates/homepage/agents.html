@@ -1,16 +1,16 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Estate agents and developers in Kenya{% endblock %}
-{% block description %}Agents and developers on Rentobay with their properties, reviews and contacts.{% endblock %}
+{% block title %}{% trans "Estate agents and developers in Kenya" %}{% endblock %}
+{% block description %}{% trans "Agents and developers on Rentobay with their properties, reviews and contacts." %}{% endblock %}
 
 {% block content %}
 
 <section class="breadbrump">
     <div>
-        <h1 class="page-title">Our Agents</h1>
+        <h1 class="page-title">{% trans "Our Agents" %}</h1>
         <ul>
-            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
-            <li><a href="{% url 'homepage:agents' %}"><i class="fas fa-angle-double-right"></i> Agents</a></li>
+            <li><a href="/"><i class="fas fa-home"></i> {% trans "Home" %}</a></li>
+            <li><a href="{% url 'homepage:agents' %}"><i class="fas fa-angle-double-right"></i> {% trans "Agents" %}</a></li>
         </ul>
     </div>
 </section>
@@ -26,15 +26,15 @@
             {% endif %}
             <h3>{{agent.agent_name}}</h3>
             {% include 'badge.html' %}
-            {% if agent.review_count %}<p class="rating">{% include 'stars.html' with value=agent.rating %} {{agent.rating|floatformat:1}} from {{agent.review_count}} review{{agent.review_count|pluralize}}</p>{% endif %}
-            <p class="agent_kind">{{agent.kind}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
-            <p>{{agent.building_count}} building{{agent.building_count|pluralize}}, {{agent.room_count}} available room{{agent.room_count|pluralize}}{% if agent.listing_count %}, {{agent.listing_count}} for sale, land or commercial{% endif %}</p>
+            {% if agent.review_count %}<p class="rating">{% include 'stars.html' with value=agent.rating %} {{agent.rating|floatformat:1}} ({% blocktrans count n=agent.review_count trimmed %}{{ n }} review{% plural %}{{ n }} reviews{% endblocktrans %})</p>{% endif %}
+            <p class="agent_kind">{{agent.kind|tr}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
+            <p>{% blocktrans trimmed with room_count=agent.room_count %}Houses for rent: {{ room_count }}{% endblocktrans %}{% if agent.listing_count %}<br>{% blocktrans trimmed with listing_count=agent.listing_count %}Sale, land and commercial: {{ listing_count }}{% endblocktrans %}{% endif %}</p>
             <p><i class="fas fa-phone"></i> <a href="tel:{{agent.mobile_number}}">{{agent.mobile_number}}</a></p>
             <p><i class="fas fa-envelope"></i> <a class="agent_email" href="mailto:{{agent.email}}">{{agent.email}}</a></p>
-            <a href="{% url 'homepage:agent_detail' agent.agent_id %}" class="btn">view properties</a>
+            <a href="{% url 'homepage:agent_detail' agent.agent_id %}" class="btn">{% trans "view properties" %}</a>
         </div>
         {% empty %}
-        <p class="empty_message">No agents to show right now.</p>
+        <p class="empty_message">{% trans "No agents to show right now." %}</p>
         {% endfor %}
     </div>
 </section>

@@ -3,7 +3,7 @@
 
 <section class="services" id="services">
 
-    <h1 class="heading"> our <span>services</span> </h1>
+    <h1 class="heading"> <span>{% trans "our services" %}</span> </h1>
 
     <div class="box-container">
 
@@ -14,10 +14,10 @@
             {% endif %}
             <h3>{{service.title}}</h3>
             <p>{{service.summary}}</p>
-            <a href="{% url 'homepage:services' %}#service-{{service.id}}" class="btn">learn more</a>
+            <a href="{% url 'homepage:services' %}#service-{{service.id}}" class="btn">{% trans "learn more" %}</a>
         </div>
         {% empty %}
-        <p class="empty_message">No services to show right now.</p>
+        <p class="empty_message">{% trans "No services to show right now." %}</p>
         {% endfor %}
 
     </div>

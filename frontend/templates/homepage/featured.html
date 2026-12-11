@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Featured properties{% endblock %}
+{% block title %}{% trans "Featured properties" %}{% endblock %}
 
 {% block content %}
 
 <section class="breadbrump">
     <div>
-        <h1 class="page-title">Featured Properties</h1>
+        <h1 class="page-title">{% trans "Featured Properties" %}</h1>
         <ul>
-            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
-            <li><a href="{% url 'homepage:featured' %}"><i class="fas fa-angle-double-right"></i> Featured</a></li>
+            <li><a href="/"><i class="fas fa-home"></i> {% trans "Home" %}</a></li>
+            <li><a href="{% url 'homepage:featured' %}"><i class="fas fa-angle-double-right"></i> {% trans "Featured" %}</a></li>
         </ul>
     </div>
 </section>

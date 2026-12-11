@@ -15,6 +15,7 @@ from django.db.models import Avg,Count,Q
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.utils.safestring import mark_safe
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
@@ -27,6 +28,7 @@ from homepage.sendEmailT import SendEmailKanzi
 
 from bookings.actions import NotPossible, book_tour, name_of
 from bookings.forms import TourForm
+from growth.templatetags.words import look_up
 from bookings.models import Reservation
 from payment.models import RoomPayment
 from payment.statement import customer_properties
@@ -138,21 +140,23 @@ def map_search_view(request):
     area = None
     data = request.POST or request.GET
     category = category_of(data)
-    title = CATEGORIES[category]['title']
+    title = look_up(CATEGORIES[category]['title'])
     location = data.get("location_search","").strip()
 
     try:
         if location:
             area = find_area(location)
             name = location.split(",")[0]
-            formatted = f"{title} in {name}" if area else f"We could not find {name} in Kenya"
+            formatted = (
+                gettext("%(title)s in %(place_name)s") % {'title':title,'place_name':name} if area
+                else gettext("We could not find %(name)s in Kenya") % {'name':name})
         if area is None:
             location = ''
             area = find_area("Kenya")
     except requests.RequestException as error:
         logger.warning("Map lookup failed: %s",error)
         if location:
-            formatted = "Map search is not available right now, please try again"
+            formatted = gettext("Map search is not available right now, please try again")
         location = ''
 
     area = area or KENYA
@@ -305,15 +309,15 @@ def book_visit(request,item):
     if request.method == "POST":
         form = TourForm(request.POST)
         if not form.is_valid():
-            return JsonResponse({"error":next(iter(form.errors.values()))[0]},status = 400)
+            return JsonResponse({"error":look_up(next(iter(form.errors.values()))[0])},status = 400)
         data = form.cleaned_data
         # Each request sends an SMS and an email
         if too_many('tour',client_ip(request),20) or too_many('tour',data['phone'],10):
-            return JsonResponse({"error":"That is a lot of requests. Please try again in an hour, or call the agent."},status = 429)
+            return JsonResponse({"error":look_up("That is a lot of requests. Please try again in an hour, or call the agent.")},status = 429)
         try:
             tour = book_tour(item,data['starts_at'],data['phone'],data['email'],user)
         except NotPossible as problem:
-            return JsonResponse({"error":str(problem)},status = 400)
+            return JsonResponse({"error":look_up(str(problem))},status = 400)
         message = f"Hello, we sent your request to see {name_of(item)} on {tour.when}. {item.manager.agent_name} will confirm it. Call {item.manager.mobile_number} with any question."
         # In the background, so a slow or broken SMS provider cannot hold up the booking
         threading.Thread(target=sendSms(data['phone'],message).send_sms).start()

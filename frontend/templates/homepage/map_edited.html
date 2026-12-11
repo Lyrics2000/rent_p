@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}{{formatted}} on the map{% endblock %}
+{% block title %}{% blocktrans trimmed %}{{ formatted }} on the map{% endblocktrans %}{% endblock %}
 
 {% block header_form %}
 {% include './index_files/place_search.html' with placeholder='Search for a place' %}
@@ -36,21 +36,21 @@
         <h1>{{formatted}}</h1>
         <p id="room-count" aria-live="polite"></p>
     </div>
-    <nav class="category-tabs" aria-label="Kind of property">
+    <nav class="category-tabs" aria-label="{% trans 'Kind of property' %}">
         {% for item in categories %}
-        <a href="?category={{item.slug}}&amp;location_search={{criteria_mk|urlencode}}" {% if item.slug == category.slug %}class="is-active" aria-current="page"{% endif %}><i class="fas {{item.icon}}"></i> {{item.tab}}</a>
+        <a href="?category={{item.slug}}&amp;location_search={{criteria_mk|urlencode}}" {% if item.slug == category.slug %}class="is-active" aria-current="page"{% endif %}><i class="fas {{item.icon}}"></i> {{item.tab|tr}}</a>
         {% endfor %}
     </nav>
-    <div class="map-bar__filters" id="map-filters" data-noun="{{category.noun}}" data-search-filters data-steps="{{category.steps}}">
+    <div class="map-bar__filters" id="map-filters" data-search-filters data-steps="{{category.steps}}">
         {% include './index_files/search_fields.html' with form_id='place-form' %}
-        <select class="field" id="county" aria-label="Browse by county" onchange="searchCounty(this.value);">
-            <option value="" selected disabled>Browse by county</option>
+        <select class="field" id="county" aria-label="{% trans 'Browse by county' %}" onchange="searchCounty(this.value);">
+            <option value="" selected disabled>{% trans "Browse by county" %}</option>
             {% for county in counties %}
             <option value="{{county}}">{{county}}</option>
             {% endfor %}
         </select>
-        <button class="button button--ghost" id="clear-filters" type="button">Clear</button>
-        <button class="button button--ghost" type="submit" form="place-form" formmethod="post" formaction="{% url 'growth:alert_new' %}"><i class="far fa-bell"></i>&nbsp; Alert me</button>
+        <button class="button button--ghost" id="clear-filters" type="button">{% trans "Clear" %}</button>
+        <button class="button button--ghost" type="submit" form="place-form" formmethod="post" formaction="{% url 'growth:alert_new' %}"><i class="far fa-bell"></i>&nbsp; {% trans "Alert me" %}</button>
     </div>
 </section>
 
@@ -107,7 +107,7 @@
 
     function getLocation(roomType) {
         if (!navigator.geolocation) {
-            alert('This browser does not support geolocation');
+            alert(RoomCard.tr('This browser does not support geolocation'));
             return;
         }
         navigator.geolocation.getCurrentPosition(

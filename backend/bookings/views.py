@@ -6,9 +6,11 @@ from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from account.models import Agent
+from growth.templatetags.words import look_up
 from payment import billing, mpesa
 from payment.views import send_prompt
 from trust.actions import can_review
@@ -115,7 +117,7 @@ def book(request, kind, id):
                 return send_prompt(
                     request, reverse('bookings:bookings'),
                     lambda: billing.ask_for_money(request.user, data['phone'], item.booking_deposit, payment=reservation.payment))
-            messages.success(request, f'Your request is sent. It is booked once {item.manager.agent_name} accepts it.')
+            messages.success(request, gettext('Your request is sent. It is booked once %(agent_name)s accepts it.') % {'agent_name': item.manager.agent_name})
             return redirect('bookings:bookings')
     by_phone = 'method' in form.fields and (BookForm.PROMPT, 'M-Pesa, now on this phone') in form.fields['method'].choices
     return render(request, 'book.html', {'item': item, 'form': form, 'by_phone': by_phone})
@@ -176,7 +178,7 @@ def open_chat(request, conversation):
             except NotPossible as error:
                 problem = str(error)
         if wants_json:
-            return JsonResponse({'error': problem} if problem else {'success': 'ok'}, status=400 if problem else 200)
+            return JsonResponse({'error': look_up(problem)} if problem else {'success': 'ok'}, status=400 if problem else 200)
 
     if conversation.id:
         actions.mark_read(conversation, user)

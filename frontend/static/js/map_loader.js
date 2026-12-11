@@ -10,20 +10,20 @@ var MYLIBRARY = MYLIBRARY || (function(){
     const filters = document.getElementById('map-filters');
     const form = document.getElementById('place-form'); // the filters belong to it too
     const selects = [...filters.querySelectorAll('select[name]')];
-    const noun = filters.dataset.noun;
+    const tr = RoomCard.tr;
 
     function nothingHere() {
         const types = selects.filter(select => select.name === 'beds').flatMap(select => [...select.options].map(option => option.value).filter(Boolean));
         return `
         <div class="no-rooms">
             <span class="no-rooms__icon"><i class="fas fa-home"></i></span>
-            <h2>No ${noun}s here yet</h2>
-            <p>We don't have any in this area at this time. Try another place, or pick a county below.</p>
-            ${types.length === 0 ? '' : `<h3>Near me</h3>
+            <h2>${tr('Nothing here yet')}</h2>
+            <p>${tr('Try another place, or pick a county below.')}</p>
+            ${types.length === 0 ? '' : `<h3>${tr('Near me')}</h3>
             <ul class="no-rooms__types">
-                ${types.map(type => `<li><button type="button" onclick="getLocation('${type}')">${type}</button></li>`).join('')}
+                ${types.map(type => `<li><button type="button" onclick="getLocation('${type}')">${tr(type)}</button></li>`).join('')}
             </ul>`}
-            <h3>Browse by county</h3>
+            <h3>${tr('Browse by county')}</h3>
             <ul class="no-rooms__counties">
                 ${COUNTIES.map(county => `<li><button type="button" data-county="${RoomCard.escapeHtml(county)}" onclick="searchCounty(this.dataset.county)">${RoomCard.escapeHtml(county)}</button></li>`).join('')}
             </ul>
@@ -31,11 +31,11 @@ var MYLIBRARY = MYLIBRARY || (function(){
     }
 
     function show() {
-        count.textContent = `${rooms.length} ${noun}${rooms.length === 1 ? '' : 's'}`;
+        count.textContent = tr(`${rooms.length} found`);
         if (rooms.length > 0) {
             container.innerHTML = rooms.map(RoomCard.card).join('');
         } else if (selects.some(select => select.value && select.name !== 'offer')) {
-            container.innerHTML = `<p class="empty_message">No ${noun}s here match these filters. Try a wider price range or fewer filters.</p>`;
+            container.innerHTML = `<p class="empty_message">${tr('Nothing matches. Try a wider price range or fewer filters.')}</p>`;
         } else {
             container.innerHTML = nothingHere();
         }
@@ -58,7 +58,7 @@ var MYLIBRARY = MYLIBRARY || (function(){
             error: function () {
                 if (request !== latest) return;
                 count.textContent = '';
-                container.innerHTML = '<p class="empty_message">The list could not be loaded. Please try again.</p>';
+                container.innerHTML = `<p class="empty_message">${tr('The list could not be loaded. Please try again.')}</p>`;
             }
         });
     }

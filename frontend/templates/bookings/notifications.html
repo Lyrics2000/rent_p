@@ -2,18 +2,18 @@
 
 {% block content %}
 <section class="page-head">
-    <h1>Notifications</h1>
-    {% if unread.notifications %}<form method="post">{% csrf_token %}<button class="link-button">Mark all as read</button></form>{% endif %}
+    <h1>{% trans "Notifications" %}</h1>
+    {% if unread.notifications %}<form method="post">{% csrf_token %}<button class="link-button">{% trans "Mark all as read" %}</button></form>{% endif %}
 </section>
 <section class="stack news-list">
     {% for item in items %}
     <a href="{% url 'bookings:notification_open' item.id %}" class="{% if not item.read_at %}is-new{% endif %}">
         <i class="fas {{item.icon}}"></i>
         <span>{{item.text}}</span>
-        <small>{{item.created_at|timesince}} ago</small>
+        <small>{% blocktrans trimmed with created_at=item.created_at|timesince %}{{ created_at }} ago{% endblocktrans %}</small>
     </a>
     {% empty %}
-    <div class="panel panel--note"><i class="far fa-bell"></i><p>Nothing new. News about your tours and bookings shows here.</p></div>
+    <div class="panel panel--note"><i class="far fa-bell"></i><p>{% trans "Nothing new. News about your tours and bookings shows here." %}</p></div>
     {% endfor %}
 </section>
 {% endblock content %}

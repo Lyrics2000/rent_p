@@ -5,28 +5,28 @@
     <div class="panel panel--narrow panel--note pay-state" role="status">
         {% if prompt.status == 'waiting' %}
         <span class="pay-state__phone"><i class="fas fa-mobile-alt"></i></span>
-        <h1>Check your phone</h1>
-        <p>We asked {{prompt.phone}} for <strong>KSh {{prompt.amount|floatformat:"g"}}</strong>. Enter your M-Pesa PIN there. This page changes by itself once it is paid.</p>
-        {% if demo %}<p class="form-message">This is a practice payment. No request is sent and no money moves. It goes through in a few seconds. Use a number that ends in 000 to see one that fails.</p>{% endif %}
-        <noscript><a class="button" href="">Look again</a></noscript>
+        <h1>{% trans "Check your phone" %}</h1>
+        <p>{% blocktrans trimmed with phone=prompt.phone %}We asked {{ phone }} for{% endblocktrans %} <strong>KSh {{prompt.amount|floatformat:"g"}}</strong>{% trans ". Enter your M-Pesa PIN there. This page changes by itself once it is paid." %}</p>
+        {% if demo %}<p class="form-message">{% trans "This is a practice payment. No request is sent and no money moves. It goes through in a few seconds. Use a number that ends in 000 to see one that fails." %}</p>{% endif %}
+        <noscript><a class="button" href="">{% trans "Look again" %}</a></noscript>
         {% elif prompt.status == 'paid' %}
         <i class="fas fa-check-circle is-good"></i>
-        <h1>{% if prompt.payment.status == 'refund_due' %}We will send this back{% else %}Paid, thank you{% endif %}</h1>
-        <p>KSh {{prompt.amount|floatformat:"g"}}{% if prompt.receipt %}, M-Pesa code {{prompt.receipt}}{% endif %}</p>
+        <h1>{% if prompt.payment.status == 'refund_due' %}{% trans "We will send this back" %}{% else %}{% trans "Paid, thank you" %}{% endif %}</h1>
+        <p>KSh {{prompt.amount|floatformat:"g"}}{% if prompt.receipt %}{% blocktrans trimmed with receipt=prompt.receipt %}, M-Pesa code {{ receipt }}{% endblocktrans %}{% endif %}</p>
         {% if prompt.payment.kind == 'booking' %}
-        <p>Your booking request is sent. It is booked once {{prompt.payment.manager.agent_name}} accepts it.</p>
-        <a class="button" href="{% url 'bookings:bookings' %}">My bookings</a>
+        <p>{% blocktrans trimmed with agent_name=prompt.payment.manager.agent_name %}Your booking request is sent. It is booked once {{ agent_name }} accepts it.{% endblocktrans %}</p>
+        <a class="button" href="{% url 'bookings:bookings' %}">{% trans "My bookings" %}</a>
         {% elif prompt.payment %}
-        <a class="button" href="{% url 'payment:receipt' prompt.payment.id %}">See the receipt</a>
+        <a class="button" href="{% url 'payment:receipt' prompt.payment.id %}">{% trans "See the receipt" %}</a>
         {% else %}
-        <p>{{prompt.order.product}} runs until {{prompt.order.ends_at|date:"j F Y"}}.</p>
-        <a class="button" href="{% url 'workspace:plans' %}">Back to my plan</a>
+        <p>{% blocktrans trimmed with product=prompt.order.product ends_at=prompt.order.ends_at|date:"j F Y" %}{{ product }} runs until {{ ends_at }}.{% endblocktrans %}</p>
+        <a class="button" href="{% url 'workspace:plans' %}">{% trans "Back to my plan" %}</a>
         {% endif %}
         {% else %}
         <i class="fas fa-times-circle"></i>
-        <h1>Not paid</h1>
+        <h1>{% trans "Not paid" %}</h1>
         <p>{{prompt.result}}</p>
-        <a class="button" href="{% if prompt.order %}{% url 'workspace:plans' %}{% elif prompt.payment.bill_id %}{% url 'payment:pay_bill' prompt.payment.bill_id %}{% else %}{% url 'bookings:bookings' %}{% endif %}">Try again</a>
+        <a class="button" href="{% if prompt.order %}{% url 'workspace:plans' %}{% elif prompt.payment.bill_id %}{% url 'payment:pay_bill' prompt.payment.bill_id %}{% else %}{% url 'bookings:bookings' %}{% endif %}">{% trans "Try again" %}</a>
         {% endif %}
     </div>
 </section>

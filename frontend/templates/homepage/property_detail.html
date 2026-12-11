@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 {% load static l10n %}
-{% block title %}{{item.card.badge}}: {{item.card.title}}{% if item.card.subtitle %} {{item.card.subtitle}}{% endif %}{% if item.card.location %}, {{item.card.location}}{% endif %}{% endblock %}
-{% block description %}{{item.card.price}}{{item.card.period}}. {{item.description|default:""|truncatechars:130}}{% endblock %}
+{% block title %}{{item.card.badge|tr}}: {{item.card.title}}{% if item.card.subtitle %} {{item.card.subtitle}}{% endif %}{% if item.card.location %}, {{item.card.location}}{% endif %}{% endblock %}
+{% block description %}{{item.card.price}}{{item.card.period|tr}}. {{item.description|default:""|truncatechars:130}}{% endblock %}
 
-{% block sharing %}<meta property="og:title" content="{{item.card.title}} {{item.card.subtitle}}, {{item.card.price}}{{item.card.period}}">
+{% block sharing %}<meta property="og:title" content="{{item.card.title}} {{item.card.subtitle}}, {{item.card.price}}{{item.card.period|tr}}">
     <meta property="og:description" content="{{item.description|default:item.card.location|truncatechars:150}}">
     <meta property="og:image" content="{{site_url}}{{item.card.photo}}">
     {{search_data}}{% endblock %}
@@ -20,7 +20,7 @@
 {% with card=item.card %}
 
 <section class="listing-detail">
-    <p class="listing-detail__back"><a href="{{category.url}}"><i class="fas fa-angle-left"></i> {{category.title}}</a></p>
+    <p class="listing-detail__back"><a href="{{category.url}}"><i class="fas fa-angle-left"></i> {{category.title|tr}}</a></p>
 
     <div class="listing-detail__head">
         <div>
@@ -29,57 +29,57 @@
             {% if card.location %}<p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{card.location}}</p>{% endif %}
         </div>
         <div class="listing-detail__price">
-            <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period}}</small>{% endif %}</p>
-            <p>{% if item.price_per_acre %}KSh {{item.price_per_acre|floatformat:"0g"}} per acre{% endif %}{% if item.price_per_acre and item.negotiable %}, {% endif %}{% if item.negotiable %}negotiable{% endif %}</p>
+            <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period|tr}}</small>{% endif %}</p>
+            <p>{% if item.price_per_acre %}{% blocktrans trimmed with price_per_acre=item.price_per_acre|floatformat:"0g" %}KSh {{ price_per_acre }} per acre{% endblocktrans %}{% endif %}{% if item.price_per_acre and item.negotiable %}, {% endif %}{% if item.negotiable %}{% trans "negotiable" %}{% endif %}</p>
         </div>
     </div>
 
     <div class="listing-detail__body">
         <div>
             <div class="listing-detail__photos">
-                <span class="room-card__badge">{{card.badge}}</span>
+                <span class="room-card__badge">{{card.badge|tr}}</span>
                 {% if card.key in saved_keys %}
-                <a class="room-card__heart is-saved" href="{{card.unsave_url}}" aria-label="Remove from saved" title="Remove from saved"><i class="fas fa-heart"></i></a>
+                <a class="room-card__heart is-saved" href="{{card.unsave_url}}" aria-label="{% trans 'Remove from saved' %}" title="{% trans 'Remove from saved' %}"><i class="fas fa-heart"></i></a>
                 {% else %}
-                <a class="room-card__heart" href="{{card.save_url}}" aria-label="Save" title="Save"><i class="far fa-heart"></i></a>
+                <a class="room-card__heart" href="{{card.save_url}}" aria-label="{% trans 'Save' %}" title="{% trans 'Save' %}"><i class="far fa-heart"></i></a>
                 {% endif %}
                 <div class="mySlides"><img src="{{card.photo}}" alt="{{card.title}}"></div>
                 {% for photo in photos %}
                 <div class="mySlides"><img src="{{photo.image.url}}" alt="{{card.title}}"></div>
                 {% endfor %}
                 {% if photos %}
-                <button class="listing-detail__step" type="button" onclick="plusSlides(-1)" aria-label="Previous photo"><i class="fas fa-angle-left"></i></button>
-                <button class="listing-detail__step listing-detail__step--next" type="button" onclick="plusSlides(1)" aria-label="Next photo"><i class="fas fa-angle-right"></i></button>
+                <button class="listing-detail__step" type="button" onclick="plusSlides(-1)" aria-label="{% trans 'Previous photo' %}"><i class="fas fa-angle-left"></i></button>
+                <button class="listing-detail__step listing-detail__step--next" type="button" onclick="plusSlides(1)" aria-label="{% trans 'Next photo' %}"><i class="fas fa-angle-right"></i></button>
                 {% endif %}
             </div>
 
-            {% if mine %}<p class="form-message is-good">You have made payments for this one. <a href="{% url 'payment:statement' %}?property={{card.key}}">See your payments</a></p>
-            {% elif taken %}<p class="form-message">This one has already been sold or let.</p>{% endif %}
+            {% if mine %}<p class="form-message is-good">{% trans "You have made payments for this one." %} <a href="{% url 'payment:statement' %}?property={{card.key}}">{% trans "See your payments" %}</a></p>
+            {% elif taken %}<p class="form-message">{% trans "This one has already been sold or let." %}</p>{% endif %}
 
             {% if item.description %}
-            <h2>About this {% if item.category == 'land' %}land{% else %}{{category.noun}}{% endif %}</h2>
+            <h2>{% trans "About this property" %}</h2>
             <p class="listing-detail__text">{{item.description|linebreaksbr}}</p>
             {% endif %}
 
-            <h2>Details</h2>
+            <h2>{% trans "Details" %}</h2>
             <dl class="listing-facts">
-                {% for label, value in item.details %}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{% endfor %}
+                {% for label, value in item.details %}<div><dt>{{label|tr}}</dt><dd>{{value|tr}}</dd></div>{% endfor %}
             </dl>
 
             {% if item.ownership %}
-            <h2>Ownership</h2>
-            {% if trust.title_checked %}<p class="trust-line is-good"><i class="fas fa-check-circle"></i> Our team saw the title deed on {{trust.title_checked|date:"j F Y"}}. Still do your own official search before you pay.</p>{% endif %}
+            <h2>{% trans "Ownership" %}</h2>
+            {% if trust.title_checked %}<p class="trust-line is-good"><i class="fas fa-check-circle"></i> {% blocktrans trimmed with title_checked=trust.title_checked|date:"j F Y" %}Our team saw the title deed on {{ title_checked }}. Still do your own official search before you pay.{% endblocktrans %}</p>{% endif %}
             <dl class="listing-facts">
-                {% for label, value in item.ownership %}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{% endfor %}
+                {% for label, value in item.ownership %}<div><dt>{{label|tr}}</dt><dd>{{value|tr}}</dd></div>{% endfor %}
             </dl>
             {% endif %}
 
-            {% if not item.ownership and trust.title_checked %}<p class="trust-line"><i class="fas fa-check-circle"></i> Our team saw the proof of ownership of this building on {{trust.title_checked|date:"j F Y"}}.</p>{% endif %}
-            <h2>Location</h2>
+            {% if not item.ownership and trust.title_checked %}<p class="trust-line"><i class="fas fa-check-circle"></i> {% blocktrans trimmed with title_checked=trust.title_checked|date:"j F Y" %}Our team saw the proof of ownership of this building on {{ title_checked }}.{% endblocktrans %}</p>{% endif %}
+            <h2>{% trans "Location" %}</h2>
             {% if item.point %}
             <div id="map_building" class="detail-map" data-lat="{{item.point.y|unlocalize}}" data-lng="{{item.point.x|unlocalize}}" data-name="{{item.size_text|default:card.title}}"></div>
             {% else %}
-            <p class="listing-detail__text">The location has not been added yet.</p>
+            <p class="listing-detail__text">{% trans "The location has not been added yet." %}</p>
             {% endif %}
 
             {% include 'reviews.html' %}
@@ -88,29 +88,29 @@
         <aside class="listing-detail__agent">
             {% if how_to_pay %}
             <div class="terms-box">
-                <h3>How to pay rent</h3>
-                <p>Account {{item.building.account_number}}</p>
+                <h3>{% trans "How to pay rent" %}</h3>
+                <p>{% blocktrans trimmed with account_number=item.building.account_number %}Account {{ account_number }}{% endblocktrans %}</p>
                 <p>{{item.building.payment_instructions|default:""|linebreaksbr}}</p>
-                <a class="button" href="{% url 'payment:bills' %}">Bills to pay</a>
+                <a class="button" href="{% url 'payment:bills' %}">{% trans "Bills to pay" %}</a>
             </div>
             {% endif %}
             {% include 'agent_box.html' %}
             {% if not taken %}
-            <a class="button" href="{{card.book_url}}">Book it</a>
-            <a class="button button--ghost" href="{{card.tour_url}}">{{card.tour_label}}</a>
-            {% if agent.user_id %}<a class="button button--ghost" href="{% url 'bookings:conversation_about' trust.kind item.id %}">Message</a>{% endif %}
-            <p class="listing-detail__rules">{% if item.booking_deposit %}Booking deposit KSh {{item.booking_deposit|floatformat:"-2g"}}{% else %}No booking deposit{% endif %}. {% if item.tour_fee %}Visits cost KSh {{item.tour_fee|floatformat:"-2g"}}{% else %}Visits are free{% endif %}.</p>
+            <a class="button" href="{{card.book_url}}">{% trans "Book it" %}</a>
+            <a class="button button--ghost" href="{{card.tour_url}}">{{card.tour_label|tr}}</a>
+            {% if agent.user_id %}<a class="button button--ghost" href="{% url 'bookings:conversation_about' trust.kind item.id %}">{% trans "Message" %}</a>{% endif %}
+            <p class="listing-detail__rules">{% if item.booking_deposit %}{% blocktrans trimmed with booking_deposit=item.booking_deposit|floatformat:"-2g" %}Booking deposit KSh {{ booking_deposit }}{% endblocktrans %}{% else %}{% trans "No booking deposit" %}{% endif %}. {% if item.tour_fee %}{% blocktrans trimmed with tour_fee=item.tour_fee|floatformat:"-2g" %}Visits cost KSh {{ tour_fee }}{% endblocktrans %}{% else %}{% trans "Visits are free" %}{% endif %}.</p>
             {% endif %}
             {% include 'share.html' %}
             {% include 'safety_tips.html' %}
-            <p class="report-link"><a href="{% url 'trust:report' trust.kind item.id %}"><i class="fas fa-flag"></i> Report this property</a></p>
+            <p class="report-link"><a href="{% url 'trust:report' trust.kind item.id %}"><i class="fas fa-flag"></i> {% trans "Report this property" %}</a></p>
         </aside>
     </div>
 </section>
 
 {% if similar %}
 <section class="featured">
-    <h1 class="heading"> <span>more</span> {{category.noun}}s </h1>
+    <h1 class="heading"> <span>{% trans "more" %}</span> {% trans "like this" %} </h1>
     <div class="room-grid">
         {% for room in similar %}
         {% include 'room_card.html' %}

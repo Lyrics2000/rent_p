@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{agent.agent_name}}{% if agent.company %}, {{agent.company}}{% endif %}{% endblock %}
-{% block description %}Properties, reviews and contacts of {{agent.agent_name}} on Rentobay.{% endblock %}
+{% block description %}{% blocktrans trimmed with agent_name=agent.agent_name %}Properties, reviews and contacts of {{ agent_name }} on Rentobay.{% endblocktrans %}{% endblock %}
 
 {% block content %}
 
@@ -9,8 +9,8 @@
     <div>
         <h1 class="page-title">{{agent.agent_name}}</h1>
         <ul>
-            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
-            <li><a href="{% url 'homepage:agents' %}"><i class="fas fa-angle-double-right"></i> Agents</a></li>
+            <li><a href="/"><i class="fas fa-home"></i> {% trans "Home" %}</a></li>
+            <li><a href="{% url 'homepage:agents' %}"><i class="fas fa-angle-double-right"></i> {% trans "Agents" %}</a></li>
             <li><a href="#"><i class="fas fa-angle-double-right"></i> {{agent.agent_name}}</a></li>
         </ul>
     </div>
@@ -27,19 +27,19 @@
             <h3>{{agent.agent_name}}</h3>
             {% include 'badge.html' %}
             {% include 'rating.html' %}
-            <p class="agent_kind">{{agent.kind}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
+            <p class="agent_kind">{{agent.kind|tr}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
             {% if agent.about %}<p>{{agent.about|linebreaksbr}}</p>{% endif %}
             <p><i class="fas fa-phone"></i> <a href="tel:{{agent.mobile_number}}">{{agent.mobile_number}}</a></p>
             <p><i class="fas fa-envelope"></i> <a class="agent_email" href="mailto:{{agent.email}}">{{agent.email}}</a></p>
-            {% if agent.user_id and agent.user != user %}<a href="{% url 'bookings:conversation_about' 'agent' agent.agent_id %}" class="btn">message</a>{% endif %}
-            <p class="report-link"><a href="{% url 'trust:report' 'agent' agent.agent_id %}"><i class="fas fa-flag"></i> Report this profile</a></p>
+            {% if agent.user_id and agent.user != user %}<a href="{% url 'bookings:conversation_about' 'agent' agent.agent_id %}" class="btn">{% trans "message" %}</a>{% endif %}
+            <p class="report-link"><a href="{% url 'trust:report' 'agent' agent.agent_id %}"><i class="fas fa-flag"></i> {% trans "Report this profile" %}</a></p>
         </div>
         <div class="box">
-            <h3>Buildings</h3>
+            <h3>{% trans "Buildings" %}</h3>
             {% for building in buildings %}
             <p><a href="{{building.get_absolute_url}}">{{building.building_name}}</a>{% if building.location_name %}, {{building.location_name}}{% endif %}</p>
             {% empty %}
-            <p>No buildings to show right now.</p>
+            <p>{% trans "No buildings to show right now." %}</p>
             {% endfor %}
         </div>
     </div>
@@ -47,12 +47,12 @@
 
 {% if reviews %}
 <section class="listing-detail listing-detail--reviews">
-    <h2 id="reviews">What customers say</h2>
+    <h2 id="reviews">{% trans "What customers say" %}</h2>
     {% for review in reviews %}{% include 'review_card.html' with show_item=True %}{% endfor %}
 </section>
 {% endif %}
 
-{% include './index_files/featured.html' with heading='available' %}
+{% include './index_files/featured.html' with heading='available properties' %}
 
 {% include './index_files/footer.html' %}
 

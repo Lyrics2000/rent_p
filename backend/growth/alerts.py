@@ -7,6 +7,7 @@ from django.conf import settings
 from django.core import signing
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from bookings.tell import name_of, notify, send_email
 from homepage.common.CallLeafet import find_area
@@ -14,6 +15,7 @@ from homepage.property_search import CATEGORIES, choice, inside, matching, numbe
 from payment.models import NotPossible
 
 from .models import SavedSearch
+from .templatetags.words import look_up
 
 MOST = 20  # for each person
 EVERY = datetime.timedelta(hours=1)
@@ -32,10 +34,10 @@ def clean(category, data):
 
 
 def describe(category, filters):
-    text = CATEGORIES[category]['title']
+    text = look_up(CATEGORIES[category]['title'])
     where = place_name(filters.get('place')) or filters.get('location', '').split(',')[0]
     if where:
-        text += f' in {where}'
+        text = gettext('%(title)s in %(place_name)s') % {'title': text, 'place_name': where}
     picked = [label for item in CATEGORIES[category]['fields'] if item['name'] != 'offer'
               for value, label in item['options'] if value == filters.get(item['name'])]
     if filters.get('offer') and filters['offer'] != CATEGORIES[category]['offer']:
@@ -46,7 +48,7 @@ def describe(category, filters):
         picked.append(f'{low} to {high}')
     elif low or high:
         picked.append(f'from {low}' if low else f'up to {high}')
-    return ', '.join([text, *picked])
+    return ', '.join([text, *map(look_up, picked)])
 
 
 def matches(category, filters):

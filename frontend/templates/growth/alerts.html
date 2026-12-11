@@ -1,24 +1,24 @@
 {% extends 'base.html' %}
-{% block title %}Search alerts{% endblock %}
+{% block title %}{% trans "Search alerts" %}{% endblock %}
 
 {% block content %}
-<section class="page-head"><h1>Search alerts</h1></section>
+<section class="page-head"><h1>{% trans "Search alerts" %}</h1></section>
 <section class="stack">
     {% for search in searches %}
     <article class="bill">
         <div>
             <h3><a href="{{search.page}}">{{search}}</a></h3>
-            <p>We look every hour. {% if search.email %}You get a notification and an email.{% else %}You get a notification on the site.{% endif %}</p>
+            <p>{% trans "We look every hour." %} {% if search.email %}{% trans "You get a notification and an email." %}{% else %}{% trans "You get a notification on the site." %}{% endif %}</p>
         </div>
         <form class="alert-actions" method="post" action="{% url 'growth:alert_change' search.id %}">
             {% csrf_token %}
-            <label><input type="checkbox" name="email" {% if search.email %}checked{% endif %} onchange="this.form.submit()"> Email me</label>
-            <a class="button button--ghost" href="{{search.page}}">See what fits now</a>
-            <button class="link-button" name="action" value="remove">Remove</button>
+            <label><input type="checkbox" name="email" {% if search.email %}checked{% endif %} onchange="this.form.submit()"> {% trans "Email me" %}</label>
+            <a class="button button--ghost" href="{{search.page}}">{% trans "See what fits now" %}</a>
+            <button class="link-button" name="action" value="remove">{% trans "Remove" %}</button>
         </form>
     </article>
     {% empty %}
-    <div class="panel panel--note"><i class="far fa-bell"></i><p>No alerts yet. Pick your filters on a <a href="{% url 'homepage:listing_listview' %}">list of properties</a> and press "Alert me about new ones".</p></div>
+    <div class="panel panel--note"><i class="far fa-bell"></i><p>{% trans "No alerts yet. Pick your filters on a" %} <a href="{% url 'homepage:listing_listview' %}">{% trans "list of properties" %}</a> {% trans 'and press "Alert me about new ones".' %}</p></div>
     {% endfor %}
 </section>
 {% endblock content %}

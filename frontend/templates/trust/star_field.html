@@ -1,5 +1,5 @@
 <fieldset class="form-row star-field">
-    <legend>{{field.label}}</legend>
-    <div>{% for option in field %}<input type="radio" name="{{field.html_name}}" id="{{option.id_for_label}}" value="{{option.data.value}}" {% if option.data.selected %}checked{% endif %} required><label for="{{option.id_for_label}}" title="{{option.choice_label}}"><i class="fas fa-star"></i><span>{{option.choice_label}}</span></label>{% endfor %}</div>
-    {% if field.errors %}<p class="form-error">{{field.errors.0}}</p>{% endif %}
+    <legend>{{field.label|tr}}</legend>
+    <div>{% for option in field %}<input type="radio" name="{{field.html_name}}" id="{{option.id_for_label}}" value="{{option.data.value}}" {% if option.data.selected %}checked{% endif %} required><label for="{{option.id_for_label}}" title="{{option.choice_label|tr}}"><i class="fas fa-star"></i><span>{{option.choice_label|tr}}</span></label>{% endfor %}</div>
+    {% if field.errors %}<p class="form-error">{{field.errors.0|tr}}</p>{% endif %}
 </fieldset>

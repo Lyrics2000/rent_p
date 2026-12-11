@@ -73,7 +73,7 @@ def sections_of(place):
         offers = next((item['options'] for item in category['fields'] if item['name'] == 'offer'), [(category['offer'], '')])
         items = [item for offer, _ in offers for item in matching(slug, {'place': place, 'offer': offer})]
         if items:
-            sections.append({'slug': slug, 'title': category['title'], 'noun': category['noun'], 'items': items[:6], 'count': len(items), 'rooms': items if slug == 'rent' else []})
+            sections.append({'slug': slug, 'title': category['title'], 'items': items[:6], 'count': len(items), 'rooms': items if slug == 'rent' else []})
     return sections
 
 

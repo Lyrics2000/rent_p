@@ -141,7 +141,7 @@ class ReviewTest(TrustTest):
         self.assertContains(page, 'A customer')
         agent = f'/agents/{self.profile.agent_id}/'
         self.assertContains(self.as_().get(agent), 'What customers say')
-        self.assertContains(self.as_().get('/agents/'), 'from 1 review')
+        self.assertContains(self.as_().get('/agents/'), '(1 review)')
 
         self.manager.post(f'/workspace/reviews/{review.id}/', {'reply': 'Thanks for coming'})
         self.assertContains(self.as_().get(self.page), 'Thanks for coming')

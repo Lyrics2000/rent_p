@@ -33,11 +33,11 @@ def field(name, label, anything, options):
 
 CATEGORIES = {
     'rent': {
-        'tab': 'Rent', 'icon': 'fa-key', 'title': 'Houses for rent', 'noun': 'room', 'offer': Listing.RENT,
+        'tab': 'Rent', 'icon': 'fa-key', 'title': 'Houses for rent', 'offer': Listing.RENT,
         'fields': [field('beds', 'Room type', 'Any type', ROOM_TYPES)],
     },
     'sale': {
-        'tab': 'Buy', 'icon': 'fa-home', 'title': 'Homes for sale', 'noun': 'home', 'offer': Listing.SALE,
+        'tab': 'Buy', 'icon': 'fa-home', 'title': 'Homes for sale', 'offer': Listing.SALE,
         'fields': [
             field('kind', 'Home type', 'Any type', Listing.HOME_KINDS),
             field('bedrooms', 'Bedrooms', 'Any number', [(str(n), f'{n} or more') for n in range(1, 6)]),
@@ -45,7 +45,7 @@ CATEGORIES = {
         ],
     },
     'land': {
-        'tab': 'Land', 'icon': 'fa-map', 'title': 'Land', 'noun': 'plot', 'offer': Listing.SALE,
+        'tab': 'Land', 'icon': 'fa-map', 'title': 'Land', 'offer': Listing.SALE,
         'fields': [
             field('offer', 'Buy or lease', None, [(Listing.SALE, 'For sale'), (Listing.RENT, 'To lease')]),
             field('zoning', 'Land use', 'Any use', Listing.ZONING),
@@ -58,7 +58,7 @@ CATEGORIES = {
         ],
     },
     'commercial': {
-        'tab': 'Commercial', 'icon': 'fa-store', 'title': 'Commercial space', 'noun': 'space', 'offer': Listing.RENT,
+        'tab': 'Commercial', 'icon': 'fa-store', 'title': 'Commercial space', 'offer': Listing.RENT,
         'fields': [
             field('offer', 'Rent or buy', None, [(Listing.RENT, 'To let'), (Listing.SALE, 'For sale')]),
             field('kind', 'Space type', 'Any type', Listing.COMMERCIAL_KINDS),

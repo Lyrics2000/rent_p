@@ -58,7 +58,7 @@
                 return load();
             })
             .catch(error => {
-                problem.textContent = error instanceof TypeError || error instanceof SyntaxError ? 'The message was not sent. Please try again.' : error.message;
+                problem.textContent = error instanceof TypeError || error instanceof SyntaxError ? RoomCard.tr('The message was not sent. Please try again.') : error.message;
                 problem.hidden = false;
             })
             .finally(() => {

@@ -1466,6 +1466,10 @@ header .place-search {
   border-collapse: collapse;
 }
 
+.statement td a {
+  color: var(--red);
+}
+
 .statement th,
 .statement td {
   padding: 1.2rem 2rem;
@@ -4069,6 +4073,7 @@ details .inline-form {
   text-align: center;
 }
 
+.language button,
 #install-app:not([hidden]) {
   display: flex;
   align-items: center;
@@ -4081,6 +4086,12 @@ details .inline-form {
   font-size: 1.6rem;
   text-align: left;
   cursor: pointer;
+}
+
+.language button:hover,
+#install-app:hover {
+  background: var(--light-red);
+  border-radius: .9rem;
 }
 
 @media (max-width: 1150px) {

@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.text import slugify
+from django.utils.translation import gettext
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
@@ -43,7 +44,7 @@ def alert_new(request):
             return redirect('growth:alerts')
     try:
         search = alerts.save(request.user, waiting['category'], waiting['filters'])
-        messages.success(request, f'Alert saved. We tell you when something new fits: {search}.')
+        messages.success(request, gettext('Alert saved. We tell you when something new fits: %(search)s.') % {'search': search})
     except NotPossible as problem:
         messages.error(request, str(problem))
     return redirect('growth:alerts')

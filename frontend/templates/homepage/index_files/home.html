@@ -2,12 +2,12 @@
 
 <section class="home" id="home">
     <div class="home-search">
-        <h1>Find your perfect home</h1>
-        <p>Houses to rent or buy, land and business space across Kenya</p>
+        <h1>{% trans "Find your perfect home" %}</h1>
+        <p>{% trans "Houses to rent or buy, land and business space across Kenya" %}</p>
         <form class="home-search__form" action="{% url 'homepage:map_search' %}" autocomplete="off" role="search">
-            <div class="category-tabs" role="radiogroup" aria-label="What are you looking for?">
+            <div class="category-tabs" role="radiogroup" aria-label="{% trans 'What are you looking for?' %}">
                 {% for category in categories %}
-                <label><input type="radio" name="category" value="{{category.slug}}" {% if forloop.first %}checked{% endif %}><span><i class="fas {{category.icon}}"></i> {{category.tab}}</span></label>
+                <label><input type="radio" name="category" value="{{category.slug}}" {% if forloop.first %}checked{% endif %}><span><i class="fas {{category.icon}}"></i> {{category.tab|tr}}</span></label>
                 {% endfor %}
             </div>
             <div class="place-search place-search--large">

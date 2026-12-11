@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Stop an alert{% endblock %}
+{% block title %}{% trans "Stop an alert" %}{% endblock %}
 
 {% block content %}
 <section class="simple-page">
@@ -7,12 +7,12 @@
         {% csrf_token %}
         <i class="far fa-bell-slash"></i>
         {% if search %}
-        <h1>Stop this alert?</h1>
+        <h1>{% trans "Stop this alert?" %}</h1>
         <p>{{search}}</p>
-        <button class="button" type="submit">Stop the alert</button>
+        <button class="button" type="submit">{% trans "Stop the alert" %}</button>
         {% else %}
-        <h1>The alert is off</h1>
-        <p>You will not hear about this search any more.</p>
+        <h1>{% trans "The alert is off" %}</h1>
+        <p>{% trans "You will not hear about this search any more." %}</p>
         {% endif %}
     </form>
 </section>

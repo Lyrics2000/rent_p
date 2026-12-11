@@ -3,6 +3,18 @@
 const RoomCard = (function () {
     const savedKeys = new Set(JSON.parse(document.getElementById('saved_keys').textContent));
 
+    // The words of the picked language. Empty in English. growth/templatetags/words.py has the same rules
+    const words = JSON.parse(document.getElementById('script_words').textContent);
+    const NUMBER = /\d[\d,./]*\d|\d/g;
+
+    function tr(text) {
+        if (!text || words[text]) return words[text] || text;
+        const numbers = text.match(NUMBER) || [];
+        const found = words[text.replace(NUMBER, '#')];
+        if (found) return numbers.reduce((result, number) => result.replace('#', number), found);
+        return text.includes(', ') ? text.split(', ').map(tr).join(', ') : text;
+    }
+
     function escapeHtml(value) {
         return String(value === null || value === undefined ? '' : value)
             .replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
@@ -21,7 +33,7 @@ const RoomCard = (function () {
 
     function heart(card) {
         const saved = savedKeys.has(card.key);
-        const label = saved ? 'Remove from saved' : 'Save';
+        const label = tr(saved ? 'Remove from saved' : 'Save');
         return `<a class="room-card__heart ${saved ? 'is-saved' : ''}" href="${saved ? card.unsave_url : card.save_url}" aria-label="${label}" title="${label}"><i class="${saved ? 'fas' : 'far'} fa-heart"></i></a>`;
     }
 
@@ -31,24 +43,25 @@ const RoomCard = (function () {
         <article class="room-card ${className}" data-key="${card.key}">
             <div class="room-card__media">
                 <a href="${card.url}" aria-label="View ${name}"><img src="${escapeHtml(card.photo)}" alt="${name}"></a>
-                <span class="room-card__badge">${escapeHtml(card.badge)}</span>
-                ${card.verified ? '<span class="room-card__verified"><i class="fas fa-check-circle"></i> Verified agent</span>' : ''}
+                <span class="room-card__badge">${escapeHtml(tr(card.badge))}</span>
+                ${card.verified ? '<span class="room-card__verified"><i class="fas fa-check-circle"></i> ' + tr('Verified agent') + '</span>' : ''}
                 ${heart(card)}
             </div>
             <div class="room-card__body">
-                <p class="room-card__price">${escapeHtml(card.price)}${card.period ? ` <small>${escapeHtml(card.period)}</small>` : ''}</p>
+                <p class="room-card__price">${escapeHtml(card.price)}${card.period ? ` <small>${escapeHtml(tr(card.period))}</small>` : ''}</p>
                 <h3 class="room-card__title"><a href="${card.url}">${escapeHtml(card.title)}${card.subtitle ? ` <span>${escapeHtml(card.subtitle)}</span>` : ''}</a></h3>
                 ${card.location ? `<p class="room-card__location"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(card.location)}</p>` : ''}
-                <ul class="room-card__facts">${facts.map(fact => `<li><i class="fas ${fact.icon}"></i> ${escapeHtml(fact.text)}</li>`).join('')}</ul>
+                <ul class="room-card__facts">${facts.map(fact => `<li><i class="fas ${fact.icon}"></i> ${escapeHtml(tr(fact.text))}</li>`).join('')}</ul>
                 <div class="room-card__actions">
-                    <a class="button button--ghost" href="${card.tour_url}">${escapeHtml(card.tour_label)}</a>
-                    <a class="button" href="${card.url}">View details</a>
+                    <a class="button button--ghost" href="${card.tour_url}">${escapeHtml(tr(card.tour_label))}</a>
+                    <a class="button" href="${card.url}">${tr('View details')}</a>
                 </div>
             </div>
         </article>`;
     }
 
     return {
+        tr: tr,
         price: price,
         escapeHtml: escapeHtml,
 

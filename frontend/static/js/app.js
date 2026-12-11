@@ -18,8 +18,8 @@
 
     document.querySelectorAll('[data-share]').forEach(button => button.addEventListener('click', () => {
         const url = button.dataset.share;
-        const copied = () => { button.textContent = 'Link copied'; };
-        if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, () => prompt('Copy this link', url));
-        else prompt('Copy this link', url);
+        const copied = () => { button.textContent = RoomCard.tr('Link copied'); };
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, () => prompt(RoomCard.tr('Copy this link'), url));
+        else prompt(RoomCard.tr('Copy this link'), url);
     }));
 }());

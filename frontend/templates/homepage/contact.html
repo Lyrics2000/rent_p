@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}Contact us{% endblock %}
+{% block title %}{% trans "Contact us" %}{% endblock %}
 
 {% block content %}
 <section class="simple-page">
     <form class="panel panel--form" method="POST">
         {% csrf_token %}
-        <h1>Contact us</h1>
-        <p>Ask us anything about a property, your account or listing with Rentobay.</p>
+        <h1>{% trans "Contact us" %}</h1>
+        <p>{% trans "Ask us anything about a property, your account or listing with Rentobay." %}</p>
         {% if contact.phone or contact.email or contact.address %}
         <p class="panel__links">
             {% if contact.phone %}<a href="tel:{{contact.phone}}"><i class="fas fa-phone"></i> {{contact.phone}}</a>{% endif %}
@@ -14,9 +14,9 @@
             {% if contact.address %}<span><i class="fas fa-map-marker-alt"></i> {{contact.address}}</span>{% endif %}
         </p>
         {% endif %}
-        {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0}}</p>{% endif %}
+        {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0|tr}}</p>{% endif %}
         <div class="form-grid">{% include 'form_fields.html' with fields=form %}</div>
-        <button class="button" type="submit">Send message</button>
+        <button class="button" type="submit">{% trans "Send message" %}</button>
     </form>
 </section>
 {% include './index_files/footer.html' %}

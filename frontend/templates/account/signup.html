@@ -1,45 +1,45 @@
 {% extends 'base.html' %}
-{% block title %}Sign up{% endblock %}
+{% block title %}{% trans "Sign up" %}{% endblock %}
 
 {% block content %}
 <section class="simple-page">
     <form class="panel panel--form" method="POST">
         {% csrf_token %}
-        <h1>Create your account</h1>
-        {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0}}</p>{% endif %}
+        <h1>{% trans "Create your account" %}</h1>
+        {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0|tr}}</p>{% endif %}
 
         <fieldset class="role-picks">
-            <legend>I am a</legend>
+            <legend>{% trans "I am a" %}</legend>
             {% for option in roles %}
             <label>
                 <input type="radio" name="role" value="{{option.value}}" {% if role == option.value %}checked{% endif %}>
-                <span><i class="fas {{option.icon}}"></i><strong>{{option.title}}</strong><small>{{option.text}}</small></span>
+                <span><i class="fas {{option.icon}}"></i><strong>{{option.title|tr}}</strong><small>{{option.text|tr}}</small></span>
             </label>
             {% endfor %}
         </fieldset>
-        <p class="role-note" hidden>You get a workspace for your properties, tours and bookings. Our team checks your profile before your properties show on the site.</p>
+        <p class="role-note" hidden>{% trans "You get a workspace for your properties, tours and bookings. Our team checks your profile before your properties show on the site." %}</p>
 
         <div class="form-grid">
             {% include 'form_fields.html' with fields=form.visible_fields|slice:"1:5" %}
             <div class="form-row form-row--wide">
-                <label for="id_password">Password</label>
+                <label for="id_password">{% trans "Password" %}</label>
                 {{form.password}}
-                <small>{{form.password.help_text}}</small>
-                {% if form.password.errors %}<p class="form-error">{{form.password.errors.0}}</p>{% endif %}
+                <small>{{form.password.help_text|tr}}</small>
+                {% if form.password.errors %}<p class="form-error">{{form.password.errors.0|tr}}</p>{% endif %}
             </div>
         </div>
 
         <div class="form-row form-row--check">
-            <label>{{form.terms}} <span>I accept the <a href="{% url 'account:terms' %}" target="_blank">terms of use</a> and the <a href="{% url 'account:privacy' %}" target="_blank">privacy policy</a></span></label>
-            {% if form.terms.errors %}<p class="form-error">{{form.terms.errors.0}}</p>{% endif %}
+            <label>{{form.terms}} <span>{% trans "I accept the" %} <a href="{% url 'account:terms' %}" target="_blank">{% trans "terms of use" %}</a> {% trans "and the" %} <a href="{% url 'account:privacy' %}" target="_blank">{% trans "privacy policy" %}</a></span></label>
+            {% if form.terms.errors %}<p class="form-error">{{form.terms.errors.0|tr}}</p>{% endif %}
         </div>
         <div class="form-row form-row--check">
-            <label>{{form.newsletter}} <span>Send me news and new listings by email. You can stop this at any time in your settings.</span></label>
+            <label>{{form.newsletter}} <span>{% trans "Send me news and new listings by email. You can stop this at any time in your settings." %}</span></label>
         </div>
 
-        <button class="button button--full" type="submit">Create account</button>
-        {% if facebook %}<a class="button button--ghost button--full" href="{% url 'social:begin' 'facebook' %}"><i class="fab fa-facebook-f"></i>&nbsp; Sign up with Facebook</a>{% endif %}
-        <p class="panel__links"><span>Already have an account? <a href="{% url 'account:sign_in' %}">Sign in</a></span></p>
+        <button class="button button--full" type="submit">{% trans "Create account" %}</button>
+        {% if facebook %}<a class="button button--ghost button--full" href="{% url 'social:begin' 'facebook' %}"><i class="fab fa-facebook-f"></i>&nbsp; {% trans "Sign up with Facebook" %}</a>{% endif %}
+        <p class="panel__links"><span>{% trans "Already have an account?" %} <a href="{% url 'account:sign_in' %}">{% trans "Sign in" %}</a></span></p>
     </form>
 </section>
 {% endblock content %}

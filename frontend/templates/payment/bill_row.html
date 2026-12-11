@@ -2,11 +2,11 @@
 <article class="bill">
     <img src="{{card.photo}}" alt="">
     <div>
-        <h3>{{bill.purpose}}</h3>
+        <h3>{{bill.purpose|tr}}</h3>
         <p>{{card.title}} {{card.subtitle}}</p>
-        <p>{% include 'due.html' %}{% if bill.paid %} KSh {{bill.paid|floatformat:"-2g"}} of KSh {{bill.amount|floatformat:"-2g"}} is paid.{% endif %}</p>
+        <p>{% include 'due.html' %}{% if bill.paid %} {% blocktrans trimmed with paid=bill.paid|floatformat:"-2g" amount=bill.amount|floatformat:"-2g" %}KSh {{ paid }} of KSh {{ amount }} is paid.{% endblocktrans %}{% endif %}</p>
     </div>
     <strong>KSh {{bill.left|floatformat:"-2g"}}</strong>
-    <a class="button{% if bill.days_late < -10 %} button--ghost{% endif %}" href="{% url 'payment:pay_bill' bill.id %}">Pay</a>
+    <a class="button{% if bill.days_late < -10 %} button--ghost{% endif %}" href="{% url 'payment:pay_bill' bill.id %}">{% trans "Pay" %}</a>
 </article>
 {% endwith %}

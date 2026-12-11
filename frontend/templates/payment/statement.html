@@ -6,31 +6,31 @@
 <section class="statement">
     <div class="statement__head">
         <div>
-            <h1>Payment statement</h1>
-            <p>{{user.email}}, as of {{today|date:"j F Y"}}</p>
+            <h1>{% trans "Payment statement" %}</h1>
+            <p>{% blocktrans trimmed with email=user.email today=today|date:"j F Y" %}{{ email }}, as of {{ today }}{% endblocktrans %}</p>
         </div>
         {% if choices %}
         <div class="statement__tools">
             <form method="get">
-                <select class="field" name="property" aria-label="Show one property" onchange="this.form.submit()">
-                    <option value="">All properties</option>
+                <select class="field" name="property" aria-label="{% trans 'Show one property' %}" onchange="this.form.submit()">
+                    <option value="">{% trans "All properties" %}</option>
                     {% for entry in choices %}
                     <option value="{{entry.key}}" {% if chosen == entry.key %}selected{% endif %}>{{entry.card.title}} {{entry.card.subtitle}}</option>
                     {% endfor %}
                 </select>
             </form>
-            <a class="button button--ghost" href="{% url 'payment:bills' %}">Bills to pay</a>
-            <button class="button" type="button" onclick="window.print()">Print or save PDF</button>
+            <a class="button button--ghost" href="{% url 'payment:bills' %}">{% trans "Bills to pay" %}</a>
+            <button class="button" type="button" onclick="window.print()">{% trans "Print or save PDF" %}</button>
         </div>
         {% endif %}
     </div>
 
     {% if entries %}
     <dl class="statement__summary{% if left %} statement__summary--four{% endif %}">
-        <div><dt>Total paid</dt><dd>KSh {{total|floatformat:"-2g"}}</dd></div>
-        {% if left %}<div><dt>Left to pay on purchases</dt><dd>KSh {{left|floatformat:"-2g"}}</dd></div>{% endif %}
-        <div><dt>Properties</dt><dd>{{entries|length}}</dd></div>
-        <div><dt>Last payment</dt><dd>{{last_paid|date:"j M Y"|default:"None yet"}}</dd></div>
+        <div><dt>{% trans "Total paid" %}</dt><dd>KSh {{total|floatformat:"-2g"}}</dd></div>
+        {% if left %}<div><dt>{% trans "Left to pay on purchases" %}</dt><dd>KSh {{left|floatformat:"-2g"}}</dd></div>{% endif %}
+        <div><dt>{% trans "Properties" %}</dt><dd>{{entries|length}}</dd></div>
+        <div><dt>{% trans "Last payment" %}</dt><dd>{{last_paid|date:"j M Y"|default:"None yet"|tr}}</dd></div>
     </dl>
 
     {% for entry in entries %}
@@ -39,29 +39,29 @@
             <img src="{{entry.card.photo}}" alt="">
             <div>
                 <h2><a href="{{entry.url}}">{{entry.card.title}} {{entry.card.subtitle}}</a></h2>
-                <p>{{entry.type}}{% if entry.card.location %} in {{entry.card.location}}{% endif %}{% if entry.first_paid %}, paid {{entry.first_paid|date:"M Y"}}{% if entry.first_paid|date:"M Y" != entry.last_paid|date:"M Y" %} to {{entry.last_paid|date:"M Y"}}{% endif %}{% endif %}</p>
-                <p class="statement__badge">{{entry.badge}}</p>
+                <p>{{entry.type|tr}}{% if entry.card.location %} {% blocktrans trimmed with location=entry.card.location %}in {{ location }}{% endblocktrans %}{% endif %}{% if entry.first_paid %}{% blocktrans trimmed with first_paid=entry.first_paid|date:"M Y" %}, paid {{ first_paid }}{% endblocktrans %}{% if entry.first_paid|date:"M Y" != entry.last_paid|date:"M Y" %} {% blocktrans trimmed with last_paid=entry.last_paid|date:"M Y" %}to {{ last_paid }}{% endblocktrans %}{% endif %}{% endif %}</p>
+                <p class="statement__badge">{{entry.badge|tr}}</p>
             </div>
-            <p class="statement__total">Paid so far <strong>KSh {{entry.total|floatformat:"-2g"}}</strong></p>
+            <p class="statement__total">{% trans "Paid so far" %} <strong>KSh {{entry.total|floatformat:"-2g"}}</strong></p>
         </header>
         {% if entry.buying %}
         <div class="statement__progress">
-            <div role="progressbar" aria-label="Part of the price paid" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{entry.percent}}"><span style="width:{{entry.percent}}%"></span></div>
-            <p>{{entry.percent}}% of KSh {{entry.price|floatformat:"-2g"}}{% if entry.left %}, KSh {{entry.left|floatformat:"-2g"}} left to pay{% endif %}</p>
+            <div role="progressbar" aria-label="{% trans 'Part of the price paid' %}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{entry.percent}}"><span style="width:{{entry.percent}}%"></span></div>
+            <p>{% blocktrans trimmed with percent=entry.percent price=entry.price|floatformat:"-2g" %}{{ percent }}% of KSh {{ price }}{% endblocktrans %}{% if entry.left %}{% blocktrans trimmed with left=entry.left|floatformat:"-2g" %}, KSh {{ left }} left to pay{% endblocktrans %}{% endif %}</p>
         </div>
         {% endif %}
         <table>
             <thead>
-                <tr><th>Date</th><th>For</th><th>Method</th><th>Receipt</th><th>Status</th><th class="statement__amount">Amount</th></tr>
+                <tr><th>{% trans "Date" %}</th><th>{% trans "For" %}</th><th>{% trans "Method" %}</th><th>{% trans "Receipt" %}</th><th>{% trans "Status" %}</th><th class="statement__amount">{% trans "Amount" %}</th></tr>
             </thead>
             <tbody>
                 {% for payment in entry.payments %}
                 <tr {% if payment.status != 'paid' %}class="statement__unpaid"{% endif %}>
                     <td>{{payment.paid_on|date:"j M Y"}}</td>
-                    <td>{{payment.purpose}}</td>
-                    <td>{{payment.get_method_display}}</td>
+                    <td>{{payment.purpose|tr}}</td>
+                    <td>{{payment.get_method_display|tr}}</td>
                     <td>{% if payment.status == 'paid' %}<a href="{% url 'payment:receipt' payment.id %}">{{payment.receipt|default:payment.number}}</a>{% else %}{{payment.receipt}}{% endif %}</td>
-                    <td><span class="statement__status statement__status--{{payment.status}}">{{payment.get_status_display}}</span></td>
+                    <td><span class="statement__status statement__status--{{payment.status}}">{{payment.get_status_display|tr}}</span></td>
                     <td class="statement__amount">KSh {{payment.amount|floatformat:"-2g"}}</td>
                 </tr>
                 {% endfor %}
@@ -69,11 +69,11 @@
         </table>
     </article>
     {% endfor %}
-    <p class="statement__note">Totals count only payments marked Paid.</p>
+    <p class="statement__note">{% trans "Totals count only payments marked Paid." %}</p>
     {% else %}
     <div class="statement__empty">
-        <p>No payments yet. When you pay for a property, it will show here.</p>
-        <a class="button" href="{% url 'homepage:listing_listview' %}">See rooms for rent</a>
+        <p>{% trans "No payments yet. When you pay for a property, it will show here." %}</p>
+        <a class="button" href="{% url 'homepage:listing_listview' %}">{% trans "See rooms for rent" %}</a>
     </div>
     {% endif %}
 </section>

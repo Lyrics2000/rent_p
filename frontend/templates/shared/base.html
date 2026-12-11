@@ -1,12 +1,12 @@
 
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{LANGUAGE_CODE}}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Houses, land and commercial space in Kenya{% endblock %} | Rentobay</title>
+    <title>{% block title %}{% trans "Houses, land and commercial space in Kenya" %}{% endblock %} | Rentobay</title>
     <meta name="description" content="{% block description %}Find a house to rent or buy, land and commercial space in every county of Kenya. Visit it, book it and pay with M-Pesa.{% endblock %}">
     <link rel="canonical" href="{{page_url}}">
     <meta property="og:site_name" content="Rentobay">
@@ -41,7 +41,7 @@
 
 <header>
 
-    <a href="/" class="logo" aria-label="Rentobay home">
+    <a href="/" class="logo" aria-label="{% trans 'Rentobay home' %}">
         <img src="{% static '/images/background.png' %}" alt="">
     </a>
 
@@ -55,16 +55,16 @@
 
         <ul>
 
-            <li><a href="/">home</a></li>
-            <li><a href="{% url 'homepage:services' %}">services</a></li>
-            <li><a href="{% url 'homepage:featured' %}">featured</a></li>
-            <li><a href="{% url 'homepage:agents' %}">agents</a></li>
+            <li><a href="/">{% trans "home" %}</a></li>
+            <li><a href="{% url 'homepage:services' %}">{% trans "services" %}</a></li>
+            <li><a href="{% url 'homepage:featured' %}">{% trans "featured" %}</a></li>
+            <li><a href="{% url 'homepage:agents' %}">{% trans "agents" %}</a></li>
             
-            <li><a href="{% url 'homepage:map_search' %}">all houses</a></li>
-            <li><a href="{% url 'homepage:listing_listview' %}">For rent</a></li>
-            <li><a href="{% url 'homepage:listings' 'sale' %}">For sale</a></li>
-            <li><a href="{% url 'homepage:listings' 'land' %}">Land</a></li>
-            <li><a href="{% url 'homepage:contact' %}">contact</a></li>
+            <li><a href="{% url 'homepage:map_search' %}">{% trans "all houses" %}</a></li>
+            <li><a href="{% url 'homepage:listing_listview' %}">{% trans "For rent" %}</a></li>
+            <li><a href="{% url 'homepage:listings' 'sale' %}">{% trans "For sale" %}</a></li>
+            <li><a href="{% url 'homepage:listings' 'land' %}">{% trans "Land" %}</a></li>
+            <li><a href="{% url 'homepage:contact' %}">{% trans "contact" %}</a></li>
             
         </ul>
         
@@ -78,35 +78,36 @@
     <div class="icons">
         <div id="menu-bars" class="fas fa-bars"></div>
         {% if user.is_authenticated %}
-        <a class="header-news" href="{% url 'bookings:conversations' %}" aria-label="Messages" title="Messages"><i class="fas fa-comment"></i><b data-count="messages" {% if not unread.messages %}hidden{% endif %}>{{unread.messages}}</b></a>
-        <a class="header-news" href="{% url 'bookings:notifications' %}" aria-label="Notifications" title="Notifications"><i class="fas fa-bell"></i><b data-count="notifications" {% if not unread.notifications %}hidden{% endif %}>{{unread.notifications}}</b></a>
+        <a class="header-news" href="{% url 'bookings:conversations' %}" aria-label="{% trans 'Messages' %}" title="{% trans 'Messages' %}"><i class="fas fa-comment"></i><b data-count="messages" {% if not unread.messages %}hidden{% endif %}>{{unread.messages}}</b></a>
+        <a class="header-news" href="{% url 'bookings:notifications' %}" aria-label="{% trans 'Notifications' %}" title="{% trans 'Notifications' %}"><i class="fas fa-bell"></i><b data-count="notifications" {% if not unread.notifications %}hidden{% endif %}>{{unread.notifications}}</b></a>
         {% endif %}
         <div class="account-menu">
-            <button class="account-menu__button" type="button" aria-label="Your account" aria-expanded="false" aria-controls="account-links"><i class="fas fa-user"></i></button>
+            <button class="account-menu__button" type="button" aria-label="{% trans 'Your account' %}" aria-expanded="false" aria-controls="account-links"><i class="fas fa-user"></i></button>
             <div class="account-menu__panel" id="account-links">
                 <div>
                     {% if user.is_authenticated %}
-                    <p>Signed in as <strong>{{user.email}}</strong></p>
+                    <p>{% trans "Signed in as" %} <strong>{{user.email}}</strong></p>
                     {% if has_workspace %}
-                    <a href="{% url 'workspace:overview' %}"><i class="fas fa-briefcase"></i> My workspace</a>
+                    <a href="{% url 'workspace:overview' %}"><i class="fas fa-briefcase"></i> {% trans "My workspace" %}</a>
                     {% endif %}
-                    <a href="{% url 'bookings:tours' %}"><i class="fas fa-calendar-check"></i> My tours</a>
-                    <a href="{% url 'bookings:bookings' %}"><i class="fas fa-handshake"></i> My bookings</a>
-                    <a href="{% url 'payment:bills' %}"><i class="fas fa-file-invoice"></i> Bills to pay</a>
-                    <a href="{% url 'homepage:all_saved_rooms' %}"><i class="far fa-heart"></i> Saved properties</a>
-                    <a href="{% url 'growth:alerts' %}"><i class="far fa-bell"></i> Search alerts</a>
-                    <a href="{% url 'homepage:paid_rooms' %}"><i class="fas fa-home"></i> Paid properties</a>
-                    <a href="{% url 'payment:statement' %}"><i class="fas fa-receipt"></i> Payment statement</a>
-                    <a href="{% url 'account:settings' %}"><i class="fas fa-cog"></i> Settings</a>
+                    <a href="{% url 'bookings:tours' %}"><i class="fas fa-calendar-check"></i> {% trans "My tours" %}</a>
+                    <a href="{% url 'bookings:bookings' %}"><i class="fas fa-handshake"></i> {% trans "My bookings" %}</a>
+                    <a href="{% url 'payment:bills' %}"><i class="fas fa-file-invoice"></i> {% trans "Bills to pay" %}</a>
+                    <a href="{% url 'homepage:all_saved_rooms' %}"><i class="far fa-heart"></i> {% trans "Saved properties" %}</a>
+                    <a href="{% url 'growth:alerts' %}"><i class="far fa-bell"></i> {% trans "Search alerts" %}</a>
+                    <a href="{% url 'homepage:paid_rooms' %}"><i class="fas fa-home"></i> {% trans "Paid properties" %}</a>
+                    <a href="{% url 'payment:statement' %}"><i class="fas fa-receipt"></i> {% trans "Payment statement" %}</a>
+                    <a href="{% url 'account:settings' %}"><i class="fas fa-cog"></i> {% trans "Settings" %}</a>
                     {% if not has_workspace %}
-                    <a href="{% url 'workspace:start' %}"><i class="fas fa-plus"></i> List a property</a>
+                    <a href="{% url 'workspace:start' %}"><i class="fas fa-plus"></i> {% trans "List a property" %}</a>
                     {% endif %}
-                    <a class="account-menu__last" href="{% url 'account:logout' %}"><i class="fas fa-sign-out-alt"></i> Log out</a>
+                    <a class="account-menu__last" href="{% url 'account:logout' %}"><i class="fas fa-sign-out-alt"></i> {% trans "Log out" %}</a>
                     {% else %}
-                    <a href="{% url 'account:sign_in' %}"><i class="fas fa-sign-in-alt"></i> Log in</a>
-                    <a href="{% url 'account:sign_up' %}"><i class="fas fa-user-plus"></i> Sign up</a>
+                    <a href="{% url 'account:sign_in' %}"><i class="fas fa-sign-in-alt"></i> {% trans "Log in" %}</a>
+                    <a href="{% url 'account:sign_up' %}"><i class="fas fa-user-plus"></i> {% trans "Sign up" %}</a>
                     {% endif %}
-                    <button type="button" id="install-app" hidden><i class="fas fa-mobile-alt"></i> Install the app</button>
+                    {% include 'language.html' %}
+                    <button type="button" id="install-app" hidden><i class="fas fa-mobile-alt"></i> {% trans "Install the app" %}</button>
                 </div>
             </div>
         </div>
@@ -121,7 +122,7 @@
 {% block messages %}
 {% if messages %}
 <div class="site-messages">
-    {% for message in messages %}<p class="form-message {% if message.level_tag != 'error' %}is-good{% endif %}" role="status">{{message}}</p>{% endfor %}
+    {% for message in messages %}<p class="form-message {% if message.level_tag != 'error' %}is-good{% endif %}" role="status">{{message|tr}}</p>{% endfor %}
 </div>
 {% endif %}
 {% endblock messages %}
@@ -137,6 +138,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
 <script src="{% static '/js/custome.js' %}"></script>
 {{ saved_keys|json_script:"saved_keys" }}
+{% script_words as words %}{{ words|json_script:"script_words" }}
 <script src="{% static 'js/room_card.js' %}"></script>
 <script src="{% static 'js/place_search.js' %}"></script>
 <script src="{% static 'js/search_filters.js' %}"></script>

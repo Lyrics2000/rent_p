@@ -23,9 +23,9 @@ Those parts are built to run on settings in `.env`, with a test mode until the r
 - [x] Warn people before they pay outside the site
 
 ## 4. Growth
-- [ ] Saved searches with alerts
-- [ ] A page for each county and neighbourhood, and WhatsApp sharing
-- [ ] Installable app, and Swahili
+- [x] Saved searches with alerts
+- [x] A page for each county and neighbourhood, and WhatsApp sharing
+- [x] Installable app, and Swahili for public and customer pages (**needs you**: a native speaker to read it; the workspace, emails and legal pages are still in English)
 
 ## 5. Operations
 - [ ] Dashboard with views, leads and conversions for each role
