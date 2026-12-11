@@ -90,6 +90,7 @@
                     {% if has_workspace %}
                     <a href="{% url 'workspace:overview' %}"><i class="fas fa-briefcase"></i> {% trans "My workspace" %}</a>
                     {% endif %}
+                    {% if user.is_staff %}<a href="{% url 'insights:site_numbers' %}"><i class="fas fa-chart-bar"></i> {% trans "Numbers of the site" %}</a>{% endif %}
                     <a href="{% url 'bookings:tours' %}"><i class="fas fa-calendar-check"></i> {% trans "My tours" %}</a>
                     <a href="{% url 'bookings:bookings' %}"><i class="fas fa-handshake"></i> {% trans "My bookings" %}</a>
                     <a href="{% url 'payment:bills' %}"><i class="fas fa-file-invoice"></i> {% trans "Bills to pay" %}</a>

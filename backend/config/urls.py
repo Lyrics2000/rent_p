@@ -14,6 +14,7 @@ urlpatterns = [
     path('',include('bookings.urls',namespace="bookings")),
     path('',include('trust.urls',namespace="trust")),
     path('',include('growth.urls',namespace="growth")),
+    path('',include('insights.urls',namespace="insights")),
     path('workspace/',include('workspace.urls',namespace="workspace")),
     path('payments/',include('payment.urls',namespace="payment"))
 ]

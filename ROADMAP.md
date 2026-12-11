@@ -28,8 +28,8 @@ Those parts are built to run on settings in `.env`, with a test mode until the r
 - [x] Installable app, and Swahili for public and customer pages (**needs you**: a native speaker to read it; the workspace, emails and legal pages are still in English)
 
 ## 5. Operations
-- [ ] Dashboard with views, leads and conversions for each role
-- [ ] Live server with backups and error alerts (**needs you** for the server and domain)
+- [x] Dashboard with views, leads and conversions for each role
+- [x] Live server with https, backups and error alerts, see `LIVE.md` (**needs you** for the server and domain)
 
 ## 6. Wow on the first visit
 - [ ] AI search box (**needs you** for an AI key)

@@ -1,0 +1,55 @@
+{% comment %}The numbers of "report" from insights/reports.py. Used by the workspace and by the page for staff.{% endcomment %}
+<nav class="category-tabs" aria-label="Period">
+    {% for days in report.periods %}<a href="?days={{days}}" {% if days == report.days %}class="is-active" aria-current="page"{% endif %}>Last {{days}} days</a>{% endfor %}
+</nav>
+
+<div class="counts">
+    <div><span>Views</span><strong>{{report.now.views|floatformat:"g"}}</strong>{% include 'numbers_change.html' with change=report.views_change %}</div>
+    <div><span>Leads</span><strong>{{report.now.leads|floatformat:"g"}}</strong>{% include 'numbers_change.html' with change=report.leads_change %}</div>
+    <div><span>Booked</span><strong>{{report.now.booked|floatformat:"g"}}</strong>{% include 'numbers_change.html' with change=report.booked_change %}</div>
+    <div><span>Views that became a lead</span><strong>{% if report.lead_rate is None %}None yet{% else %}{{report.lead_rate|floatformat:"-1"}}%{% endif %}</strong></div>
+    <div><span>Leads that booked</span><strong>{% if report.booked_rate is None %}None yet{% else %}{{report.booked_rate|floatformat:"-1"}}%{% endif %}</strong></div>
+    <div><span>Paid by customers</span><strong>KSh {{report.money|floatformat:"0g"}}</strong>{% include 'numbers_change.html' with change=report.money_change %}</div>
+    {% for tile in tiles %}<div><span>{{tile.label}}</span><strong>{{tile.value}}</strong><small>{{tile.small}}</small></div>{% endfor %}
+</div>
+
+<div class="bar-charts">
+    {% for chart in report.charts %}
+    <figure class="bar-chart">
+        <figcaption>{{chart.name}} each {{chart.every}}</figcaption>
+        <div class="bar-chart__plot" role="img" aria-label="{{chart.name}} each {{chart.every}}. The table below has the numbers.">
+            <span class="bar-chart__line" style="bottom:100%">{{chart.top|floatformat:"g"}}</span>
+            <span class="bar-chart__line" style="bottom:50%">{{chart.middle|floatformat:"g"}}</span>
+            {% for bar in chart.bars %}<div class="bar-chart__slot" tabindex="0" data-tip="{{bar.label}}: {{bar.number|floatformat:'g'}}"><i style="height:{{bar.height}}%"></i></div>{% endfor %}
+        </div>
+        <p class="bar-chart__ends"><span>{{chart.bars.0.label}}</span><span>{% with last=chart.bars|last %}{{last.label}}{% endwith %}</span></p>
+        <details><summary>Show as a table</summary>
+            <table class="numbers"><tr><th>Day</th><th>{{chart.name}}</th></tr>{% for bar in chart.bars reversed %}<tr><td>{{bar.label}}</td><td>{{bar.number|floatformat:"g"}}</td></tr>{% endfor %}</table>
+        </details>
+    </figure>
+    {% endfor %}
+</div>
+
+<h2>How people got in touch</h2>
+<div class="rows rows--numbers">
+    {% for way in report.ways %}<p>{{way.name}} <strong>{{way.number|floatformat:"g"}}</strong></p>{% endfor %}
+    <p>Shared with somebody <strong>{{report.shares|floatformat:"g"}}</strong></p>
+</div>
+
+<h2>Each property</h2>
+{% if report.rows %}
+<div class="numbers-box">
+    <table class="numbers">
+        <thead><tr><th>Property</th><th>Views</th><th>Leads</th><th>Booked</th><th>Views to leads</th></tr></thead>
+        <tbody>
+            {% for row in report.rows|slice:":50" %}
+            <tr><td><a href="{{row.card.url}}">{{row.card.title}} {{row.card.subtitle}}</a></td><td>{{row.views|floatformat:"g"}}</td><td>{{row.leads}}</td><td>{{row.booked}}</td><td>{% if row.rate is None %}{% else %}{{row.rate|floatformat:"-1"}}%{% endif %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if report.rows|length > 50 %}<p class="muted">These are the 50 with the most views.</p>{% endif %}
+{% else %}
+<div class="panel panel--note"><i class="far fa-chart-bar"></i><p>No visitors yet in this period. Sharing a property on WhatsApp is a good start.</p></div>
+{% endif %}
+<p class="muted">A visitor counts once a day for each property. Your own visits do not count. A lead is a tour, a booking request, a chat, or somebody who pressed the phone number.</p>

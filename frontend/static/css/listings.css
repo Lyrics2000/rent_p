@@ -4100,3 +4100,188 @@ details .inline-form {
     padding-left: 2rem;
   }
 }
+
+/* Numbers for the people behind a property, and for staff */
+.counts > div span,
+.counts > div small {
+  display: block;
+  text-transform: none;
+}
+
+.counts .change {
+  margin-top: .4rem;
+  color: #1d7a46;
+  font-size: 1.3rem;
+}
+
+.counts .change--down {
+  color: #b3261e;
+}
+
+.bar-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin-top: 1.2rem;
+}
+
+.bar-chart {
+  padding: 1.8rem 2rem;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: #fff;
+  color: var(--muted);
+  font-size: 1.3rem;
+  text-transform: none;
+}
+
+.bar-chart figcaption {
+  color: var(--ink);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.bar-chart__plot {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 16rem;
+  margin-top: 2.6rem;
+  border-bottom: 1px solid #bdb8b5;
+}
+
+.bar-chart__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.8rem;
+  margin-bottom: -1px;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.6rem;
+  transform: translateY(0);
+}
+
+.bar-chart__slot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar-chart__slot i {
+  width: 100%;
+  max-width: 2.4rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand-dark);
+}
+
+.bar-chart__slot:hover i,
+.bar-chart__slot:focus i {
+  background: var(--ink);
+}
+
+.bar-chart__slot:hover::after,
+.bar-chart__slot:focus::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + .4rem);
+  left: 50%;
+  z-index: 2;
+  padding: .5rem .9rem;
+  border-radius: .6rem;
+  background: var(--ink);
+  color: #fff;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* So the text of the outer bars stays on the screen */
+.bar-chart__slot:nth-of-type(-n+4)::after {
+  left: 0 !important;
+  transform: none !important;
+}
+
+.bar-chart__slot:nth-last-of-type(-n+4)::after {
+  right: 0;
+  left: auto !important;
+  transform: none !important;
+}
+
+.bar-chart__ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: .6rem;
+}
+
+.bar-chart details {
+  margin-top: 1.2rem;
+}
+
+.bar-chart summary {
+  color: var(--brand-dark);
+  cursor: pointer;
+}
+
+.numbers-box {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+  background: #fff;
+}
+
+.numbers {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  text-transform: none;
+}
+
+.bar-chart .numbers {
+  margin-top: .8rem;
+  font-size: 1.3rem;
+}
+
+.numbers th,
+.numbers td {
+  padding: 1.1rem 1.6rem;
+  text-align: right;
+}
+
+.numbers th {
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.numbers tr + tr,
+.numbers tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+.numbers th:first-child,
+.numbers td:first-child {
+  text-align: left;
+}
+
+.numbers a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.rows--numbers strong {
+  float: right;
+}
+
+@media (max-width: 768px) {
+  .bar-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .numbers th,
+  .numbers td {
+    padding: 1rem;
+  }
+}

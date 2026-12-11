@@ -30,6 +30,8 @@ from bookings.actions import NotPossible, book_tour, name_of
 from bookings.forms import TourForm
 from growth.templatetags.words import look_up
 from bookings.models import Reservation
+from insights.counting import count, subject_of
+from insights.models import DayCount
 from payment.models import RoomPayment
 from payment.statement import customer_properties
 from trust.actions import stars, trust_of
@@ -116,8 +118,10 @@ def agent_detail_page(request,agent_id):
     agent = get_object_or_404(Agent,agent_id = agent_id,approved = True)
     rooms = available_rooms().filter(building__agent = agent).order_by('id')
     listings = agent.listings.filter(approved = True,taken = False).select_related('l_name','agent').order_by('id')
+    count(request,DayCount.VIEW,agent)
     context = {
         'agent':agent,
+        'subject':subject_of(agent),
         'reviews':agent.reviews.filter(hidden = False).select_related('user','room__building','listing')[:20],
         'rating':stars(agent.reviews.filter(hidden = False),'agent_stars'),
         'buildings':Building.objects.filter(agent = agent,approved = True).select_related('l_name').order_by('building_name'),
@@ -242,8 +246,10 @@ def search_data(item,card,taken):
 def detail_page(request,item,slug,similar,taken,how_to_pay=False):
     """One page for rooms, land, homes for sale and commercial space."""
     card = item.card
+    count(request,DayCount.VIEW,item)
     return render(request,'property_detail.html',{
         'item':item,
+        'subject':subject_of(item),
         'agent':item.manager,
         'photos':item.more_photos,
         'taken':taken,

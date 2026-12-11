@@ -7,6 +7,7 @@ app_name = 'workspace'
 urlpatterns = [
     path('', views.overview, name='overview'),
     path('start/', views.start, name='start'),
+    path('numbers/', views.numbers, name='numbers'),
     path('profile/', views.profile_page, name='profile'),
     path('tours/', views.tours, name='tours'),
     path('tours/<int:id>/', views.tour_answer, name='tour_answer'),

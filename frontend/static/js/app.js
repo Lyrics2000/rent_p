@@ -16,6 +16,16 @@
     });
     window.addEventListener('appinstalled', () => { install.hidden = true; });
 
+    // Tells the owner of the page how often people call or share, see insights/counting.py
+    document.querySelectorAll('[data-subject]').forEach(part => part.addEventListener('click', event => {
+        const link = event.target.closest('a[href^="tel:"], a[href^="https://wa.me/"], [data-share]');
+        if (!link || !navigator.sendBeacon) return;
+        const data = new FormData();
+        data.append('subject', part.dataset.subject);
+        data.append('kind', link.matches('a[href^="tel:"]') ? 'call' : 'share');
+        navigator.sendBeacon('/press/', data);
+    }));
+
     document.querySelectorAll('[data-share]').forEach(button => button.addEventListener('click', () => {
         const url = button.dataset.share;
         const copied = () => { button.textContent = RoomCard.tr('Link copied'); };

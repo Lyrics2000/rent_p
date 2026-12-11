@@ -23,6 +23,8 @@ from trust import actions as trust
 from trust.forms import DocumentForm, ReplyForm
 from trust.models import Check
 
+from insights import reports
+
 from .forms import BuildingForm, HireForm, ListingForm, ReceivedForm, RoomForm
 
 
@@ -97,6 +99,13 @@ def overview(request, profile):
         live=listings.filter(approved=True, taken=False).count() + rooms.filter(approved=True, paid=False).count(),
         in_review=listings.filter(approved=False).count() + rooms.filter(approved=False).count(),
         taken=listings.filter(taken=True).count() + rooms.filter(paid=True).count())
+
+
+@workspace
+def numbers(request, profile):
+    return page(
+        request, 'numbers.html', profile, 'numbers',
+        report=reports.report(profile, reports.period(request.GET.get('days'))), tiles=reports.for_role(profile))
 
 
 @workspace

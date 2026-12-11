@@ -19,7 +19,7 @@
 {% block content %}
 {% with card=item.card %}
 
-<section class="listing-detail">
+<section class="listing-detail" data-subject="{{subject}}">
     <p class="listing-detail__back"><a href="{{category.url}}"><i class="fas fa-angle-left"></i> {{category.title|tr}}</a></p>
 
     <div class="listing-detail__head">

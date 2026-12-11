@@ -16,6 +16,7 @@ from django.utils import timezone
 from account.models import Agent, User
 from homepage.demo_people import PROFILES, create_people, create_profiles
 from homepage.demo_plots import draw_plot
+from insights.demo import create_counts
 from trust.demo import create_trust
 from homepage.models import (
     Booking, BookingRequest, Building, BuildingMorePic, County, Listing, ListingPhoto, MapLocations,
@@ -389,6 +390,7 @@ class Command(BaseCommand):
             self.create_people()
             self.create_bills()
             create_trust()
+            create_counts()
             self.set_counties()
         self.stdout.write(f'Demo data: {len(rooms)} available rooms added, {listings} listings for sale, land and commercial.')
 

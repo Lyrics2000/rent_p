@@ -60,7 +60,8 @@ INSTALLED_APPS = [
      'bookings',
      'workspace',
      'trust',
-     'growth'
+     'growth',
+     'insights'
 ]
 
 MIDDLEWARE = [
@@ -91,6 +92,7 @@ TEMPLATES = [
             FRONTEND_DIR / 'templates' / 'bookings',
             FRONTEND_DIR / 'templates' / 'workspace',
             FRONTEND_DIR / 'templates' / 'trust',
+            FRONTEND_DIR / 'templates' / 'insights',
             FRONTEND_DIR / 'templates' / 'growth',
         ],
         'APP_DIRS': True,
@@ -239,6 +241,14 @@ CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', '')
 CONTACT_PHONE = os.environ.get('CONTACT_PHONE', '')
 CONTACT_ADDRESS = os.environ.get('CONTACT_ADDRESS', '')
 
+# Who hears about errors, see insights/watch.py
+ALERT_EMAIL = os.environ.get('ALERT_EMAIL', '').strip()
+ADMINS = [('Rentobay', ALERT_EMAIL)] if ALERT_EMAIL else []
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+EMAIL_SUBJECT_PREFIX = '[Rentobay] '
+# Only set on a live server, see docker-compose.live.yml
+BACKUP_DIR = os.environ.get('BACKUP_DIR', '')
+
 # M-Pesa. payment/mpesa.py explains the modes
 MPESA_MODE = os.environ.get('MPESA_MODE', '').strip().lower() or ('demo' if DEBUG else 'off')
 MPESA_CONSUMER_KEY = os.environ.get('MPESA_CONSUMER_KEY', '')
@@ -262,7 +272,9 @@ LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {'line': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'}},
-    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'line'}},
-    'root': {'handlers': ['console'], 'level': 'INFO'},
-    'loggers': {'django': {'handlers': ['console'], 'level': 'INFO', 'propagate': False}},
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'line'},
+        'alert': {'class': 'insights.watch.AlertHandler'}},
+    'root': {'handlers': ['console', 'alert'], 'level': 'INFO'},
+    'loggers': {'django': {'handlers': ['console', 'alert'], 'level': 'INFO', 'propagate': False}},
 }

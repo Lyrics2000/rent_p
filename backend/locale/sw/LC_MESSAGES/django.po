@@ -1244,6 +1244,9 @@ msgstr "Umeingia kama"
 msgid "My workspace"
 msgstr "Eneo langu la kazi"
 
+msgid "Numbers of the site"
+msgstr "Takwimu za tovuti"
+
 msgid "Settings"
 msgstr "Mipangilio"
 
