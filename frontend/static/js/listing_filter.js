@@ -31,10 +31,26 @@
         paint();
     }
 
+    // The prices only count once they are moved away from the ends
+    const picked = () => ({
+        ...Object.fromEntries(new FormData(form)),
+        min: Number(sliders[0].value) > lowest ? sliders[0].value : '',
+        max: Number(sliders[1].value) < highest ? sliders[1].value : ''
+    });
+
+    // Keeps the filters in the address, so the page can be shared and opened again
+    function remember() {
+        if (form.saved) return;
+        const {csrfmiddlewaretoken, category, ...filters} = picked();
+        const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
+        history.replaceState(null, '', query ? `?${query}` : location.pathname);
+    }
+
     function load() {
         clearTimeout(timer);
         const request = latest += 1;
         list.innerHTML = RoomCard.skeletons(4);
+        remember();
         $.ajax({
             type: 'POST',
             url: form.dataset.url,
@@ -76,8 +92,21 @@
         if (select.name === 'offer') resetPrices();
         load();
     }));
-    form.addEventListener('submit', event => { event.preventDefault(); load(); });
+    form.addEventListener('submit', event => {
+        if (event.submitter && event.submitter.name === 'alert') {
+            const {min, max} = picked();
+            Object.entries({min, max}).forEach(([name, value]) => {
+                const input = form.querySelector(`input[type=hidden][name=${name}]`) || form.appendChild(Object.assign(document.createElement('input'), {type: 'hidden', name}));
+                input.value = value;
+            });
+            return;
+        }
+        event.preventDefault();
+        load();
+    });
     form.addEventListener('reset', () => setTimeout(() => {
+        // The fields may start on a picked filter, so a reset has to empty them
+        form.querySelectorAll('select').forEach(select => { select.selectedIndex = 0; });
         if (form.tenure) form.tenure.dispatchEvent(new Event('change'));
         resetPrices();
         load();

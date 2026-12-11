@@ -4,6 +4,7 @@ import random
 import os
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.utils.text import slugify
 from django.shortcuts import reverse
 from account.models import User,Agent
 from django.contrib.gis.db import models
@@ -44,16 +45,6 @@ class VisitAndBookingRules(models.Model):
         abstract = True
 
 
-class MapLocations(models.Model):
-    area_name = models.CharField(max_length=255)
-    main_lat = models.CharField(max_length=255)
-    main_lng = models.CharField(max_length=255)
-
-
-    def __str__(self):
-        return self.area_name
-
-
 class County(models.Model):
     code = models.PositiveSmallIntegerField(unique=True,help_text="The official county number")
     name = models.CharField(max_length=100,unique=True)
@@ -64,6 +55,24 @@ class County(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def slug(self):
+        return slugify(self.name)
+
+    def get_absolute_url(self):
+        return reverse('growth:county',args=[self.slug])
+
+
+class MapLocations(models.Model):
+    area_name = models.CharField(max_length=255)
+    main_lat = models.CharField(max_length=255)
+    main_lng = models.CharField(max_length=255)
+    county = models.ForeignKey(County,on_delete=models.SET_NULL,blank=True,null=True,help_text="Found on the map by itself, change it when it is wrong")
+    county_checked = models.BooleanField(default=False,editable=False)
+
+    def __str__(self):
+        return self.area_name
 
 
 class Building(BaseModel):

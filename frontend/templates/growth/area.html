@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Houses, land and property in {{name}}{% if area and name != county.name %}, {{county}}{% endif %}{% endblock %}
+{% block description %}{{total}} propert{{total|pluralize:"y,ies"}} in {{name}}{% if area %}, {{county}} County{% endif %}:{% for section in sections %} {{section.count}} {{section.noun}}{{section.count|pluralize}}{% if not forloop.last %},{% endif %}{% endfor %}. Photos, prices and visits on Rentobay.{% endblock %}
+{% block sharing %}<meta property="og:title" content="Property in {{name}}">
+    {% if not total %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--area">
+    <p><a href="{% url 'growth:areas' %}">All counties</a>{% if area %} <i class="fas fa-angle-right"></i> <a href="{{county.get_absolute_url}}">{{county}}</a>{% endif %}</p>
+    <h1>Property in {{name}}{% if not area %} County{% endif %}</h1>
+    <p>{% if total %}{{total}} on Rentobay now{% for section in sections %}{% if forloop.first %}: {% else %}, {% endif %}{{section.count}} {{section.noun}}{{section.count|pluralize}}{% endfor %}.{% else %}Nothing here right now. Save an alert and we tell you when something comes up.{% endif %}</p>
+    <form method="post" action="{% url 'growth:alert_new' %}">
+        {% csrf_token %}
+        <input type="hidden" name="place" value="{{place}}">
+        <select class="field" name="category" aria-label="Kind of property">
+            <option value="rent">Houses for rent</option><option value="sale">Homes for sale</option><option value="land">Land</option><option value="commercial">Commercial space</option>
+        </select>
+        <button class="button button--ghost"><i class="far fa-bell"></i>&nbsp; Alert me about new ones</button>
+    </form>
+</section>
+
+{% if rents %}
+<section class="stack">
+    <h2>Rent in {{name}}</h2>
+    <table class="rent-table">
+        <thead><tr><th>House</th><th>From</th><th>Usual rent</th><th>Free now</th></tr></thead>
+        <tbody>{% for row in rents %}<tr><td>{{row.type}}</td><td>KSh {{row.low|floatformat:"0g"}}</td><td>{% if row.count > 2 %}KSh {{row.usual|floatformat:"0g"}}{% else %}<span class="muted">Too few to say</span>{% endif %}</td><td>{{row.count}}</td></tr>{% endfor %}</tbody>
+    </table>
+</section>
+{% endif %}
+
+{% for section in sections %}
+<section class="featured">
+    <h2 class="heading"> <span>{{section.title}}</span> in {{name}} </h2>
+    <div class="room-grid">{% for room in section.items %}{% include 'room_card.html' %}{% endfor %}</div>
+    {% if section.count > 6 %}<p class="see-all"><a class="button button--ghost" href="{% if section.slug == 'rent' %}{% url 'homepage:listing_listview' %}{% else %}{% url 'homepage:listings' section.slug %}{% endif %}?place={{place}}">See all {{section.count}}</a></p>{% endif %}
+</section>
+{% endfor %}
+
+{% if others %}
+<section class="stack">
+    <h2>{% if area %}Also in {{county}}{% else %}Areas in {{county}}{% endif %}</h2>
+    <p class="area-links">{% for item in others %}<a href="/areas/{{item.place}}/">{{item.area_name}} <span>{{item.total}}</span></a>{% endfor %}</p>
+</section>
+{% endif %}
+{% include './index_files/footer.html' %}
+{% endblock content %}

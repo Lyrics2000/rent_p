@@ -1,3 +1,4 @@
+import json
 import logging
 import threading
 
@@ -14,6 +15,7 @@ from django.db.models import Avg,Count,Q
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.safestring import mark_safe
 from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
@@ -32,7 +34,7 @@ from trust.actions import stars, trust_of
 
 from .forms import ContactForm
 from .models import Building, County, Listing, Room, SavedRooms, Service, SlidingImages
-from .property_search import CATEGORIES, LISTING_CATEGORIES, category_of, everything, form_for, inside, near, matching, only_saved, slider
+from .property_search import CATEGORIES, LISTING_CATEGORIES, category_of, everything, form_for, inside, near, matching, only_saved, place_name, places_for, slider
 from .serializers import ListingSerializer, RoomSerializer
 
 from django.template.loader import get_template
@@ -217,8 +219,25 @@ def room_detailed_page(request,id):
     return detail_page(request,room,'rent',available_rooms().filter(building = room.building),room.paid)
 
 
+def search_data(item,card,taken):
+    """Tells search engines the price and the photo, as schema.org describes it."""
+    data = {
+        '@context':'https://schema.org','@type':'RealEstateListing',
+        'name':f"{card['title']} {card['subtitle']}".strip(),'description':item.description or '',
+        'url':settings.SITE_URL + item.get_absolute_url(),'image':settings.SITE_URL + card['photo'],
+        'datePosted':item.created_at.date().isoformat(),
+        'offers':{
+            '@type':'Offer','price':card['amount'],'priceCurrency':'KES',
+            'availability':f"https://schema.org/{'SoldOut' if taken else 'InStock'}"}
+    }
+    # The same escapes as json_script, so a description can not end the script
+    text = json.dumps(data).replace('<','\\u003C').replace('>','\\u003E').replace('&','\\u0026')
+    return mark_safe(f'<script type="application/ld+json">{text}</script>')
+
+
 def detail_page(request,item,slug,similar,taken,how_to_pay=False):
     """One page for rooms, land, homes for sale and commercial space."""
+    card = item.card
     return render(request,'property_detail.html',{
         'item':item,
         'agent':item.manager,
@@ -228,6 +247,8 @@ def detail_page(request,item,slug,similar,taken,how_to_pay=False):
         'similar':similar.exclude(id = item.id)[:3],
         'mine':request.user.is_authenticated and item.payments.filter(user = request.user,status = RoomPayment.PAID).exists(),
         'how_to_pay':how_to_pay,
+        'share':f"{card['title']} {card['subtitle']}".strip() + f", {card['price']}{card['period']}\n{settings.SITE_URL}{item.get_absolute_url()}",
+        'search_data':search_data(item,card,taken),
         'trust':trust_of(request,item)
     })
 
@@ -235,9 +256,13 @@ def detail_page(request,item,slug,similar,taken,how_to_pay=False):
 def listing_listview(request,category='rent'):
     if category not in CATEGORIES:
         raise Http404
-    items = matching(category,request.GET,price=False)
+    items = matching(category,request.GET)
+    place = request.GET.get('place','')
     context = {
         'items':items,
+        'place':place,
+        'place_name':place_name(place),
+        'places':places_for(category,place),
         'category':form_for(category,request.GET),
         'categories':[
             {'slug':slug,'url':category_url(slug),**CATEGORIES[slug]} for slug in CATEGORIES

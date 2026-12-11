@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
 {% load static l10n %}
+{% block title %}{{item.card.badge}}: {{item.card.title}}{% if item.card.subtitle %} {{item.card.subtitle}}{% endif %}{% if item.card.location %}, {{item.card.location}}{% endif %}{% endblock %}
+{% block description %}{{item.card.price}}{{item.card.period}}. {{item.description|default:""|truncatechars:130}}{% endblock %}
 
+{% block sharing %}<meta property="og:title" content="{{item.card.title}} {{item.card.subtitle}}, {{item.card.price}}{{item.card.period}}">
+    <meta property="og:description" content="{{item.description|default:item.card.location|truncatechars:150}}">
+    <meta property="og:image" content="{{site_url}}{{item.card.photo}}">
+    {{search_data}}{% endblock %}
 {% block extra_head %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
   integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
@@ -95,6 +101,7 @@
             {% if agent.user_id %}<a class="button button--ghost" href="{% url 'bookings:conversation_about' trust.kind item.id %}">Message</a>{% endif %}
             <p class="listing-detail__rules">{% if item.booking_deposit %}Booking deposit KSh {{item.booking_deposit|floatformat:"-2g"}}{% else %}No booking deposit{% endif %}. {% if item.tour_fee %}Visits cost KSh {{item.tour_fee|floatformat:"-2g"}}{% else %}Visits are free{% endif %}.</p>
             {% endif %}
+            {% include 'share.html' %}
             {% include 'safety_tips.html' %}
             <p class="report-link"><a href="{% url 'trust:report' trust.kind item.id %}"><i class="fas fa-flag"></i> Report this property</a></p>
         </aside>

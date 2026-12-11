@@ -1,11 +1,13 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block title %}{{category.title}} in {{place_name|default:"Kenya"}}{% endblock %}
+{% block description %}{{items|length}} {{category.noun}}{{items|length|pluralize}} in {{place_name|default:"Kenya"}} on Rentobay. See photos, prices and the place on the map, and book a visit.{% endblock %}
 
 {% block content %}
 
 <section class="breadbrump">
     <div>
-        <h1 class="page-title">{{category.title}}</h1>
+        <h1 class="page-title">{{category.title}}{% if place_name %} in {{place_name}}{% endif %}</h1>
         <ul>
             <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
             <li><a href="#"><i class="fas fa-angle-double-right"></i> {{category.title}}</a></li>

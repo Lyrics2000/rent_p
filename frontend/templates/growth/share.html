@@ -1,0 +1,5 @@
+{# "share" is the text with the link, made by homepage.views.detail_page #}
+<div class="share">
+    <a class="button button--whatsapp" href="https://wa.me/?text={{share|urlencode:''}}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i>&nbsp; Share on WhatsApp</a>
+    <button class="link-button" type="button" data-share="{{page_url}}"><i class="fas fa-link"></i> Copy the link</button>
+</div>

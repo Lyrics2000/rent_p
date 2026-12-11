@@ -18,7 +18,7 @@ from homepage.demo_people import PROFILES, create_people, create_profiles
 from homepage.demo_plots import draw_plot
 from trust.demo import create_trust
 from homepage.models import (
-    Booking, BookingRequest, Building, BuildingMorePic, Listing, ListingPhoto, MapLocations,
+    Booking, BookingRequest, Building, BuildingMorePic, County, Listing, ListingPhoto, MapLocations,
     Room, RoomMorePic, SavedRooms, Service, SlidingImages,
 )
 from bookings.models import Reservation
@@ -363,6 +363,14 @@ CUSTOMER_PAYMENTS = {
 DEMO_DEAL = 'Part of the demo data'
 
 
+AREA_COUNTIES = {
+    'Nairobi': ['Kilimani', 'Westlands', 'Lavington', 'Roysambu', 'Karen', 'South B', 'Runda', 'Embakasi', 'Kileleshwa', 'Upper Hill', 'Ngong Road'],
+    'Kiambu': ['Juja', 'Ruaka', 'Ruiru'], 'Kajiado': ['Kitengela', 'Ongata Rongai'],
+    'Machakos': ['Athi River', 'Kamulu', 'Syokimau', 'Joska'], 'Nakuru': ['Nakuru', 'Naivasha'],
+    'Laikipia': ['Nanyuki', 'Laikipia'], 'Kilifi': ['Malindi'], 'Kisumu': ['Kisumu'], 'Mombasa': ['Mombasa'],
+}
+
+
 class Command(BaseCommand):
     help = 'Adds fictional agents, services, buildings and rooms for trying out the site.'
 
@@ -381,6 +389,7 @@ class Command(BaseCommand):
             self.create_people()
             self.create_bills()
             create_trust()
+            self.set_counties()
         self.stdout.write(f'Demo data: {len(rooms)} available rooms added, {listings} listings for sale, land and commercial.')
 
     def copy_photos(self):
@@ -549,6 +558,12 @@ class Command(BaseCommand):
             listing = Listing.objects.filter(reference=reference).first()
             if listing:
                 pay(reference[5:].replace('-', ''), lines, listing=listing)
+
+    def set_counties(self):
+        """So the county pages are full at once. Other places get theirs from the map within minutes."""
+        for county, areas in AREA_COUNTIES.items():
+            MapLocations.objects.filter(area_name__in=areas, county=None).update(
+                county=County.objects.filter(name=county).first(), county_checked=True)
 
     def create_people(self):
         user = User.objects.filter(email=os.environ.get('DEMO_USER_EMAIL', '')).first()

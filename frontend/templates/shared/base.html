@@ -6,7 +6,18 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rentobay</title>
+    <title>{% block title %}Houses, land and commercial space in Kenya{% endblock %} | Rentobay</title>
+    <meta name="description" content="{% block description %}Find a house to rent or buy, land and commercial space in every county of Kenya. Visit it, book it and pay with M-Pesa.{% endblock %}">
+    <link rel="canonical" href="{{page_url}}">
+    <meta property="og:site_name" content="Rentobay">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{page_url}}">
+    {% block sharing %}<meta property="og:title" content="Rentobay">
+    <meta property="og:image" content="{{site_url}}{% static 'images/app-512.png' %}">{% endblock %}
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="{% static 'images/logo.svg' %}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{% static 'images/app-apple.png' %}">
+    <link rel="manifest" href="{% url 'growth:manifest' %}">
 
   
       <!-- font awesome cdn link  -->
@@ -83,6 +94,7 @@
                     <a href="{% url 'bookings:bookings' %}"><i class="fas fa-handshake"></i> My bookings</a>
                     <a href="{% url 'payment:bills' %}"><i class="fas fa-file-invoice"></i> Bills to pay</a>
                     <a href="{% url 'homepage:all_saved_rooms' %}"><i class="far fa-heart"></i> Saved properties</a>
+                    <a href="{% url 'growth:alerts' %}"><i class="far fa-bell"></i> Search alerts</a>
                     <a href="{% url 'homepage:paid_rooms' %}"><i class="fas fa-home"></i> Paid properties</a>
                     <a href="{% url 'payment:statement' %}"><i class="fas fa-receipt"></i> Payment statement</a>
                     <a href="{% url 'account:settings' %}"><i class="fas fa-cog"></i> Settings</a>
@@ -94,6 +106,7 @@
                     <a href="{% url 'account:sign_in' %}"><i class="fas fa-sign-in-alt"></i> Log in</a>
                     <a href="{% url 'account:sign_up' %}"><i class="fas fa-user-plus"></i> Sign up</a>
                     {% endif %}
+                    <button type="button" id="install-app" hidden><i class="fas fa-mobile-alt"></i> Install the app</button>
                 </div>
             </div>
         </div>
@@ -127,6 +140,7 @@
 <script src="{% static 'js/room_card.js' %}"></script>
 <script src="{% static 'js/place_search.js' %}"></script>
 <script src="{% static 'js/search_filters.js' %}"></script>
+<script src="{% static 'js/app.js' %}"></script>
 {% if user.is_authenticated %}<script src="{% static 'js/news.js' %}"></script>{% endif %}
 
 

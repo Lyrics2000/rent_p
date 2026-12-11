@@ -3896,3 +3896,196 @@ details .inline-form {
   font-size: 1.5rem;
   line-height: 1.8;
 }
+
+/* ---------- Growth: alerts, areas, sharing and the app ---------- */
+.share {
+  display: grid;
+  gap: .6rem;
+  margin-top: 1rem;
+  justify-items: center;
+}
+
+.share .button--whatsapp {
+  width: 100%;
+  margin: 0;
+  border-color: #128c4b;
+  background: #128c4b;
+  color: #fff;
+}
+
+.listing-detail__agent .button--whatsapp i {
+  color: #fff;
+}
+
+.share .button--whatsapp:hover {
+  border-color: #0d6b39;
+  background: #0d6b39;
+}
+
+.share .link-button {
+  text-transform: none;
+}
+
+.here-pin {
+  color: var(--brand);
+  font-size: 3.4rem;
+  text-align: center;
+}
+
+.bill h3 a {
+  color: inherit;
+}
+
+.alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.alert-actions label {
+  font-size: 1.4rem;
+  text-transform: none;
+}
+
+.page-head--area {
+  display: block;
+  text-transform: none;
+}
+
+.page-head--area p {
+  padding: .4rem 0;
+  font-size: 1.5rem;
+  line-height: 1.6;
+  color: var(--muted);
+  text-transform: none;
+}
+
+.page-head--area p a {
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.page-head--area form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.page-head--area .field {
+  width: auto;
+}
+
+.area-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
+  gap: 2rem;
+  max-width: 110rem;
+  min-height: 0;
+  padding-right: 0;
+  padding-left: 0;
+  margin: 0 auto;
+  padding-top: 1rem;
+}
+
+.area-list .panel {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+
+.area-list h2 a {
+  color: var(--ink);
+}
+
+.area-list ul {
+  list-style: none;
+}
+
+.area-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: .7rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 1.5rem;
+}
+
+.area-list li a {
+  color: var(--ink);
+}
+
+.area-list li a:hover,
+.area-links a:hover {
+  color: var(--brand-dark);
+}
+
+.area-list li span,
+.area-links span {
+  color: var(--muted);
+}
+
+.area-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 0;
+}
+
+.area-links a {
+  padding: .8rem 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: 5rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.4rem;
+}
+
+.rent-table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  border-radius: 1rem;
+  background: #fff;
+  font-size: 1.5rem;
+  text-transform: none;
+}
+
+.rent-table th,
+.rent-table td {
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--ink);
+}
+
+.rent-table th {
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+
+.see-all {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+#install-app:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: 100%;
+  padding: 1.1rem 1.2rem;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1.6rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (max-width: 1150px) {
+  .area-list {
+    padding-right: 2rem;
+    padding-left: 2rem;
+  }
+}

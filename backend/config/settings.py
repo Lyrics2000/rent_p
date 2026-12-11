@@ -59,7 +59,8 @@ INSTALLED_APPS = [
      'payment',
      'bookings',
      'workspace',
-     'trust'
+     'trust',
+     'growth'
 ]
 
 MIDDLEWARE = [
@@ -88,6 +89,7 @@ TEMPLATES = [
             FRONTEND_DIR / 'templates' / 'bookings',
             FRONTEND_DIR / 'templates' / 'workspace',
             FRONTEND_DIR / 'templates' / 'trust',
+            FRONTEND_DIR / 'templates' / 'growth',
         ],
         'APP_DIRS': True,
         'OPTIONS': {
@@ -98,7 +100,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'homepage.context_processors.saved_rooms',
                 'bookings.context_processors.unread',
-                'homepage.context_processors.contact',
+                'homepage.context_processors.site',
             ],
         },
     },

@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% load static l10n %}
+{% block title %}{{building.building_name}}{% if building.location_name %}, {{building.location_name}}{% endif %}{% endblock %}
+{% block description %}{{building.description|default:"Houses to rent on Rentobay."|truncatechars:155}}{% endblock %}
 
 {% block extra_head %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"

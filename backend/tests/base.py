@@ -78,6 +78,8 @@ class SiteTest(TestCase):
         self.sms = mock.patch('homepage.common.sendsms.sendSms.send_sms', return_value=None).start()
         self.addCleanup(mock.patch.stopall)
         patcher.start()
+        mock.patch('growth.areas.county_at', return_value='').start()
+        mock.patch('growth.areas.time.sleep').start()
 
     def as_(self, user=None):
         browser = Browser()

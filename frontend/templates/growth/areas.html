@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Property by county and neighbourhood in Kenya{% endblock %}
+{% block description %}Houses to rent, homes for sale, land and commercial space by county and neighbourhood.{% endblock %}
+
+{% block content %}
+<section class="page-head"><h1>Counties and neighbourhoods</h1></section>
+<section class="area-list">
+    {% for county, areas in counties %}
+    <div class="panel">
+        <h2><a href="{{county.get_absolute_url}}">{{county}}</a></h2>
+        <ul>{% for area in areas %}<li><a href="/areas/{{area.place}}/">{{area.area_name}}</a> <span>{{area.total}}</span></li>{% endfor %}</ul>
+    </div>
+    {% empty %}
+    <div class="panel panel--note"><p>Nothing here yet. New areas show up by themselves once they have a property.</p></div>
+    {% endfor %}
+</section>
+{% include './index_files/footer.html' %}
+{% endblock content %}

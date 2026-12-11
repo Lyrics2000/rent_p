@@ -19,6 +19,17 @@ def search_kenya(**params):
     return response.json()
 
 
+def county_at(lat, lng):
+    """The name of the county at a point, or '' outside Kenya."""
+    response = requests.get(
+        'https://nominatim.openstreetmap.org/reverse',
+        params={'format': 'jsonv2', 'zoom': 10, 'lat': float(lat), 'lon': float(lng)},
+        headers={'User-Agent': NOMINATIM_USER_AGENT}, timeout=15)
+    response.raise_for_status()
+    address = response.json().get('address', {})
+    return re.sub(r'\s+county$', '', address.get('state', ''), flags=re.IGNORECASE) if address.get('country_code') == 'ke' else ''
+
+
 def outer_rings(place):
     """The outline(s) of a place as lists of [lon, lat]; empty if it has no boundary."""
     shape = place['geojson']

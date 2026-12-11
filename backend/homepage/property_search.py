@@ -9,10 +9,11 @@ import math
 
 import requests
 from django.db.models import Max, Min
+from django.utils.text import slugify
 from shapely.geometry import Point, Polygon
 
 from .common.CallLeafet import find_area
-from .models import ROOM_TYPES, Listing, Room, SavedRooms
+from .models import ROOM_TYPES, County, Listing, MapLocations, Room, SavedRooms
 
 RENT_STEPS = [5000, 10000, 15000, 20000, 30000, 50000, 75000, 100000, 150000, 200000, 300000, 500000]
 SALE_STEPS = [500000, 1000000, 2000000, 3000000, 5000000, 8000000, 12000000, 20000000, 35000000, 50000000, 100000000]
@@ -93,6 +94,39 @@ def choice(slug, name, data):
     return ''
 
 
+def find_place(place):
+    """The county and the area of "nairobi" or "nairobi/kilimani". Both are None when there is no such place."""
+    county_slug, _, area_slug = (place or '').partition('/')
+    county = county_slug and next((county for county in County.objects.all() if county.slug == county_slug), None)
+    if not county:
+        return None, None
+    if not area_slug:
+        return county, None
+    area = next((area for area in county.maplocations_set.all() if slugify(area.area_name) == area_slug), None)
+    return (county, area) if area else (None, None)
+
+
+def place_name(place):
+    county, area = find_place(place)
+    return area.area_name if area else county.name if county else ''
+
+
+def places_for(slug, picked=''):
+    """The counties and areas that have this kind of property, for the filter of the list pages."""
+    link = 'building__l_name' if slug == 'rent' else 'l_name'
+    areas = MapLocations.objects.filter(
+        id__in=everything(slug).values(link)).exclude(county=None).select_related('county').order_by('county__name', 'area_name')
+    options = []
+    for area in areas:
+        if not options or options[-1]['name'] != area.county.name:
+            options.append({'value': area.county.slug, 'name': area.county.name, 'areas': []})
+        options[-1]['areas'].append((f'{area.county.slug}/{slugify(area.area_name)}', area.area_name))
+    known = {value for option in options for value in (option['value'], *(value for value, _ in option['areas']))}
+    if picked and picked not in known and place_name(picked):
+        options.append({'value': picked, 'name': place_name(picked), 'areas': []})
+    return options
+
+
 def offer_of(slug, data):
     return choice(slug, 'offer', data) or CATEGORIES[slug]['offer']
 
@@ -128,6 +162,15 @@ def matching(slug, data, price=True):
         filters[column + '__gte'] = number(data['min'])
     if price and number(data.get('max')) is not None:
         filters[column + '__lte'] = number(data['max'])
+
+    link = 'building__l_name' if slug == 'rent' else 'l_name'
+    county, area = find_place(data.get('place'))
+    if area:
+        filters[link] = area
+    elif county:
+        filters[link + '__county'] = county
+    elif data.get('place'):
+        return items.none()
 
     def picked(name):
         return choice(slug, name, data)

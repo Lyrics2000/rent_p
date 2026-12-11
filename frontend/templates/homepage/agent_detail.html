@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block title %}{{agent.agent_name}}{% if agent.company %}, {{agent.company}}{% endif %}{% endblock %}
+{% block description %}Properties, reviews and contacts of {{agent.agent_name}} on Rentobay.{% endblock %}
 
 {% block content %}
 

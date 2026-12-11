@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% block title %}{{formatted}} on the map{% endblock %}
 
 {% block header_form %}
 {% include './index_files/place_search.html' with placeholder='Search for a place' %}
@@ -49,6 +50,7 @@
             {% endfor %}
         </select>
         <button class="button button--ghost" id="clear-filters" type="button">Clear</button>
+        <button class="button button--ghost" type="submit" form="place-form" formmethod="post" formaction="{% url 'growth:alert_new' %}"><i class="far fa-bell"></i>&nbsp; Alert me</button>
     </div>
 </section>
 
@@ -119,7 +121,7 @@
         const area = {"lat":coords.latitude,"lon":coords.longitude,"room_type":"near","csrfmiddlewaretoken":CSRF_TOKEN};
         document.querySelector('#map-filters [name=beds]').value = roomType;
         if (hereMarker) hereMarker.remove();
-        hereMarker = L.marker(here, {icon: L.icon({iconSize: [27, 27], iconAnchor: [13, 27], iconUrl: '{% static "images/mk.png" %}'})}).addTo(map);
+        hereMarker = L.marker(here, {icon: L.divIcon({className: 'here-pin', html: '<i class="fas fa-map-marker-alt"></i>', iconSize: [27, 36], iconAnchor: [13, 36]})}).addTo(map);
         MAPINITIALIZER.init({center: here, area: area, rings: []});
         MAPINITIALIZER.initializeMap();
         MYLIBRARY.init({data: area, url: "{% url 'homepage:search_with_lat_and_lon' %}"});
