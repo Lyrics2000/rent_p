@@ -1,0 +1,55 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Plan and featured places</h1>
+<p class="muted">You are on the <strong>{{plan.name|default:"free"}}</strong> plan{% if order %} until {{order.ends_at|date:"j F Y"}}{% endif %}. It has {{live}} {% if plan.property_limit %}of {{plan.property_limit}} properties{% else %}propert{{live|pluralize:"y,ies"}}{% endif %} in use.</p>
+{% if not can_pay %}<p class="form-message">Paying on the site is not switched on yet, so plans cannot be bought at the moment.</p>{% endif %}
+
+<div class="plans">
+    {% for product in plans %}
+    <article class="panel plan{% if product == plan %} plan--now{% endif %}">
+        <h2>{{product.name}}</h2>
+        <p class="pay-amount">{% if product.price %}KSh {{product.price|floatformat:"g"}} <small>for {{product.days}} days</small>{% else %}KSh 0{% endif %}</p>
+        <p>{{product.summary}}</p>
+        <ul>
+            <li>{% if product.property_limit is None %}As many properties as you like{% else %}{{product.property_limit}} propert{{product.property_limit|pluralize:"y,ies"}} at a time{% endif %}</li>
+            <li>{% if product.featured_places %}{{product.featured_places}} featured places included{% else %}No featured places{% endif %}</li>
+        </ul>
+        {% if product == plan %}<span class="pill pill--confirmed">Your plan</span>{% endif %}
+        {% if product.price and can_pay %}
+        <details>
+            <summary class="button">{% if product == plan %}Renew{% else %}Choose {{product.name}}{% endif %}</summary>
+            {% include 'buy.html' %}
+        </details>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>
+
+<h2>Show a property first</h2>
+<p class="muted">Featured properties show on the home page, on the featured page and at the top of searches.{% if order.product.featured_places %} Your plan has {{places_left}} featured place{{places_left|pluralize}} left.{% endif %}</p>
+{% for row in properties %}
+{% with card=row.item.card %}
+<article class="bill">
+    <img src="{{card.photo}}" alt="">
+    <div>
+        <h3>{{card.title}} {{card.subtitle}}</h3>
+        <p>{% if row.item.featured %}<span class="pill pill--confirmed">Featured{% if row.item.featured_until %} until {{row.item.featured_until|date:"j M Y"}}{% endif %}</span>{% else %}Not featured{% endif %}</p>
+    </div>
+    {% if row.in_plan or not row.item.featured and places_left > 0 %}
+    <form method="post" action="{% url 'workspace:feature' %}">{% csrf_token %}<button class="button button--ghost" name="property" value="{{card.key}}">{% if row.in_plan %}Free this place{% else %}Use a place of my plan{% endif %}</button></form>
+    {% elif can_pay and boosts and not row.item.featured or can_pay and boosts and row.item.featured_until %}
+    <details>
+        <summary class="button button--ghost">{% if row.item.featured %}Extend{% else %}Feature it{% endif %}</summary>
+        {% for product in boosts %}<p><strong>{{product.name}}</strong> KSh {{product.price|floatformat:"g"}}</p>{% include 'buy.html' with property=card.key %}{% endfor %}
+    </details>
+    {% endif %}
+</article>
+{% endwith %}
+{% empty %}<p class="muted">You have no properties on the site yet.</p>{% endfor %}
+
+{% if orders %}
+<h2>What you bought</h2>
+<div class="rows">{% for row in orders %}<p><strong>{{row.product}}</strong>{% if row.item %} for {{row.item.card.title}} {{row.item.card.subtitle}}{% endif %} <span>KSh {{row.amount|floatformat:"g"}} on {{row.paid_at|date:"j M Y"}}{% if row.receipt %}, {{row.receipt}}{% endif %}, until {{row.ends_at|date:"j M Y"}}</span></p>{% endfor %}</div>
+{% endif %}
+{% endblock workspace %}

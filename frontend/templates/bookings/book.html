@@ -24,21 +24,30 @@
             <h1>Book this property</h1>
             {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0}}</p>{% endif %}
             <ol class="steps">
-                {% if item.booking_deposit %}<li>Pay the deposit of <strong>KSh {{item.booking_deposit|floatformat:"-2g"}}</strong> to {{agent.agent_name}}.</li>{% endif %}
+                {% if item.booking_deposit and not by_phone %}<li>Pay the deposit of <strong>KSh {{item.booking_deposit|floatformat:"-2g"}}</strong> to {{agent.agent_name}}.</li>{% endif %}
                 <li>Accept the terms and send your request.</li>
+                {% if by_phone %}<li>Enter your M-Pesa PIN on your phone to pay the deposit of <strong>KSh {{item.booking_deposit|floatformat:"-2g"}}</strong>.</li>{% endif %}
                 <li>It is booked once {{agent.agent_name}} accepts it.</li>
             </ol>
 
+            {% if by_phone %}
+            <div data-by="prompt">
+                <h3>How the deposit works</h3>
+                <p class="terms-box">You pay Rentobay, and we send it on to {{agent.agent_name}} once they accept. If they decline, or you take back your request before they answer, we send it back to you.</p>
+            </div>
+            {% endif %}
             {% if item.booking_deposit %}
-            <h3>How to pay the deposit</h3>
+            <div data-by="other">
+            <h3>{% if by_phone %}How to pay by bank or cash{% else %}How to pay the deposit{% endif %}</h3>
             <p class="terms-box">{% if item.pay_to %}{{item.pay_to|linebreaksbr}}{% else %}Ask {{agent.agent_name}} on {{agent.mobile_number}} where to send it.{% endif %}</p>
+            </div>
             {% endif %}
             <h3>The terms</h3>
             <p class="terms-box">{% if item.booking_terms %}{{item.booking_terms|linebreaksbr}}{% else %}{{agent.agent_name}} has no extra terms. You agree to the price and the details on the property page.{% endif %}</p>
 
             <div class="form-grid">{% include 'form_fields.html' with fields=form.visible_fields|slice:":-1" %}</div>
             <div class="form-row form-row--check">
-                <label>{{form.terms}} <span>I accept these terms{% if item.booking_deposit %} and I have paid the deposit{% endif %}</span></label>
+                <label>{{form.terms}} <span>I accept these terms</span></label>
                 {% if form.terms.errors %}<p class="form-error">{{form.terms.errors.0}}</p>{% endif %}
             </div>
             <button class="button" type="submit">Send booking request</button>
@@ -48,3 +57,25 @@
 </section>
 {% endwith %}
 {% endblock content %}
+
+{% block extra_js %}
+{% if by_phone %}
+<script>
+// Only shows what belongs to the chosen way to pay
+(function () {
+    const method = document.getElementById('id_method');
+    const button = document.querySelector('.tour-card form button[type=submit]');
+    if (!method) return;
+    function show() {
+        const prompt = method.value === 'prompt';
+        document.querySelector('[data-by=prompt]').hidden = !prompt;
+        document.querySelector('[data-by=other]').hidden = prompt;
+        document.getElementById('id_receipt').closest('.form-row').hidden = prompt;
+        button.textContent = prompt ? 'Send request and pay' : 'Send booking request';
+    }
+    method.addEventListener('change', show);
+    show();
+}());
+</script>
+{% endif %}
+{% endblock extra_js %}

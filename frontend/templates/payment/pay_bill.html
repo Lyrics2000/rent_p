@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% with card=bill.item.card agent=bill.reservation.manager %}
+<section class="simple-page">
+    <div class="panel panel--narrow">
+        <h1>{{bill.purpose}}</h1>
+        <p>{{card.title}} {{card.subtitle}}</p>
+        <p class="pay-amount">KSh {{bill.left|floatformat:"-2g"}} {% include 'due.html' %}</p>
+        {% if can_pay %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-row">
+                <label for="amount">Amount (KSh)</label>
+                <input class="field" id="amount" type="number" name="amount" min="1" max="{% if left > limit %}{{limit}}{% else %}{{left}}{% endif %}" step="1" value="{{form.amount.value|default:''}}" required>
+                <small>{% if left > limit %}One M-Pesa payment can be up to KSh {{limit|floatformat:"g"}}, so pay this bill in parts or by bank.{% else %}You can also pay a part now.{% endif %}</small>
+                {% if form.amount.errors %}<p class="form-error">{{form.amount.errors.0}}</p>{% endif %}
+            </div>
+            <div class="form-row">
+                <label for="phone">M-Pesa phone number</label>
+                <input class="field" id="phone" type="tel" name="phone" value="{{form.phone.value|default:''}}" required>
+                {% if form.phone.errors %}<p class="form-error">{{form.phone.errors.0}}</p>{% endif %}
+            </div>
+            <button class="button" type="submit">Pay with M-Pesa</button>
+        </form>
+        {% endif %}
+        <details class="deal__terms" {% if not can_pay %}open{% endif %}>
+            <summary>Pay by bank or cash</summary>
+            <p>{% if bill.item.pay_to %}{{bill.item.pay_to|linebreaksbr}}{% else %}Ask {{agent.agent_name}} on {{agent.mobile_number}} where to pay.{% endif %}</p>
+            <p>{{agent.agent_name}} marks the bill as paid when the money is in, and you get a receipt.</p>
+        </details>
+        <p class="panel__links"><a href="{% url 'payment:bills' %}">Back to your bills</a></p>
+    </div>
+</section>
+{% endwith %}
+{% endblock content %}

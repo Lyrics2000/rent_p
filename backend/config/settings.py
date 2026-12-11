@@ -223,6 +223,24 @@ CONTACT_EMAIL = os.environ.get('CONTACT_EMAIL', '')
 CONTACT_PHONE = os.environ.get('CONTACT_PHONE', '')
 CONTACT_ADDRESS = os.environ.get('CONTACT_ADDRESS', '')
 
+# M-Pesa. payment/mpesa.py explains the modes
+MPESA_MODE = os.environ.get('MPESA_MODE', '').strip().lower() or ('demo' if DEBUG else 'off')
+MPESA_CONSUMER_KEY = os.environ.get('MPESA_CONSUMER_KEY', '')
+MPESA_CONSUMER_SECRET = os.environ.get('MPESA_CONSUMER_SECRET', '')
+MPESA_PASSKEY = os.environ.get('MPESA_PASSKEY', '')
+MPESA_SHORTCODE = os.environ.get('MPESA_SHORTCODE', '') or ('174379' if MPESA_MODE == 'sandbox' else '')
+MPESA_TILL = os.environ.get('MPESA_TILL', '')
+MPESA_CALLBACK_BASE = os.environ.get('MPESA_CALLBACK_BASE', '').rstrip('/') or SITE_URL
+if MPESA_MODE not in ('off', 'demo', 'sandbox', 'live'):
+    raise ImproperlyConfigured('MPESA_MODE in .env must be off, demo, sandbox or live.')
+if MPESA_MODE == 'demo' and not DEBUG:
+    raise ImproperlyConfigured('MPESA_MODE=demo marks everything as paid, so it only works with DEBUG=True.')
+if MPESA_MODE in ('sandbox', 'live'):
+    if not all((MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY, MPESA_SHORTCODE)):
+        raise ImproperlyConfigured('M-Pesa needs MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_PASSKEY and MPESA_SHORTCODE in .env.')
+    if not MPESA_CALLBACK_BASE.startswith('https://'):
+        raise ImproperlyConfigured('Safaricom only sends results to https. Set SITE_URL or MPESA_CALLBACK_BASE in .env to an https address.')
+
 # Errors go to the log of the container, also when DEBUG is off
 LOGGING = {
     'version': 1,

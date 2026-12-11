@@ -42,7 +42,7 @@ class Browser(Client):
     CHANNEL_LAYERS={'default': {'BACKEND': 'channels.layers.InMemoryChannelLayer'}},
     STORAGES={'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
               'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'}},
-    SECURE_SSL_REDIRECT=False)
+    SECURE_SSL_REDIRECT=False, MPESA_MODE='off')
 class SiteTest(TestCase):
     """Starts from the demo data. Emails land in mail.outbox at once, and no SMS leaves."""
     client_class = Browser

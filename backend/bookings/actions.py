@@ -2,65 +2,17 @@
 
 Views, the admin and the demo data change tours, bookings and chats only through these functions.
 """
-import logging
-
-from asgiref.sync import async_to_sync
-from channels.layers import get_channel_layer
-from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
-from homepage.common.SendEmailThread import SendEmailThread
 from homepage.models import BookTour, Listing, Room
-from payment.models import RoomPayment
+from payment import billing
+from payment.models import NotPossible, RoomPayment
 
-from .models import AgentHire, Conversation, Message, Notification, Reservation
-
-logger = logging.getLogger(__name__)
-
-
-class NotPossible(Exception):
-    """The message is for the visitor."""
-
-
-# ---------- Telling people ----------
-def push(user):
-    """Asks the open pages of this user to look for news. They also look when they load, so a failure is harmless."""
-    try:
-        async_to_sync(get_channel_layer().group_send)(f'user-{user.id}', {'type': 'news'})
-    except Exception as error:
-        logger.warning('Live update not sent: %s', error)
-
-
-def notify(user, text, url, icon='fa-bell'):
-    Notification.objects.create(user=user, text=text[:255], url=url, icon=icon)
-    push(user)
-
-
-def send_email(address, subject, text, url):
-    SendEmailThread(email=address, subject=subject, message=f'{text}\n\n{settings.SITE_URL}{url}\n\nRentobay').start()
-
-
-def tell_customer(user, email, subject, text, url, icon):
-    if user:
-        notify(user, text, url, icon)
-    send_email(email, subject, text, url)
-
-
-def tell_manager(profile, subject, text, url, icon):
-    if profile.user:
-        notify(profile.user, text, url, icon)
-    send_email(profile.email, subject, text, url)
-
-
-def name_of(item):
-    return f'{item.building.building_name} {item.room_name}' if isinstance(item, Room) else str(item)
-
-
-def add_note(text, note):
-    return f'{text} "{note}"' if note else text
+from .models import AgentHire, Conversation, Message, Reservation
+from .tell import add_note, name_of, push, send_email, tell_customer, tell_manager
 
 
 # ---------- Tours ----------
@@ -149,8 +101,11 @@ def workspace_bookings_url():
 
 
 @transaction.atomic
-def request_booking(item, user, phone, message='', method='', receipt=''):
-    """The customer has accepted the terms and, if the manager asks for one, says how the deposit was paid."""
+def request_booking(item, user, phone, message='', method='', receipt='', by_prompt=False):
+    """The customer has accepted the terms and, if the manager asks for one, says how the deposit was paid.
+
+    With by_prompt the deposit is still to be paid on their phone, and the manager hears about it once it is.
+    """
     if not item.available:
         raise NotPossible('This property is no longer available.')
     if item.manager.user_id == user.id:
@@ -161,10 +116,13 @@ def request_booking(item, user, phone, message='', method='', receipt=''):
     payment = None
     if item.booking_deposit:
         payment = RoomPayment.objects.create(
-            user=user, kind='booking', amount=item.booking_deposit, method=method, receipt=receipt, **target)
+            user=user, kind='booking', amount=item.booking_deposit, method=method, receipt=receipt,
+            manager=item.manager, collected=by_prompt, **target)
     reservation = Reservation.objects.create(
         user=user, phone=phone, message=message, terms=item.booking_terms, deposit=item.booking_deposit,
         payment=payment, **target)
+    if payment and by_prompt:
+        return reservation
     text = f'{user.display_name} wants to book {name_of(item)}.'
     if payment:
         text += f' Check the deposit of KSh {payment.amount:,.0f}, receipt {receipt}.'
@@ -173,15 +131,24 @@ def request_booking(item, user, phone, message='', method='', receipt=''):
     return reservation
 
 
-def close_payment(reservation, status):
-    if reservation.payment:
-        reservation.payment.status = status
-        reservation.payment.save(update_fields=['status', 'updated_at'])
+def close_payment(reservation, accepted):
+    """Money that Rentobay holds for a booking that will not happen goes back to the customer."""
+    payment = reservation.payment
+    if payment is None:
+        return
+    if payment.collected:
+        if not accepted and payment.status == RoomPayment.PAID:
+            payment.set_status(RoomPayment.REFUND_DUE)
+            billing.tell_refund(payment)
+        elif not accepted:
+            payment.set_status(RoomPayment.FAILED)
+    else:
+        payment.set_status(RoomPayment.PAID if accepted else RoomPayment.FAILED)
 
 
 @transaction.atomic
-def answer_booking(reservation, accept, reply=''):
-    """Accepting also says the deposit has arrived. It takes the property off the site and turns the other requests down."""
+def answer_booking(reservation, accept, reply='', starts_on=None, price=None, instalments=1):
+    """Accepting also says a deposit paid outside the site has arrived. It makes the bills. It takes the property off the site and turns the other requests down."""
     reservation = Reservation.objects.select_for_update(of=['self']).get(id=reservation.id)
     if reservation.status != Reservation.REQUESTED:
         raise NotPossible('This request has already been answered.')
@@ -189,12 +156,16 @@ def answer_booking(reservation, accept, reply=''):
     item = model.objects.select_for_update(of=['self']).get(id=reservation.item.id)
     if accept and not item.available:
         raise NotPossible('This property is already taken.')
+    payment = reservation.payment
+    if accept and payment and payment.collected and payment.status != RoomPayment.PAID:
+        raise NotPossible('The customer has not paid the deposit yet. You will hear from us when they do.')
 
     reservation.status = Reservation.ACCEPTED if accept else Reservation.DECLINED
     reservation.reply, reservation.answered_at = reply, timezone.now()
     reservation.save()
-    close_payment(reservation, RoomPayment.PAID if accept else RoomPayment.FAILED)
+    close_payment(reservation, accept)
     if accept:
+        billing.start_bills(reservation, starts_on or timezone.localdate(), price or item.asking_price, instalments)
         item.set_available(False)
         others = item.reservations.filter(status=Reservation.REQUESTED)
         for other in others:
@@ -218,11 +189,12 @@ def cancel_booking(reservation, by_manager):
     item, user = reservation.item, reservation.user
     if by_manager:
         item.set_available(True)
+        billing.stop_bills(reservation)
         transaction.on_commit(lambda: tell_customer(
             user, user.email, 'Your booking has ended', f'Your booking of {name_of(item)} has ended.',
             my_bookings_url(), 'fa-handshake'))
     else:
-        close_payment(reservation, RoomPayment.FAILED)
+        close_payment(reservation, False)
         transaction.on_commit(lambda: tell_manager(
             item.manager, 'Booking request taken back', f'{user.display_name} no longer wants to book {name_of(item)}.',
             workspace_bookings_url(), 'fa-handshake'))

@@ -6,7 +6,7 @@
             <span class="pill pill--{{booking.status}}">{% if booking.status == 'requested' %}New request{% else %}{{booking.get_status_display}}{% endif %}</span>
             <h3><a href="{{card.url}}">{{card.title}} {{card.subtitle}}</a></h3>
             <p>{{card.price}}{{card.period}}</p>
-            <p>{% if booking.payment %}Deposit <strong>KSh {{booking.deposit|floatformat:"-2g"}}</strong> by {{booking.payment.get_method_display}}, receipt <strong>{{booking.payment.receipt}}</strong>{% else %}No deposit asked, accepted your terms{% endif %}</p>
+            <p>{% if booking.payment %}Deposit <strong>KSh {{booking.deposit|floatformat:"-2g"}}</strong> by {{booking.payment.get_method_display}}{% if booking.payment.receipt %}, receipt <strong>{{booking.payment.receipt}}</strong>{% endif %}{% if booking.payment.collected %}{% if booking.payment.status == 'paid' %}, <strong>checked and received by Rentobay</strong>{% elif booking.payment.status == 'refund_due' or booking.payment.status == 'refunded' %}, sent back to the customer{% else %}, <strong>not paid yet</strong>{% endif %}{% endif %}{% else %}No deposit asked, accepted your terms{% endif %}</p>
         </div>
         {% if booking.message %}<blockquote><strong>{{booking.user.display_name}}:</strong> {{booking.message|linebreaksbr}}</blockquote>{% endif %}
         {% if booking.reply %}<blockquote><strong>You:</strong> {{booking.reply|linebreaksbr}}</blockquote>{% endif %}
@@ -16,23 +16,27 @@
             <a href="tel:{{booking.phone}}"><i class="fas fa-phone"></i> Call {{booking.phone}}</a>
             <a href="{% url 'bookings:conversation_about' 'booking' booking.id %}"><i class="fas fa-comment"></i> Message</a>
         </div>
+        {% if booking.status == 'accepted' and booking.starts_on %}<p>KSh {{booking.price|floatformat:"-2g"}}{{card.period}} from {{booking.starts_on|date:"j F Y"}}{% if booking.instalments > 1 %}, in {{booking.instalments}} monthly instalments{% endif %}. <a href="{% url 'workspace:payments' %}">See the bills</a></p>{% endif %}
         {% if booking.status == 'requested' %}
         <div class="deal__actions">
+            {% if booking.payment.collected and booking.payment.status != 'paid' %}<p class="muted">You can accept it once the customer has paid the deposit.</p>{% else %}
             <details>
                 <summary class="button">Accept</summary>
                 <form class="answer-form" method="post" action="{% url 'workspace:booking_answer' booking.id %}">
                     {% csrf_token %}
-                    <p>{% if booking.payment %}Only accept after you have checked that the deposit arrived. {% endif %}The property leaves the site and other requests for it are declined.</p>
+                    <p>{% if booking.payment and not booking.payment.collected %}Only accept after you have checked that the deposit arrived. {% endif %}The property leaves the site and other requests for it are declined. The customer gets bills and reminders for what you fill in here.</p>
+                    {% include 'agreed.html' %}
                     <label for="yes-{{booking.id}}">Message (optional)</label>
                     <textarea class="field field--text" id="yes-{{booking.id}}" name="reply" rows="2" maxlength="500" placeholder="When to collect the keys or sign"></textarea>
-                    <button class="button" name="answer" value="accept">{% if booking.payment %}The deposit arrived, accept{% else %}Accept the booking{% endif %}</button>
+                    <button class="button" name="answer" value="accept">{% if booking.payment and not booking.payment.collected %}The deposit arrived, accept{% else %}Accept the booking{% endif %}</button>
                 </form>
             </details>
+            {% endif %}
             <details>
                 <summary class="link-button">Decline</summary>
                 <form class="answer-form" method="post" action="{% url 'workspace:booking_answer' booking.id %}">
                     {% csrf_token %}
-                    {% if booking.payment %}<p>If the deposit did arrive, return it to the customer.</p>{% endif %}
+                    {% if booking.payment.collected %}<p>If they paid the deposit, Rentobay sends it back to them.</p>{% elif booking.payment %}<p>If the deposit did arrive, return it to the customer.</p>{% endif %}
                     <label for="no-{{booking.id}}">Reason (optional)</label>
                     <textarea class="field field--text" id="no-{{booking.id}}" name="reply" rows="2" maxlength="500"></textarea>
                     <button class="button" name="answer" value="decline">Decline the booking</button>
@@ -41,6 +45,17 @@
         </div>
         {% elif booking.status == 'accepted' %}
         <div class="deal__actions">
+            {% if not booking.starts_on %}
+            <details>
+                <summary class="button button--ghost">Send bills for this booking</summary>
+                <form class="answer-form" method="post" action="{% url 'workspace:booking_answer' booking.id %}">
+                    {% csrf_token %}
+                    <p>The customer gets a bill and reminders for each payment from this day on.</p>
+                    {% include 'agreed.html' %}
+                    <button class="button" name="answer" value="bills">Make the bills</button>
+                </form>
+            </details>
+            {% endif %}
             <form method="post" action="{% url 'workspace:booking_answer' booking.id %}" onsubmit="return confirm('End this booking? The property goes back on the site.')">{% csrf_token %}<button class="link-button" name="answer" value="end">End the booking</button></form>
         </div>
         {% endif %}

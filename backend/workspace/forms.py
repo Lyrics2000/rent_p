@@ -3,6 +3,7 @@ from django.contrib.gis.geos import Point
 
 from account.forms import SiteForm
 from account.models import Agent
+from payment.models import RoomPayment
 from homepage.models import Building, BuildingMorePic, Listing, ListingPhoto, MapLocations, Room, RoomMorePic
 
 MAX_PHOTOS = 12
@@ -243,3 +244,10 @@ class HireForm(SiteForm, forms.Form):
         super().__init__(*args, **kwargs)
         self.fields['agent'].queryset = agents
         self.fields['agent'].label_from_instance = lambda agent: f'{agent.agent_name}, {agent.company}' if agent.company else agent.agent_name
+
+
+class ReceivedForm(forms.Form):
+    """Money that the manager got outside the site."""
+    amount = forms.DecimalField(min_value=1, max_digits=12, decimal_places=2, error_messages={'required': 'Enter the amount.'})
+    method = forms.ChoiceField(choices=RoomPayment.METHODS)
+    receipt = forms.CharField(max_length=150, required=False)

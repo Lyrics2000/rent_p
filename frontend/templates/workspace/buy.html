@@ -1,0 +1,6 @@
+<form class="pay-line" method="post" action="{% url 'workspace:plan_buy' product.id %}">
+    {% csrf_token %}
+    {% if property %}<input type="hidden" name="property" value="{{property}}">{% endif %}
+    <input class="field" type="tel" name="phone" value="{{phone}}" aria-label="M-Pesa phone number" required>
+    <button class="button">Pay with M-Pesa</button>
+</form>

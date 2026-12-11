@@ -3132,7 +3132,8 @@ details .inline-form {
   margin-top: 1.6rem;
 }
 
-.counts a {
+.counts a,
+.counts > div {
   padding: 1.8rem 2rem;
   border: 1px solid var(--line);
   border-radius: 1.4rem;
@@ -3405,4 +3406,239 @@ details .inline-form {
 .agents .box-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+}
+
+/* ---------- Bills, M-Pesa requests, receipts and plans ---------- */
+.stack > h2 {
+  font-size: 2rem;
+  color: var(--ink);
+}
+
+.bill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.6rem;
+  width: 100%;
+  margin-bottom: 1.2rem;
+  padding: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: #fff;
+}
+
+.bill > img {
+  width: 8rem;
+  height: 6.4rem;
+  border-radius: .8rem;
+  object-fit: cover;
+}
+
+.bill > div {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.bill h3 {
+  font-size: 1.7rem;
+  color: var(--ink);
+}
+
+.bill p {
+  padding: .2rem 0;
+  font-size: 1.4rem;
+  color: var(--muted);
+}
+
+.bill > strong {
+  font-size: 1.8rem;
+  color: var(--ink);
+}
+
+.bill .button,
+.plan .button {
+  margin: 0;
+}
+
+.bill details[open] {
+  flex-basis: 100%;
+}
+
+.bill details summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+}
+
+.pay-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.pay-line p {
+  flex-basis: 100%;
+  font-size: 1.4rem;
+  color: var(--muted);
+}
+
+.pay-line .field {
+  flex: 1 1 16rem;
+  width: auto;
+}
+
+.pay-line .button {
+  margin: 0;
+}
+
+.panel--narrow > .deal__terms {
+  margin-top: 1.6rem;
+}
+
+.panel .pay-amount {
+  padding: .6rem 0 1rem;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pay-amount small {
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.pay-amount .pill {
+  font-size: 1.2rem;
+  vertical-align: middle;
+}
+
+.pay-state .is-good {
+  color: #1c6638;
+}
+
+.pay-state__phone {
+  font-size: 5rem;
+  color: var(--brand);
+  animation: ring 1.6s infinite;
+}
+
+@keyframes ring {
+  0%, 40%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(-9deg); }
+  20% { transform: rotate(9deg); }
+}
+
+.receipt header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  position: static;
+  padding: 0;
+  box-shadow: none;
+  background: none;
+}
+
+.receipt dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+  font-size: 1.5rem;
+}
+
+.receipt dt {
+  color: var(--muted);
+}
+
+.receipt dd {
+  text-align: right;
+  color: var(--ink);
+}
+
+.receipt .button {
+  margin-top: 2rem;
+}
+
+.statement__status--refund_due,
+.statement__status--refunded {
+  background: #e3edfb;
+  color: #1d4f91;
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1.6rem;
+  margin: 2rem 0;
+}
+
+.plan {
+  padding: 2.2rem;
+}
+
+.plan h2 {
+  margin: 0;
+}
+
+.plan ul {
+  margin: 1rem 0 1.6rem;
+  padding-left: 1.8rem;
+  font-size: 1.4rem;
+  line-height: 1.8;
+  color: var(--ink);
+}
+
+.plan--now {
+  border-color: var(--brand);
+}
+
+.plan details {
+  margin-top: 1rem;
+}
+
+.plan details summary,
+.bill details summary.button {
+  display: inline-flex;
+  cursor: pointer;
+  list-style: none;
+}
+
+.workspace table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.4rem;
+}
+
+.workspace th,
+.workspace td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.workspace .statement__amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.statement__room--plain {
+  overflow-x: auto;
+  padding: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-state__phone {
+    animation: none;
+  }
+}
+
+@media print {
+  .receipt .button {
+    display: none;
+  }
 }

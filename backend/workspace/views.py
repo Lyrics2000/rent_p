@@ -12,12 +12,15 @@ from account.forms import ListWithUsForm, ProfileForm
 from account.models import Agent, User
 from bookings import actions
 from bookings.actions import NotPossible
-from bookings.forms import TourAnswerForm
+from bookings.forms import AcceptForm, TourAnswerForm
 from bookings.models import AgentHire, Reservation
 from bookings.views import first_error
 from homepage.models import BookTour, Building, Listing, Room
+from payment import billing, mpesa, sales
+from payment.models import Bill, Product, RoomPayment
+from payment.views import send_prompt
 
-from .forms import BuildingForm, HireForm, ListingForm, RoomForm
+from .forms import BuildingForm, HireForm, ListingForm, ReceivedForm, RoomForm
 
 
 def workspace(view):
@@ -150,7 +153,7 @@ def bookings(request, profile):
     everything = list(bookings_of(profile))
     return page(
         request, 'workspace_bookings.html', profile, 'bookings',
-        waiting=[item for item in everything if item.status == Reservation.REQUESTED],
+        today=timezone.localdate(), waiting=[item for item in everything if item.status == Reservation.REQUESTED],
         booked=[item for item in everything if item.status == Reservation.ACCEPTED],
         old=[item for item in everything if item.status in (Reservation.DECLINED, Reservation.CANCELLED)][:30])
 
@@ -161,7 +164,24 @@ def booking_answer(request, profile, id):
     reservation = get_object_or_404(bookings_of(profile), id=id)
     answer, reply = request.POST.get('answer'), request.POST.get('reply', '').strip()[:500]
     if answer == 'accept':
-        attempt(request, 'It is booked. The property no longer shows on the site.', actions.answer_booking, reservation, True, reply)
+        form = AcceptForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            attempt(request, 'It is booked. The property no longer shows on the site.', actions.answer_booking, reservation, True, reply,
+                    data['starts_on'], data['price'], data['instalments'] or 1)
+        else:
+            messages.error(request, first_error(form))
+    elif answer == 'bills':
+        form = AcceptForm(request.POST)
+        if reservation.status != Reservation.ACCEPTED or reservation.starts_on:
+            messages.error(request, 'This booking already has bills.')
+        elif form.is_valid():
+            data = form.cleaned_data
+            billing.start_bills(reservation, data['starts_on'] or timezone.localdate(),
+                                data['price'] or reservation.item.asking_price, data['instalments'] or 1, with_deposit=False)
+            messages.success(request, 'The bills are made. We remind the customer before each one is due.')
+        else:
+            messages.error(request, first_error(form))
     elif answer == 'decline':
         attempt(request, 'The booking is declined. We told the customer.', actions.answer_booking, reservation, False, reply)
     elif answer == 'end':
@@ -201,6 +221,15 @@ NEW = 'Saved. Our team checks it before it shows on the site.'
 CHANGED = 'Your changes are saved.'
 
 
+def no_room_left(request, profile):
+    """Sends people whose plan is full to the plans."""
+    try:
+        sales.check_limit(profile)
+    except NotPossible as problem:
+        messages.error(request, str(problem))
+        return redirect('workspace:plans')
+
+
 def own(profile):
     """Who a new property belongs to. An agent lists for others, so there it stays empty."""
     return None if profile.user.role == User.AGENT else profile
@@ -210,6 +239,9 @@ def own(profile):
 def listing_new(request, profile, category):
     if category not in dict(Listing.CATEGORIES):
         raise Http404
+    full = no_room_left(request, profile)
+    if full:
+        return full
     listing = Listing(category=category, agent=profile, owned_by=own(profile))
     form = ListingForm(request.POST or None, request.FILES or None, instance=listing)
     return property_form(request, profile, form, f'Add: {listing.get_category_display().lower()}', NEW)
@@ -240,6 +272,9 @@ def building_edit(request, profile, id):
 @workspace
 def room_new(request, profile, building_id):
     building = get_object_or_404(Building, id=building_id, agent=profile)
+    full = no_room_left(request, profile)
+    if full:
+        return full
     form = RoomForm(request.POST or None, request.FILES or None, instance=Room(building=building))
     return property_form(request, profile, form, f'Add a room in {building}', NEW)
 
@@ -266,6 +301,94 @@ def availability(request, profile, kind, id):
         item.set_available(available)
         messages.success(request, 'It is available again.' if available else 'It is marked as taken and no longer shows on the site.')
     return redirect('workspace:properties')
+
+
+# ---------- Money ----------
+@workspace
+def payments(request, profile):
+    """Who has to pay what, what came in, and what Rentobay still has to send on."""
+    bills = list(billing.open_bills().filter(
+        Q(reservation__room__building__agent=profile) | Q(reservation__listing__agent=profile)))
+    received = RoomPayment.objects.filter(manager=profile, status=RoomPayment.PAID).select_related(
+        'user', 'payout', 'room__building__l_name', 'listing__l_name')
+    held = billing.owed_to(profile)
+    return page(
+        request, 'workspace_payments.html', profile, 'payments',
+        late=[bill for bill in bills if bill.days_late > 0], coming=[bill for bill in bills if bill.days_late <= 0][:40],
+        late_total=sum(bill.left for bill in bills if bill.days_late > 0),
+        month_total=sum(row.amount for row in received.filter(paid_on__gte=timezone.localtime().replace(day=1, hour=0, minute=0, second=0, microsecond=0))),
+        held_total=sum(row.amount for row in held), received=received[:30], payouts=profile.payouts.all()[:12],
+        today=timezone.localdate(), methods=RoomPayment.METHODS)
+
+
+@workspace
+@require_POST
+def bill_answer(request, profile, id):
+    """The manager got the money outside the site, or lets the customer off."""
+    bill = get_object_or_404(
+        Bill, Q(reservation__room__building__agent=profile) | Q(reservation__listing__agent=profile), id=id)
+    if request.POST.get('answer') == 'waive':
+        if bill.is_open:
+            bill.waived_at = timezone.now()
+            bill.save(update_fields=['waived_at', 'updated_at'])
+        messages.success(request, 'The bill is closed. The customer does not have to pay it.')
+        return redirect('workspace:payments')
+    form = ReceivedForm(request.POST)
+    if form.is_valid():
+        data = form.cleaned_data
+        attempt(request, 'The payment is saved, and the customer got a receipt.', billing.record_payment,
+                bill, profile, data['amount'], data['method'], data['receipt'])
+    else:
+        messages.error(request, first_error(form))
+    return redirect('workspace:payments')
+
+
+@workspace
+def plans(request, profile):
+    order = sales.paid_plan(profile)
+    in_plan = sales.featured_of(profile)
+    products = Product.objects.filter(active=True)
+    can_feature = [
+        {'item': item, 'kind': kind, 'in_plan': item in in_plan}
+        for kind, items in (('room', sales.rooms_of(profile).filter(approved=True, paid=False).select_related('building__l_name')),
+                            ('listing', Listing.objects.filter(agent=profile, approved=True, taken=False).select_related('l_name')))
+        for item in items]
+    return page(
+        request, 'plans.html', profile, 'plans', order=order, plan=sales.plan_of(profile), live=sales.live_count(profile),
+        plans=[product for product in products if product.kind == Product.PLAN],
+        boosts=[product for product in products if product.kind == Product.FEATURED],
+        places_left=(order.product.featured_places if order else 0) - len(in_plan),
+        properties=can_feature, orders=profile.orders.exclude(paid_at=None).select_related('product', 'room__building', 'listing')[:20],
+        phone=profile.user.phone or profile.mobile_number, can_pay=mpesa.enabled())
+
+
+def own_property(profile, key):
+    """The property behind a card key such as room-12, when this profile manages it."""
+    kind, _, number = key.partition('-')
+    if not number.isdigit():
+        return None
+    if kind == 'room':
+        return sales.rooms_of(profile).filter(id=number, approved=True, paid=False).first()
+    return Listing.objects.filter(agent=profile, id=number, approved=True, taken=False).first()
+
+
+@workspace
+@require_POST
+def plan_buy(request, profile, id):
+    product = get_object_or_404(Product, id=id, active=True)
+    item = own_property(profile, request.POST.get('property', '')) if product.kind == Product.FEATURED else None
+    return send_prompt(
+        request, sales.plans_url(), lambda: sales.buy(profile, product, request.POST.get('phone', ''), item))
+
+
+@workspace
+@require_POST
+def feature(request, profile):
+    item = own_property(profile, request.POST.get('property', ''))
+    if item is None:
+        raise Http404
+    attempt(request, 'Your featured places are changed.', sales.use_place, profile, item)
+    return redirect('workspace:plans')
 
 
 # ---------- Hiring an agent ----------

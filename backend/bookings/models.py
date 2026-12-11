@@ -25,6 +25,12 @@ class Reservation(BaseModel):
         'payment.RoomPayment', on_delete=models.SET_NULL, blank=True, null=True, related_name='reservation',
         help_text="The deposit on the customer's statement")
     answered_at = models.DateTimeField(blank=True, null=True)
+    # Agreed when the manager accepts. The bills come from these
+    price = models.DecimalField(
+        max_digits=20, decimal_places=2, blank=True, null=True,
+        help_text="The agreed rent for each period, or the agreed price of a sale")
+    starts_on = models.DateField(blank=True, null=True, help_text="The day the first payment is due")
+    instalments = models.PositiveSmallIntegerField(default=1, help_text="For a sale: how many monthly payments")
 
     class Meta:
         ordering = ['-created_at', '-id']

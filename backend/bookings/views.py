@@ -4,10 +4,13 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from account.models import Agent
+from payment import billing, mpesa
+from payment.views import send_prompt
 from homepage.models import BookTour, Listing, Room
 
 from . import actions
@@ -97,21 +100,28 @@ def book(request, kind, id):
     if request.method == 'POST' and form.is_valid():
         data = form.cleaned_data
         try:
-            actions.request_booking(
-                item, request.user, data['phone'], data['message'], data.get('method', ''), data.get('receipt', ''))
+            by_prompt = data.get('method') == BookForm.PROMPT
+            reservation = actions.request_booking(
+                item, request.user, data['phone'], data['message'], 'mpesa' if by_prompt else data.get('method', ''),
+                '' if by_prompt else data.get('receipt', ''), by_prompt)
         except NotPossible as problem:
             form.add_error(None, str(problem))
         else:
+            if by_prompt:
+                return send_prompt(
+                    request, reverse('bookings:bookings'),
+                    lambda: billing.ask_for_money(request.user, data['phone'], item.booking_deposit, payment=reservation.payment))
             messages.success(request, f'Your request is sent. It is booked once {item.manager.agent_name} accepts it.')
             return redirect('bookings:bookings')
-    return render(request, 'book.html', {'item': item, 'form': form})
+    by_phone = 'method' in form.fields and (BookForm.PROMPT, 'M-Pesa, now on this phone') in form.fields['method'].choices
+    return render(request, 'book.html', {'item': item, 'form': form, 'by_phone': by_phone})
 
 
 @login_required
 def bookings(request):
     mine = request.user.reservations.select_related(
         'room__building__l_name', 'room__building__agent__user', 'listing__agent__user', 'payment')
-    return render(request, 'bookings.html', {'reservations': mine})
+    return render(request, 'bookings.html', {'reservations': mine, 'can_pay': mpesa.enabled()})
 
 
 @login_required

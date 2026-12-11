@@ -13,9 +13,9 @@ Those parts are built to run on settings in `.env`, with a test mode until the r
 - [ ] Replace the leaked keys, and make the GitHub repository private (**needs you**)
 
 ## 2. Money
-- [ ] M-Pesa prompt for deposits, rent and land instalments (**needs you** for the live paybill)
-- [ ] Check every M-Pesa receipt, send receipts and rent reminders
-- [ ] Featured listings and monthly plans for agents and developers
+- [x] M-Pesa prompt for deposits, rent and land instalments (**needs you**: a live paybill, and advice on holding customer money)
+- [x] Check every M-Pesa receipt, send receipts and rent reminders
+- [x] Featured listings and monthly plans for agents and developers
 
 ## 3. Trust
 - [ ] Verify agents and owners with ID and a licence or title deed, and show a badge

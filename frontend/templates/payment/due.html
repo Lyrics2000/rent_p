@@ -1,0 +1,1 @@
+<span class="pill pill--{% if bill.days_late > 0 %}declined">{{bill.days_late}} day{{bill.days_late|pluralize}} late{% elif bill.days_late == 0 %}pending">Due today{% else %}old">Due {{bill.due_on|date:"j M Y"}}{% endif %}</span>

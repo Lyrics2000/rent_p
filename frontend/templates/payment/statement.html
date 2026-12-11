@@ -19,6 +19,7 @@
                     {% endfor %}
                 </select>
             </form>
+            <a class="button button--ghost" href="{% url 'payment:bills' %}">Bills to pay</a>
             <button class="button" type="button" onclick="window.print()">Print or save PDF</button>
         </div>
         {% endif %}
@@ -59,7 +60,7 @@
                     <td>{{payment.paid_on|date:"j M Y"}}</td>
                     <td>{{payment.purpose}}</td>
                     <td>{{payment.get_method_display}}</td>
-                    <td>{{payment.receipt}}</td>
+                    <td>{% if payment.status == 'paid' %}<a href="{% url 'payment:receipt' payment.id %}">{{payment.receipt|default:payment.number}}</a>{% else %}{{payment.receipt}}{% endif %}</td>
                     <td><span class="statement__status statement__status--{{payment.status}}">{{payment.get_status_display}}</span></td>
                     <td class="statement__amount">KSh {{payment.amount|floatformat:"-2g"}}</td>
                 </tr>

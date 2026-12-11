@@ -38,6 +38,8 @@ class VisitAndBookingRules(models.Model):
     booking_terms = models.TextField(blank=True,help_text="What a customer agrees to when booking it")
     deposit_instructions = models.TextField(blank=True,help_text="Where to send the booking deposit, such as a paybill and account number")
 
+    featured_until = models.DateTimeField(blank=True,null=True,help_text="When a paid place among the featured properties ends. Empty means it stays until someone turns it off")
+
     class Meta:
         abstract = True
 
@@ -140,6 +142,14 @@ class Room(VisitAndBookingRules,BaseModel):
     def manager(self):
         """The profile that answers tours, bookings and chats."""
         return self.building.agent
+
+    @property
+    def asking_price(self):
+        return self.rent
+
+    @property
+    def for_sale(self):
+        return False
 
     @property
     def available(self):
@@ -326,6 +336,14 @@ class Listing(VisitAndBookingRules,BaseModel):
     @property
     def manager(self):
         return self.agent
+
+    @property
+    def asking_price(self):
+        return self.price
+
+    @property
+    def for_sale(self):
+        return self.offer == self.SALE
 
     @property
     def available(self):

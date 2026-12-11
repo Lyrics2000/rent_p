@@ -20,7 +20,9 @@ from homepage.models import (
     Booking, BookingRequest, Building, BuildingMorePic, Listing, ListingPhoto, MapLocations,
     Room, RoomMorePic, SavedRooms, Service, SlidingImages,
 )
-from payment.models import RoomPayment
+from bookings.models import Reservation
+from payment import billing
+from payment.models import Bill, Order, Product, RoomPayment
 
 
 def media(number, ext='jpg'):
@@ -357,6 +359,9 @@ CUSTOMER_PAYMENTS = {
 }
 
 
+DEMO_DEAL = 'Part of the demo data'
+
+
 class Command(BaseCommand):
     help = 'Adds fictional agents, services, buildings and rooms for trying out the site.'
 
@@ -373,6 +378,7 @@ class Command(BaseCommand):
             listings = self.create_property_listings()
             self.create_payments()
             self.create_people()
+            self.create_bills()
         self.stdout.write(f'Demo data: {len(rooms)} available rooms added, {listings} listings for sale, land and commercial.')
 
     def copy_photos(self):
@@ -547,6 +553,39 @@ class Command(BaseCommand):
         password = os.environ.get('DEMO_USER_PASSWORD')
         if user and password and create_people(user, password):
             self.stdout.write('Demo logins added for agents, an owner, a developer and a second customer.')
+
+    def create_bills(self):
+        """Running rentals and instalments of the demo login, so there is something to pay. Also gives agents a plan."""
+        user = User.objects.filter(email=os.environ.get('DEMO_USER_EMAIL', '')).first()
+        if user is None or user.reservations.filter(message=DEMO_DEAL).exists():
+            return
+        today = timezone.localdate()
+        room = Room.objects.filter(room_name=PAID_ROOM[1], building__account_number='DEMO-002', paid=True).first()
+        plot = Listing.objects.filter(reference='DEMO-LAND-21').first()
+        deals = [(room, billing.add_months(today.replace(day=1), 1), 1), (plot, today - datetime.timedelta(days=4), 3)]
+        for item, starts_on, parts in deals:
+            if item is None:
+                continue
+            target = {'room': item} if isinstance(item, Room) else {'listing': item}
+            deal = user.reservations.filter(**target).first() or Reservation(
+                user=user, status=Reservation.ACCEPTED, phone='0700000001', message=DEMO_DEAL, answered_at=timezone.now(), **target)
+            if deal.status != Reservation.ACCEPTED or deal.starts_on:
+                continue
+            deal.starts_on, deal.price, deal.instalments = starts_on, item.asking_price, parts
+            deal.save()
+            if item is room:
+                Bill.objects.create(reservation=deal, kind='rent', amount=item.rent, due_on=starts_on)
+                continue
+            left = int(item.price - sum(row.amount for row in user.room_payments.filter(listing=item, status=RoomPayment.PAID)))
+            for n in range(parts if left > 0 else 0):
+                Bill.objects.create(
+                    reservation=deal, kind='instalment', due_on=billing.add_months(starts_on, n),
+                    amount=left // parts if n else left - left // parts * (parts - 1))
+        plan = Product.objects.filter(kind=Product.PLAN, price__gt=0).order_by('-price').first()
+        for profile in Agent.objects.filter(email__iendswith='@example.com', user__role=User.AGENT, orders=None) if plan else ():
+            Order.objects.create(
+                profile=profile, product=plan, amount=plan.price, receipt='DEMO', paid_at=timezone.now(),
+                ends_at=timezone.now() + datetime.timedelta(days=365))
 
     def create_booking(self, user, room):
         BookingRequest.objects.create(

@@ -4,12 +4,13 @@ from homepage.models import BookingRequest, Listing
 from .models import RoomPayment
 
 
-def describe(item, payments, booked=False):
+def describe(item, payments, booked=False, agreed=None):
     """One property of a customer, with its payments (newest first) and what they add up to."""
     paid = [payment for payment in payments if payment.status == RoomPayment.PAID]
     total = sum(payment.amount for payment in paid)
     buying = isinstance(item, Listing) and item.offer == Listing.SALE
-    left = max(item.price - total, 0) if buying else 0
+    price = (agreed or item.price) if buying else None
+    left = max(price - total, 0) if buying else 0
     renting = item.taken if isinstance(item, Listing) else item.paid
 
     if not paid and not booked:
@@ -34,9 +35,9 @@ def describe(item, payments, booked=False):
         'payments': payments,
         'total': total,
         'buying': buying,
-        'price': item.price if buying else None,
+        'price': price,
         'left': left,
-        'percent': min(100, round(total / item.price * 100)) if buying and item.price else 0,
+        'percent': min(100, round(total / price * 100)) if price else 0,
         'first_paid': paid[-1].paid_on if paid else None,
         'last_paid': paid[0].paid_on if paid else None,
     }
@@ -48,7 +49,8 @@ def paid_properties(user):
     groups = {}
     for payment in payments:
         groups.setdefault((payment.room_id, payment.listing_id), []).append(payment)
-    return [describe(group[0].item, group) for group in groups.values()]
+    agreed = dict(user.reservations.filter(status='accepted').exclude(listing=None).values_list('listing_id', 'price'))
+    return [describe(group[0].item, group, agreed=agreed.get(group[0].listing_id)) for group in groups.values()]
 
 
 def customer_properties(user):
