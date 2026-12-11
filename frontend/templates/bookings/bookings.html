@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-head">
+    <h1>My bookings</h1>
+    <p>A property is yours to move into or buy once its owner or agent accepts the booking.</p>
+</section>
+
+<section class="stack">
+    {% for booking in reservations %}
+    {% with card=booking.item.card agent=booking.manager %}
+    <article class="deal">
+        <a class="deal__photo" href="{{card.url}}"><img src="{{card.photo}}" alt=""></a>
+        <div class="deal__main">
+            <div class="deal__top">
+                <span class="pill pill--{{booking.status}}">{{booking.get_status_display}}</span>
+                <h2><a href="{{card.url}}">{{card.title}} {{card.subtitle}}</a></h2>
+                <p>{{card.price}}{{card.period}}{% if card.location %}, {{card.location}}{% endif %}</p>
+                <p>Asked on {{booking.created_at|date:"j F Y"}}{% if booking.payment %}, deposit KSh {{booking.deposit|floatformat:"-2g"}} by {{booking.payment.get_method_display}}, receipt {{booking.payment.receipt}}{% if booking.payment.status == 'pending' %} (being checked){% elif booking.payment.status == 'paid' %} (received){% endif %}{% else %}, no deposit asked{% endif %}</p>
+            </div>
+            {% if booking.reply %}<blockquote><strong>{{agent.agent_name}}:</strong> {{booking.reply|linebreaksbr}}</blockquote>{% endif %}
+            {% if booking.terms %}<details class="deal__terms"><summary>The terms you accepted</summary><p>{{booking.terms|linebreaksbr}}</p></details>{% endif %}
+            <div class="deal__contact">
+                <a href="{% url 'homepage:agent_detail' agent.agent_id %}">{{agent.agent_name}}</a>
+                <a href="tel:{{agent.mobile_number}}"><i class="fas fa-phone"></i> Call {{agent.mobile_number}}</a>
+                {% if agent.user_id %}<a href="{% url 'bookings:conversation_about' 'booking' booking.id %}"><i class="fas fa-comment"></i> Message</a>{% endif %}
+                {% if booking.payment %}<a href="{% url 'payment:statement' %}?property={{card.key}}"><i class="fas fa-receipt"></i> Payments</a>{% endif %}
+            </div>
+            {% if booking.status == 'requested' %}
+            <div class="deal__actions">
+                <form method="post" action="{% url 'bookings:booking_cancel' booking.id %}" onsubmit="return confirm('Take back this booking request?{% if booking.payment %} Ask {{agent.agent_name|escapejs}} about your deposit.{% endif %}')">{% csrf_token %}<button class="link-button">Take back the request</button></form>
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    {% endwith %}
+    {% empty %}
+    <div class="panel panel--note">
+        <i class="fas fa-handshake"></i>
+        <p>You have not booked anything yet.</p>
+        <a class="button" href="{% url 'homepage:listing_listview' %}">See what is available</a>
+    </div>
+    {% endfor %}
+</section>
+{% include 'index_files/footer.html' %}
+{% endblock content %}

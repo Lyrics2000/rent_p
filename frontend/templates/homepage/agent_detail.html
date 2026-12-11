@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="breadbrump">
+    <div>
+        <h1 class="page-title">{{agent.agent_name}}</h1>
+        <ul>
+            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="{% url 'homepage:agents' %}"><i class="fas fa-angle-double-right"></i> Agents</a></li>
+            <li><a href="#"><i class="fas fa-angle-double-right"></i> {{agent.agent_name}}</a></li>
+        </ul>
+    </div>
+</section>
+
+<section class="services agents">
+    <div class="box-container">
+        <div class="box">
+            {% if agent.agent_profile_picture %}
+            <img class="agent_photo" src="{{agent.agent_profile_picture.url}}" alt="{{agent.agent_name}}">
+            {% else %}
+            <img class="agent_photo" src="{% static 'images/place_holder.jpeg' %}" alt="">
+            {% endif %}
+            <h3>{{agent.agent_name}}</h3>
+            <p class="agent_kind">{{agent.kind}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
+            {% if agent.about %}<p>{{agent.about|linebreaksbr}}</p>{% endif %}
+            <p><i class="fas fa-phone"></i> <a href="tel:{{agent.mobile_number}}">{{agent.mobile_number}}</a></p>
+            <p><i class="fas fa-envelope"></i> <a class="agent_email" href="mailto:{{agent.email}}">{{agent.email}}</a></p>
+            {% if agent.user_id and agent.user != user %}<a href="{% url 'bookings:conversation_about' 'agent' agent.agent_id %}" class="btn">message</a>{% endif %}
+        </div>
+        <div class="box">
+            <h3>Buildings</h3>
+            {% for building in buildings %}
+            <p><a href="{{building.get_absolute_url}}">{{building.building_name}}</a>{% if building.location_name %}, {{building.location_name}}{% endif %}</p>
+            {% empty %}
+            <p>No buildings to show right now.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% include './index_files/featured.html' with heading='available' %}
+
+{% include './index_files/footer.html' %}
+
+{% endblock content %}

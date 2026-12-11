@@ -1,0 +1,27 @@
+{% load static %}
+<!-- services section starts  -->
+
+<section class="services" id="services">
+
+    <h1 class="heading"> our <span>services</span> </h1>
+
+    <div class="box-container">
+
+        {% for service in services %}
+        <div class="box">
+            {% if service.image %}
+            <img src="{{service.image.url}}" alt="">
+            {% endif %}
+            <h3>{{service.title}}</h3>
+            <p>{{service.summary}}</p>
+            <a href="{% url 'homepage:services' %}#service-{{service.id}}" class="btn">learn more</a>
+        </div>
+        {% empty %}
+        <p class="empty_message">No services to show right now.</p>
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- services section ends -->

@@ -1,0 +1,30 @@
+{% extends 'workspace.html' %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A==" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js" integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA==" crossorigin=""></script>
+{% endblock extra_head %}
+
+{% block workspace %}
+<h1>{{title}}</h1>
+{% if form.errors %}<p class="form-message">{% if form.non_field_errors %}{{form.non_field_errors.0}}{% else %}Some answers need another look. See the notes in red. Pick new photos again before you save.{% endif %}</p>{% endif %}
+<form class="property-form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    {% for heading, text, fields in form.grouped %}
+    <fieldset class="panel">
+        <legend>{{heading}}</legend>
+        {% if text %}<p class="muted">{{text}}</p>{% endif %}
+        <div class="form-grid">{% include 'form_fields.html' %}</div>
+        {% if heading == 'Where it is' %}
+        <button class="button button--ghost place-picker__find" type="button">Show on map</button>
+        <div id="place_picker" class="place-picker"></div>
+        {% endif %}
+    </fieldset>
+    {% endfor %}
+    <button class="button" type="submit">Save</button>
+    <a class="button button--ghost" href="{% url 'workspace:properties' %}">Back without saving</a>
+</form>
+{% endblock workspace %}
+
+{% block extra_js %}<script src="{% static 'js/place_picker.js' %}"></script>{% endblock extra_js %}

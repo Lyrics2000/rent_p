@@ -1,0 +1,15 @@
+<!-- featured section starts  -->
+
+<section class="featured" id="{{id|default:'featured'}}">
+
+    <h1 class="heading"> <span>{{ heading|default:"featured" }}</span> properties </h1>
+
+    <div class="room-grid">
+        {% for r in rooms %}
+        {% include 'room_card.html' with room=r.room %}
+        {% empty %}
+        <p class="empty_message">No properties to show right now.</p>
+        {% endfor %}
+    </div>
+
+</section>

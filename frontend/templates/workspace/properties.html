@@ -1,0 +1,63 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Properties</h1>
+<div class="add-buttons">
+    <a class="button" href="{% url 'workspace:building_new' %}"><i class="fas fa-plus"></i>&nbsp; House for rent</a>
+    {% for value, label in categories %}<a class="button button--ghost" href="{% url 'workspace:listing_new' value %}"><i class="fas fa-plus"></i>&nbsp; {{label}}</a>{% endfor %}
+</div>
+
+{% if listings %}<h2>Homes for sale, land and commercial space</h2>{% endif %}
+{% for listing in listings %}
+<article class="property-row">
+    <img src="{{listing.card.photo}}" alt="">
+    <div>
+        <h3><a href="{{listing.get_absolute_url}}">{{listing.title}}</a></h3>
+        <p>{{listing.card.badge}}, {{listing.card.price}}{{listing.card.period}}{% if listing.location_name %}, {{listing.location_name}}{% endif %}</p>
+        <p><span class="pill pill--{% if listing.taken %}old">Taken{% elif listing.approved %}confirmed">On the site{% else %}pending">Being checked{% endif %}</span>
+            {% include 'managed_by.html' with item=listing kind='listing' %}</p>
+    </div>
+    {% if listing.managed %}
+    <div class="property-row__actions">
+        <a class="button button--ghost" href="{% url 'workspace:listing_edit' listing.id %}">Edit</a>
+        {% include 'availability.html' with kind='listing' item=listing available=listing.available taken=listing.taken %}
+    </div>
+    {% endif %}
+</article>
+{% endfor %}
+
+{% if buildings %}<h2>Houses for rent</h2>{% endif %}
+{% for building in buildings %}
+<article class="property-row">
+    <img src="{{building.building_main_pic.url}}" alt="">
+    <div>
+        <h3><a href="{{building.get_absolute_url}}">{{building.building_name}}</a></h3>
+        <p>{{building.location_name}}</p>
+        <p><span class="pill pill--{% if building.approved %}confirmed">On the site{% else %}pending">Being checked{% endif %}</span>
+            {% include 'managed_by.html' with item=building kind='building' %}</p>
+    </div>
+    {% if building.managed %}
+    <div class="property-row__actions">
+        <a class="button button--ghost" href="{% url 'workspace:building_edit' building.id %}">Edit</a>
+        <a class="button button--ghost" href="{% url 'workspace:room_new' building.id %}">Add a room</a>
+    </div>
+    {% endif %}
+    <ul class="property-row__rooms">
+        {% for room in building.room_set.all %}
+        <li>
+            <a href="{{room.get_absolute_url}}">{{room.room_name}}</a>
+            <span>{{room.room_type}}, KSh {{room.rent|floatformat:"-2g"}}</span>
+            <span class="pill pill--{% if room.paid %}old">Taken{% elif room.approved %}confirmed">On the site{% else %}pending">Being checked{% endif %}</span>
+            {% if building.managed %}
+            <a class="link-button" href="{% url 'workspace:room_edit' room.id %}">Edit</a>
+            {% include 'availability.html' with kind='room' item=room taken=room.paid %}
+            {% endif %}
+        </li>
+        {% empty %}<li><span>No rooms yet. Add one so people can find this building.</span></li>
+        {% endfor %}
+    </ul>
+</article>
+{% endfor %}
+
+{% if not listings and not buildings %}<p class="muted">You have no properties yet. Pick what you want to add.</p>{% endif %}
+{% endblock workspace %}

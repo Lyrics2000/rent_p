@@ -1,0 +1,5 @@
+{# Search form for the map page. With "category" it searches that kind of property. #}
+<form class="place-search {{class}}" id="place-form" action="{% url 'homepage:map_search' %}" autocomplete="off" role="search">
+    <input type="hidden" name="category" value="{{category.slug|default:'rent'}}">
+    {% include './place_search_box.html' %}
+</form>

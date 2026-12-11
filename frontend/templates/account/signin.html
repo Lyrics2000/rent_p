@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="simple-page">
+    <form class="panel panel--narrow" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{next}}">
+        <h1>Sign in</h1>
+        {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0}}</p>{% endif %}
+        {% include 'form_fields.html' with fields=form %}
+        <button class="button button--full" type="submit">Sign in</button>
+        {% if facebook %}<a class="button button--ghost button--full" href="{% url 'social:begin' 'facebook' %}"><i class="fab fa-facebook-f"></i>&nbsp; Sign in with Facebook</a>{% endif %}
+        <p class="panel__links"><a href="{% url 'account:forgot_password' %}">Forgot your password?</a> <span>New here? <a href="{% url 'account:sign_up' %}">Sign up</a></span></p>
+    </form>
+</section>
+{% endblock content %}

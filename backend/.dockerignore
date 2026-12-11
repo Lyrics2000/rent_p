@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+env/
+media_cdn/
+static_cdn/

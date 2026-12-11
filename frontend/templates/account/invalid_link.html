@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="simple-page">
+    <div class="panel panel--narrow panel--note">
+        <i class="fas fa-unlink"></i>
+        <h1>This link does not work</h1>
+        <p>It may have been used already, or it is too old.</p>
+        <p><a href="{% url 'account:sign_in' %}">Sign in</a> with your password. If your account is not confirmed yet, we send a new link.</p>
+    </div>
+</section>
+{% endblock content %}

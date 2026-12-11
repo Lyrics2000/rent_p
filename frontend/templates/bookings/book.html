@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% with card=item.card agent=item.manager %}
+<section class="tour-page">
+    <div class="tour-card">
+        <div class="tour-card__room">
+            <img src="{{card.photo}}" alt="{{card.title}} {{card.subtitle}}">
+            <div>
+                <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period}}</small>{% endif %}</p>
+                <h2>{{card.title}} {{card.subtitle}}</h2>
+                {% if card.location %}<p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{card.location}}</p>{% endif %}
+                <p class="tour-card__by">Managed by {{agent.agent_name}}, <a href="tel:{{agent.mobile_number}}">{{agent.mobile_number}}</a></p>
+                <a href="{{card.url}}">See the details again</a>
+                <a href="{{card.tour_url}}">Only want to visit? Book a tour</a>
+            </div>
+        </div>
+
+        {% if not item.available %}
+        <div class="tour-card__closed"><p class="form-message">This property is no longer available.</p></div>
+        {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <h1>Book this property</h1>
+            {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0}}</p>{% endif %}
+            <ol class="steps">
+                {% if item.booking_deposit %}<li>Pay the deposit of <strong>KSh {{item.booking_deposit|floatformat:"-2g"}}</strong> to {{agent.agent_name}}.</li>{% endif %}
+                <li>Accept the terms and send your request.</li>
+                <li>It is booked once {{agent.agent_name}} accepts it.</li>
+            </ol>
+
+            {% if item.booking_deposit %}
+            <h3>How to pay the deposit</h3>
+            <p class="terms-box">{% if item.pay_to %}{{item.pay_to|linebreaksbr}}{% else %}Ask {{agent.agent_name}} on {{agent.mobile_number}} where to send it.{% endif %}</p>
+            {% endif %}
+            <h3>The terms</h3>
+            <p class="terms-box">{% if item.booking_terms %}{{item.booking_terms|linebreaksbr}}{% else %}{{agent.agent_name}} has no extra terms. You agree to the price and the details on the property page.{% endif %}</p>
+
+            <div class="form-grid">{% include 'form_fields.html' with fields=form.visible_fields|slice:":-1" %}</div>
+            <div class="form-row form-row--check">
+                <label>{{form.terms}} <span>I accept these terms{% if item.booking_deposit %} and I have paid the deposit{% endif %}</span></label>
+                {% if form.terms.errors %}<p class="form-error">{{form.terms.errors.0}}</p>{% endif %}
+            </div>
+            <button class="button" type="submit">Send booking request</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endwith %}
+{% endblock content %}

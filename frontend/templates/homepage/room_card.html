@@ -1,0 +1,38 @@
+{% comment %}
+One property card. Takes "room", which is a Room or a Listing, and optionally "details_url".
+For a property the customer pays for, "badge" replaces the badge and "statement_url" replaces the tour button.
+static/js/room_card.js draws the same card for properties loaded with ajax, keep the two in step.
+{% endcomment %}
+{% with card=room.card %}
+{% with url=details_url|default:card.url %}
+<article class="room-card" data-key="{{card.key}}">
+    <div class="room-card__media">
+        <a href="{{url}}" aria-label="View {{card.title}} {{card.subtitle}}"><img src="{{card.photo}}" alt="{{card.title}} {{card.subtitle}}" loading="lazy"></a>
+        <span class="room-card__badge">{{badge|default:card.badge}}</span>
+        {% if card.key in saved_keys %}
+        <a class="room-card__heart is-saved" href="{{card.unsave_url}}" aria-label="Remove from saved" title="Remove from saved"><i class="fas fa-heart"></i></a>
+        {% else %}
+        <a class="room-card__heart" href="{{card.save_url}}" aria-label="Save" title="Save"><i class="far fa-heart"></i></a>
+        {% endif %}
+    </div>
+    <div class="room-card__body">
+        <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period}}</small>{% endif %}</p>
+        <h3 class="room-card__title"><a href="{{url}}">{{card.title}}{% if card.subtitle %} <span>{{card.subtitle}}</span>{% endif %}</a></h3>
+        {% if card.location %}
+        <p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{card.location}}</p>
+        {% endif %}
+        <ul class="room-card__facts">
+            {% for fact in card.facts %}<li><i class="fas {{fact.icon}}"></i> {{fact.text}}</li>{% endfor %}
+        </ul>
+        <div class="room-card__actions">
+            {% if statement_url %}
+            <a class="button button--ghost" href="{{statement_url}}">Payments</a>
+            {% else %}
+            <a class="button button--ghost" href="{{card.tour_url}}">{{card.tour_label}}</a>
+            {% endif %}
+            <a class="button" href="{{url}}">View details</a>
+        </div>
+    </div>
+</article>
+{% endwith %}
+{% endwith %}

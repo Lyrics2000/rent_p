@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+  integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+  crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+  integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+  crossorigin=""></script>
+{% endblock extra_head %}
+
+{% block content %}
+{% with card=listing.card %}
+
+<section class="listing-detail">
+    <p class="listing-detail__back"><a href="{{category.url}}"><i class="fas fa-angle-left"></i> {{category.title}}</a></p>
+
+    <div class="listing-detail__head">
+        <div>
+            <h1>{{listing.title}}</h1>
+            {% if card.location %}<p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{card.location}}</p>{% endif %}
+        </div>
+        <div class="listing-detail__price">
+            <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period}}</small>{% endif %}</p>
+            <p>{% if listing.price_per_acre %}KSh {{listing.price_per_acre|floatformat:"0g"}} per acre{% endif %}{% if listing.price_per_acre and listing.negotiable %}, {% endif %}{% if listing.negotiable %}negotiable{% endif %}</p>
+        </div>
+    </div>
+
+    <div class="listing-detail__body">
+        <div>
+            <div class="listing-detail__photos">
+                <span class="room-card__badge">{{card.badge}}</span>
+                {% if card.key in saved_keys %}
+                <a class="room-card__heart is-saved" href="{{card.unsave_url}}" aria-label="Remove from saved" title="Remove from saved"><i class="fas fa-heart"></i></a>
+                {% else %}
+                <a class="room-card__heart" href="{{card.save_url}}" aria-label="Save" title="Save"><i class="far fa-heart"></i></a>
+                {% endif %}
+                <div class="mySlides"><img src="{{listing.picture.url}}" alt="{{listing.title}}"></div>
+                {% with photos=listing.photos.all %}
+                {% for photo in photos %}
+                <div class="mySlides"><img src="{{photo.image.url}}" alt="{{listing.title}}"></div>
+                {% endfor %}
+                {% if photos %}
+                <button class="listing-detail__step" type="button" onclick="plusSlides(-1)" aria-label="Previous photo"><i class="fas fa-angle-left"></i></button>
+                <button class="listing-detail__step listing-detail__step--next" type="button" onclick="plusSlides(1)" aria-label="Next photo"><i class="fas fa-angle-right"></i></button>
+                {% endif %}
+                {% endwith %}
+            </div>
+
+            {% if mine %}<p class="form-message is-good">You have made payments for this one. <a href="{% url 'payment:statement' %}?property={{card.key}}">See your payments</a></p>
+            {% elif listing.taken %}<p class="form-message">This one has already been sold or let.</p>{% endif %}
+
+            {% if listing.description %}
+            <h2>About this {% if listing.category == 'land' %}land{% else %}{{category.noun}}{% endif %}</h2>
+            <p class="listing-detail__text">{{listing.description|linebreaksbr}}</p>
+            {% endif %}
+
+            <h2>Details</h2>
+            <dl class="listing-facts">
+                {% for label, value in listing.details %}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{% endfor %}
+            </dl>
+
+            {% if listing.ownership %}
+            <h2>Ownership</h2>
+            <dl class="listing-facts">
+                {% for label, value in listing.ownership %}<div><dt>{{label}}</dt><dd>{{value}}</dd></div>{% endfor %}
+            </dl>
+            {% endif %}
+
+            <h2>Location</h2>
+            {% if listing.geom %}
+            <div id="map_building" class="detail-map" data-lat="{{listing.geom.y|unlocalize}}" data-lng="{{listing.geom.x|unlocalize}}" data-name="{{listing.size_text|default:listing.title}}"></div>
+            {% else %}
+            <p class="listing-detail__text">The location has not been added yet.</p>
+            {% endif %}
+        </div>
+
+        <aside class="listing-detail__agent">
+            {% if listing.agent.agent_profile_picture %}
+            <img src="{{listing.agent.agent_profile_picture.url}}" alt="">
+            {% else %}
+            <img src="{% static 'images/place_holder.jpeg' %}" alt="">
+            {% endif %}
+            <h3><a href="{% url 'homepage:agent_detail' listing.agent.agent_id %}">{{listing.agent.agent_name}}</a></h3>
+            <p><a href="tel:{{listing.agent.mobile_number}}"><i class="fas fa-phone"></i> {{listing.agent.mobile_number}}</a></p>
+            <p><a href="mailto:{{listing.agent.email}}"><i class="fas fa-envelope"></i> {{listing.agent.email}}</a></p>
+            {% if listing.agent.company %}<p>{{listing.agent.company}}</p>{% endif %}
+            {% if not listing.taken %}
+            <a class="button" href="{{card.book_url}}">Book it</a>
+            <a class="button button--ghost" href="{{card.tour_url}}">Book a visit</a>
+            {% if listing.agent.user_id %}<a class="button button--ghost" href="{% url 'bookings:conversation_about' 'listing' listing.id %}">Message</a>{% endif %}
+            <p class="listing-detail__rules">{% if listing.booking_deposit %}Booking deposit KSh {{listing.booking_deposit|floatformat:"-2g"}}{% else %}No booking deposit{% endif %}. {% if listing.tour_fee %}Visits cost KSh {{listing.tour_fee|floatformat:"-2g"}}{% else %}Visits are free{% endif %}.</p>
+            {% endif %}
+        </aside>
+    </div>
+</section>
+
+{% if similar %}
+<section class="featured">
+    <h1 class="heading"> <span>more</span> {{category.noun}}s </h1>
+    <div class="room-grid">
+        {% for room in similar %}
+        {% include 'room_card.html' %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% include './index_files/footer.html' %}
+
+{% endwith %}
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'js/detail_page.js' %}"></script>
+{% endblock extra_js %}

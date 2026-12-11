@@ -1,0 +1,11 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Hire an agent for {{item}}</h1>
+<p class="muted">Once the agent accepts, they manage it: tours, bookings and messages go to them, and they can change the listing. You still see it here, and you can end this at any time.</p>
+<form class="panel" method="post">
+    {% csrf_token %}
+    <div class="form-grid">{% include 'form_fields.html' with fields=form %}</div>
+    <button class="button" type="submit">Ask this agent</button>
+</form>
+{% endblock workspace %}

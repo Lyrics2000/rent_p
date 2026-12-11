@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="tour-page">
+    <div class="tour-card">
+        <div class="tour-card__room">
+            {% with card=item.card %}
+            <img src="{{card.photo}}" alt="{{card.title}} {{card.subtitle}}">
+            <div>
+                <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period}}</small>{% endif %}</p>
+                <h1>{{card.title}}{% if card.subtitle %} <span>{{card.subtitle}}</span>{% endif %}</h1>
+                {% if card.location %}
+                <p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{card.location}}</p>
+                {% endif %}
+                <a href="{{card.url}}">See the details again</a>
+            </div>
+            {% endwith %}
+        </div>
+
+        <form id="tour-form" novalidate>
+            {% csrf_token %}
+            <h2>Book a tour</h2>
+            <p class="tour-card__about">This is only a visit, it does not commit you to anything. {% if item.tour_fee %}<strong>The visit costs KSh {{item.tour_fee|floatformat:"-2g"}}</strong>, which you pay {{item.manager.agent_name}} directly.{% else %}The visit is free.{% endif %} Ready to take it? <a href="{{item.card.book_url}}">Book the property</a></p>
+            {% if item.tour_advice %}<p class="terms-box">{{item.tour_advice|linebreaksbr}}</p>{% endif %}
+
+            <fieldset>
+                <legend>Pick a day</legend>
+                <div class="tour-days"></div>
+            </fieldset>
+
+            <label for="time">Tour time</label>
+            <select class="field" name="time" id="time">
+                <option value="09:00">9:00 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="12:00">12:00 PM</option>
+                <option value="13:00">1:00 PM</option>
+                <option value="14:00">2:00 PM</option>
+                <option value="15:00">3:00 PM</option>
+                <option value="16:00">4:00 PM</option>
+            </select>
+
+            <div class="tour-card__contacts">
+                <div>
+                    <label for="phone">Phone</label>
+                    <input class="field" type="tel" name="phone" id="phone" autocomplete="tel" placeholder="07XX XXX XXX" value="{{user.phone|default:''}}">
+                </div>
+                <div>
+                    <label for="email">Email</label>
+                    <input class="field" type="email" name="email" id="email" autocomplete="email" placeholder="you@example.com" value="{{user.email|default:''}}">
+                </div>
+            </div>
+
+            <p class="form-message" role="status" hidden></p>
+            <p id="follow-tour" class="tour-card__about" hidden><a href="{% url 'account:sign_up' %}">Sign up</a> or <a href="{% url 'account:sign_in' %}?next={% url 'bookings:tours' %}">sign in</a> with the same email to follow your tour, chat and set a reminder.</p>
+            <button class="button" type="submit">Ask for this tour</button>
+        </form>
+    </div>
+</section>
+
+{% endblock content %}
+
+
+{% block extra_js %}
+<script>
+    (function () {
+        const form = document.getElementById('tour-form');
+        const message = form.querySelector('.form-message');
+        const submit = form.querySelector('button[type=submit]');
+        const days = form.querySelector('.tour-days');
+
+        // Today and the six days after it
+        for (let offset = 0; offset < 7; offset++) {
+            const day = new Date();
+            day.setDate(day.getDate() + offset);
+            const write = options => day.toLocaleDateString('en-GB', options);
+            days.insertAdjacentHTML('beforeend', `
+                <label class="tour-day">
+                    <input type="radio" name="date" value="${day.toLocaleDateString('en-CA')}">
+                    <span><small>${offset === 0 ? 'Today' : write({weekday: 'short'})}</small><strong>${day.getDate()}</strong><small>${write({month: 'short'})}</small></span>
+                </label>`);
+        }
+
+        function tell(text, good) {
+            message.textContent = text;
+            message.classList.toggle('is-good', Boolean(good));
+            message.hidden = false;
+        }
+
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!form.date.value) return tell('Pick a day for the tour.');
+            if (!form.phone.value.trim()) return tell('Enter your phone number.');
+            if (!form.email.value.trim() || !form.email.checkValidity()) return tell('Enter a valid email address.');
+
+            message.hidden = true;
+            submit.disabled = true;
+            submit.textContent = 'Sending';
+            $.ajax({
+                type: 'POST',
+                url: '{{item.card.tour_url}}',
+                data: {
+                    starts_at: `${form.date.value}T${form.time.value}`,
+                    phone: form.phone.value.trim(),
+                    email: form.email.value.trim(),
+                    csrfmiddlewaretoken: form.csrfmiddlewaretoken.value
+                },
+                success: () => {
+                    {% if user.is_authenticated %}
+                    location.href = '{% url 'bookings:tours' %}';
+                    {% else %}
+                    tell('Your request is sent. We email you when it is confirmed.', true);
+                    document.getElementById('follow-tour').hidden = false;
+                    submit.textContent = 'Sent';
+                    {% endif %}
+                },
+                error: response => {
+                    tell(response.responseJSON && response.responseJSON.error || 'The tour could not be booked. Please try again.');
+                    submit.disabled = false;
+                    submit.textContent = 'Ask for this tour';
+                }
+            });
+        });
+    }());
+</script>
+{% endblock extra_js %}

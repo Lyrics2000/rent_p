@@ -1,0 +1,27 @@
+{% comment %}
+The filters of one category. Takes "category" from property_search.form_for, and optionally "form_id" when
+the fields stand outside their form. With "no_price" the price lists are left out.
+static/js/search_filters.js changes the price lists and turns the lease filter on.
+{% endcomment %}
+{% for field in category.fields %}
+<label class="search-field"><span>{{field.label}}</span>
+    <select class="field" name="{{field.name}}" {% if form_id %}form="{{form_id}}"{% endif %} {% if field.off %}disabled{% endif %}>
+        {% if field.anything %}<option value="">{{field.anything}}</option>{% endif %}
+        {% for value, label in field.options %}<option value="{{value}}" {% if value == field.value %}selected{% endif %}>{{label}}</option>{% endfor %}
+    </select>
+</label>
+{% endfor %}
+{% if not no_price %}
+<label class="search-field"><span>Min price</span>
+    <select class="field" name="min" {% if form_id %}form="{{form_id}}"{% endif %}>
+        <option value="">Min price</option>
+        {% for value, label in category.prices %}<option value="{{value}}" {% if value == category.min %}selected{% endif %}>{{label}}</option>{% endfor %}
+    </select>
+</label>
+<label class="search-field"><span>Max price</span>
+    <select class="field" name="max" {% if form_id %}form="{{form_id}}"{% endif %}>
+        <option value="">Max price</option>
+        {% for value, label in category.prices %}<option value="{{value}}" {% if value == category.max %}selected{% endif %}>{{label}}</option>{% endfor %}
+    </select>
+</label>
+{% endif %}

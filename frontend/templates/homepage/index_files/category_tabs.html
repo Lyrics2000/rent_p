@@ -1,0 +1,6 @@
+{# Links between the kinds of property. Takes "categories", each with a url, and the open "category". #}
+<nav class="category-tabs" aria-label="Kind of property">
+    {% for item in categories %}
+    <a href="{{item.url}}" {% if item.slug == category.slug %}class="is-active" aria-current="page"{% endif %}><i class="fas {{item.icon}}"></i> {{item.tab}}{% if item.count is not None %} <b>{{item.count}}</b>{% endif %}</a>
+    {% endfor %}
+</nav>

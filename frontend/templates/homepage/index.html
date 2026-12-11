@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+{% include './index_files/home.html' %}
+
+{% include './index_files/services.html' %}
+
+{% include './index_files/featured.html' %}
+
+{% if listings %}
+{% include './index_files/featured.html' with rooms=listings heading='land, sale and commercial' id='more-featured' %}
+{% endif %}
+
+{% include './index_files/footer.html' %}
+
+{% endblock content %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="breadbrump">
+    <div>
+        <h1 class="page-title">{{category.title}}</h1>
+        <ul>
+            <li><a href="/"><i class="fas fa-home"></i> Home</a></li>
+            <li><a href="#"><i class="fas fa-angle-double-right"></i> {{category.title}}</a></li>
+        </ul>
+    </div>
+</section>
+
+<section class="listing-page">
+    <div>
+        {% include './index_files/category_tabs.html' %}
+        {% include './index_files/place_search.html' with placeholder='Search by location name' %}
+        <p class="listing-page__count" id="room-count" aria-live="polite">{{items|length}} {{category.noun}}{{items|length|pluralize}}</p>
+        <div class="room-list" id="room-list">
+            {% for item in items %}
+            {% include 'room_card.html' with room=item %}
+            {% empty %}
+            <p class="empty_message">No {{category.noun}}s to show right now.</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% include './index_files/filter_panel.html' %}
+</section>
+
+{% include './index_files/footer.html' %}
+
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'js/listing_filter.js' %}"></script>
+{% endblock extra_js %}

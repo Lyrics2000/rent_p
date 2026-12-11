@@ -1,0 +1,30 @@
+{% comment %}
+The filters beside a list of properties. Takes "category", "slider" and "saved". static/js/listing_filter.js makes it work.
+{% endcomment %}
+<aside class="filter-panel">
+    <button class="filter-panel__toggle" type="button" aria-expanded="false" aria-controls="filter-form"><i class="fas fa-sliders-h"></i> Filter {{category.noun}}s</button>
+    <form id="filter-form" data-url="{% url 'homepage:filtered_data' %}" data-noun="{{category.noun}}" data-limits="{{slider.limits}}" data-search-filters>
+        {% csrf_token %}
+        <input type="hidden" name="category" value="{{category.slug}}">
+        {% if saved %}<input type="hidden" name="saved" value="1">{% endif %}
+        <h2>Filter {{category.noun}}s</h2>
+
+        {% include './search_fields.html' with no_price=True %}
+
+        <fieldset>
+            <legend>{% if category.slug == 'rent' %}Monthly rent{% else %}Price{% endif %}</legend>
+            <div class="price-fields">
+                <label>Min <span><em>KSh</em><input type="number" id="min-price" min="{{slider.low}}" max="{{slider.high}}" value="{{slider.low}}"></span></label>
+                <label>Max <span><em>KSh</em><input type="number" id="max-price" min="{{slider.low}}" max="{{slider.high}}" value="{{slider.high}}"></span></label>
+            </div>
+            <div class="price-slider">
+                <div class="price-slider__track"><div class="price-slider__range"></div></div>
+                <input type="range" id="min-range" aria-label="Lowest price" min="{{slider.low}}" max="{{slider.high}}" value="{{slider.low}}" step="1">
+                <input type="range" id="max-range" aria-label="Highest price" min="{{slider.low}}" max="{{slider.high}}" value="{{slider.high}}" step="1">
+            </div>
+        </fieldset>
+
+        <button class="button" type="submit">Show {{category.noun}}s</button>
+        <button class="button button--ghost" type="reset">Clear filters</button>
+    </form>
+</aside>

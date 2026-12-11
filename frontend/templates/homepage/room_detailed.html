@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+
+{% block extra_head %}
+
+  <!-- leflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+  integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+  crossorigin=""/>
+
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+  integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+  crossorigin=""></script>
+
+
+
+{% endblock extra_head %}
+
+
+{% block content %}
+
+<!-- breadbrump -->
+<section class="breadbrump">
+    <div>
+       <div >
+          <h1 class="page-title">Room Details</h1>
+          <div>
+             <ul>
+                <li><a href="#/"><i class="fas fa-home"></i> Home</a></li>
+                <li><a href="#/"><i class="fas fa-angle-double-right"></i> Room Details </a></li>
+             </ul>
+          </div>
+       </div>
+    </div>
+    </div>
+  </section>
+  
+<!-- endbread brump -->
+
+
+<section class="image-container">
+    <div class="container">
+        <div class="mySlides">
+          <div class="numbertext"></div>
+          <img src="{{rooms_data.room_picture.url}}" style="width:100%">
+        </div>
+      
+        {% if other_images %}
+        {% for b in other_images %}
+
+        <div class="mySlides">
+          <div class="numbertext"></div>
+          <img src="{{b.image.url}}" style="width:100%">
+        </div>
+        {% endfor %}
+        {% endif %}
+      
+        <a class="prev" onclick="plusSlides(-1)">❮</a>
+        <a class="next" onclick="plusSlides(1)">❯</a>
+      
+        <div class="caption-container">
+          <p id="caption"></p>
+        </div>
+{% comment %}       
+        <div class="row">
+          <div class="column">
+            <img class="demo cursor" src="{{building.building_main_pic.url}}" style="width:100%" onclick="currentSlide(1)" >
+          </div>
+
+          {% if building_more_pic %}
+        {% for b in building_more_pic %}
+        <div class="column">
+          <img class="demo cursor" src="{{b.image.url}}" style="width:100%" onclick="currentSlide(b.id)" alt="Cinque Terre">
+        </div>
+        {% endfor %}
+        {% endif %}
+        
+         
+        </div> {% endcomment %}
+      </div>
+      
+</section>
+
+
+
+<section class="ltn__shop-details-area pb-10">
+    <div class="container">
+      <div class="row">
+        <div class="bigger-column">
+          <div class="ltn__blog-meta">
+            <ul>
+              <li class="ltn__blog-category">
+                  <a href="#">Featured</a>
+              </li>
+              <li class="ltn__blog-category">
+                  <a class="bg-orange" href="#">For Rent</a>
+              </li>
+              <li class="ltn__blog-date">
+                  <i class="far fa-calendar-alt"></i>{{rooms_data.building.created}}
+              </li>
+              
+          </ul>
+  
+          </div>
+          <h1>{{rooms_data.room_name}}({{rooms_data.room_type}})-(ksh {{rooms_data.rent}})</h1>
+          <label><span class="ltn__secondary-color"><i class="fas fa-map-pin"></i></span> {{rooms_data.building.location_name}}</label>
+          
+  
+          {% if rooms_data.description %}
+          <h4 class="title-2">Description</h4>
+          <p>{{rooms_data.description}}</p>
+
+          {% endif %}
+  
+           
+              <h4 class="title-2">Property Detail</h4>
+  
+              <div class="section-bg-1">                          
+                <ul>
+                    <li><label>Owner Name:</label> <span>{{rooms_data.building.owner}}</span></li>
+                    <li><label>Parking Space: </label> <span>{{rooms_data.building.parking_space}} sqm</span></li>
+                    <li><label>Number of Floors:</label> <span>{{rooms_data.building.no_of_floors}}</span></li>
+                  
+                </ul>
+                <ul>
+                    {% if rooms_data.building.security == True %}
+                    <li><label>Security:</label> <span>Available </span></li>
+
+                    {% else %}
+
+                    <li><label>Security:</label> <span>UnAvailable </span></li>
+
+
+                    {% endif %}
+
+                    {% if rooms_data.building.tv_connection == True %}
+                    <li><label>Tv connection :</label> <span>Available </span></li>
+
+                    {% else %}
+
+                    <li><label>Tv connection:</label> <span>UnAvailable </span></li>
+
+
+                    {% endif %}
+                    <li><label>Number of Rooms:</label> <span>{{rooms_data.building.no_of_Room}}</span></li>
+                   
+                    
+                </ul>
+            </div>
+
+            <h4 class="title-2">Room Features</h4>
+
+          <div class="property-detail-feature-list clearfix mb-45"> 
+            
+            <div class="details">
+              {% if rooms_data.room_size %}
+              <h3> <i class="fas fa-expand"></i> {{rooms_data.room_size}} sqft </h3>
+              {% endif %}
+              {% if rooms_data.room_type %}
+
+              <h3> <i class="fas fa-bed"></i> {{rooms_data.room_type}} </h3>
+              {% endif %}
+              {% if rooms_data.bathtab_np != 0 %}
+              <h3> <i class="fas fa-bath"></i> {{ rooms_data.bathtab_np}} bathtab </h3>
+              {% endif %}
+              {% if rooms_data.balcony %}
+              <h3> <i class="fas fa-door-closed"></i>balcony </h3>
+
+              {% endif %}
+
+              {% if rooms_data.floor %}
+              
+              <h3> <i class="fas fa-building"></i> {{rooms_data.floor}} floor </h3>
+
+              {% endif %}
+
+              
+          </div>
+           
+        </div>
+            <h4 class="title-2">Location</h4>
+
+            
+            {% if rooms_data.building.geom %}
+            <div id="map_building" class="detail-map" data-lat="{{rooms_data.building.geom.y|unlocalize}}" data-lng="{{rooms_data.building.geom.x|unlocalize}}" data-name="{{rooms_data.building.building_name}}"></div>
+            {% else %}
+            <p>The location of this building has not been added yet.</p>
+            {% endif %}
+          
+        </div>
+  
+        <div class="smaller-col">
+  
+          <aside>
+            <div class="widget">
+              <div class="text-center">
+                {% if rooms_data.building.agent.agent_profile_picture %}
+                <img src="{{rooms_data.building.agent.agent_profile_picture.url}}" alt="" srcset="">
+                {% else %}
+                <img src="{% static 'images/place_holder.jpeg' %}" alt="" srcset="">
+                {% endif %}
+                <h5><i style="color:#fb4e2e;padding:0 1rem" class="fa fa-user" aria-hidden="true"></i>{{rooms_data.building.agent.agent_name}}</h5>
+                <small><i style="color:#fb4e2e;padding:0 1rem" class="fa fa-envelope" aria-hidden="true"></i><a href="mailto:{{rooms_data.building.agent.email}}" >{{rooms_data.building.agent.email}}</a></small>
+                <small><i style="color:#fb4e2e;padding:0 1rem" class="fa fa-phone" aria-hidden="true"></i><a href="tel:{{rooms_data.building.agent.mobile_number}}"> {{rooms_data.building.agent.mobile_number}}</a> </small>
+              
+              </div>
+  
+            </div>
+
+            <div class="widget">
+              <div class="text-center">
+                
+                  <a href="{{rooms_data.get_book_payment}}" style="width: 100%;"  class="btn">Book</a>
+                
+
+                
+                  <a href="{{rooms_data.get_book_request}}" style="width: 100%;"  class="btn">Book Tour</a>
+                {% if rooms_data.manager.user_id %}<a href="{% url 'bookings:conversation_about' 'room' rooms_data.id %}" style="width: 100%;"  class="btn">Message</a>{% endif %}
+                <p class="listing-detail__rules">{% if rooms_data.booking_deposit %}Booking deposit KSh {{rooms_data.booking_deposit|floatformat:"-2g"}}{% else %}No booking deposit{% endif %}. {% if rooms_data.tour_fee %}Visits cost KSh {{rooms_data.tour_fee|floatformat:"-2g"}}{% else %}Visits are free{% endif %}.</p>
+              
+              </div>
+            </div>
+  
+          
+  
+          </aside>
+  
+        </div>
+  
+      </div>
+  
+    </div>
+  
+</section>
+
+
+<!-- featured section starts  -->
+
+
+<section class="featured" id="featured">
+
+  <h1 class="heading"> <span>similar</span> rooms </h1>
+
+  <div class="room-grid">
+      {% for room in all_rooms %}
+      {% if room.building_id == rooms_data.building_id %}
+      {% include 'room_card.html' %}
+      {% endif %}
+      {% endfor %}
+  </div>
+
+</section>
+
+<section class="footer">
+
+    <div class="footer-container">
+
+        <div class="box-container">
+
+            <div class="box">
+                <h3>branch location</h3>
+                <a href="#">india</a>
+                <a href="#">USA</a>
+                <a href="#">france</a>
+                <a href="#">russia</a>
+                <a href="#">japan</a>
+            </div> 
+            
+            <div class="box">
+                <h3>quick links</h3>
+                <a href="#">home</a>
+                <a href="#">services</a>
+                <a href="#">featured</a>
+                <a href="#">agents</a>
+                <a href="#">contact</a>
+            </div> 
+
+            <div class="box">
+                <h3>extra links</h3>
+                <a href="#">my account</a>
+                <a href="#">my favorite</a>
+                <a href="#">my list</a>
+            </div> 
+
+            <div class="box">
+                <h3>follow us</h3>
+                <a href="#">facebook</a>
+                <a href="#">twitter</a>
+                <a href="#">instagram</a>
+                <a href="#">linkedin</a>
+            </div> 
+
+        </div>
+
+        <div class="credit">created by <span> mr. web designer </span> | all rights reserved! </div>
+
+    </div>
+
+</section>
+
+{% endblock content %}
+
+
+{% block extra_js %}
+<script src="{% static 'js/detail_page.js' %}"></script>
+{% endblock extra_js %}
