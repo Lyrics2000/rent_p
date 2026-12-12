@@ -1,0 +1,22 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Hello, {{profile.agent_name}}</h1>
+<div class="counts">
+    <a href="{% url 'workspace:tours' %}"><strong>{{waiting_tours}}</strong> tour{{waiting_tours|pluralize}} to answer</a>
+    <a href="{% url 'workspace:bookings' %}"><strong>{{waiting_bookings}}</strong> booking{{waiting_bookings|pluralize}} to answer</a>
+    <a href="{% url 'bookings:conversations' %}"><strong>{{unread.messages}}</strong> new message{{unread.messages|pluralize}}</a>
+    <a href="{% url 'workspace:properties' %}"><strong>{{live}}</strong> on the site</a>
+    <a href="{% url 'workspace:properties' %}"><strong>{{in_review}}</strong> being checked</a>
+    <a href="{% url 'workspace:properties' %}"><strong>{{taken}}</strong> taken</a>
+</div>
+
+<h2>Next tours</h2>
+<div class="rows">
+    {% for tour in next_tours %}
+    <p><strong>{{tour.when}}</strong> {{tour.item.card.title}} {{tour.item.card.subtitle}} <span>{% if tour.user %}{{tour.user.display_name}}{% else %}{{tour.email}}{% endif %}, <a href="tel:{{tour.phone}}">{{tour.phone}}</a></span></p>
+    {% empty %}
+    <p>No confirmed tours coming up.</p>
+    {% endfor %}
+</div>
+{% endblock workspace %}

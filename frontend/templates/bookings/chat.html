@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="chat {% if conversation %}is-open{% endif %}">
+    <aside class="chat__list">
+        <h1>{% trans "Messages" %}</h1>
+        {% for chat in chats %}
+        <a href="{% url 'bookings:conversation' chat.id %}" class="{% if chat.id == conversation.id %}is-current{% endif %}">
+            <strong>{{chat.name}}</strong>{% if chat.new %}<b>{{chat.new}}</b>{% endif %}
+            {% if chat.about %}<small>{{chat.about}}</small>{% endif %}
+            {% if chat.last %}<span>{% if chat.last.sender_id == user.id %}{% trans "You:" %} {% endif %}{{chat.last.text|truncatechars:60}}</span>{% endif %}
+        </a>
+        {% empty %}
+        <p>{% trans "No messages yet. Open a property and press Message to ask about it." %}</p>
+        {% endfor %}
+    </aside>
+
+    {% if conversation %}
+    <div class="chat__room">
+        <header>
+            <a class="chat__back" href="{% url 'bookings:conversations' %}" aria-label="{% trans 'All messages' %}"><i class="fas fa-angle-left"></i></a>
+            <div>
+                <h2>{{name}}</h2>
+                {% if conversation.item %}<p><a href="{{conversation.item.get_absolute_url}}">{{conversation.item.card.title}} {{conversation.item.card.subtitle}}</a></p>{% endif %}
+            </div>
+            {% if calls %}<a class="button button--ghost" href="tel:{{calls}}"><i class="fas fa-phone"></i>&nbsp; {% trans "Call" %}</a>{% endif %}
+        </header>
+        <div class="chat__lines" aria-live="polite">
+            {% for message in chat_messages %}
+            <p class="chat__line {% if message.sender_id == user.id %}is-mine{% endif %}" data-id="{{message.id}}">{{message.text|linebreaksbr}}<small>{{message.created_at|date:"j M, H:i"}}</small></p>
+            {% if is_customer and message.is_risky %}{% include 'money_warning.html' %}{% endif %}
+            {% endfor %}
+        </div>
+        <template id="money-warning">{% include 'money_warning.html' %}</template>
+        <form class="chat__form" method="post" action="{{request.path}}" {% if conversation.id %}data-news="{% url 'bookings:conversation_news' conversation.id %}"{% endif %}>
+            {% csrf_token %}
+            <p class="form-message" role="status" {% if not problem %}hidden{% endif %}>{{problem|default:""}}</p>
+            <textarea class="field field--text" name="text" rows="2" maxlength="2000" placeholder="{% trans 'Write a message' %}" aria-label="{% trans 'Message' %}" required></textarea>
+            <button class="button" type="submit">{% trans "Send" %}</button>
+        </form>
+    </div>
+    {% else %}
+    <div class="chat__room chat__room--empty"><p><i class="far fa-comments"></i> {% trans "Pick a chat to read it." %}</p></div>
+    {% endif %}
+</section>
+{% endblock content %}
+
+{% block extra_js %}<script src="{% static 'js/chat.js' %}"></script>{% endblock extra_js %}

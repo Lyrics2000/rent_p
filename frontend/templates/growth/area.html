@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{% blocktrans trimmed %}Houses, land and property in {{ name }}{% endblocktrans %}{% if area and name != county.name %}, {{county}}{% endif %}{% endblock %}
+{% block description %}{% blocktrans trimmed %}Property in {{ name }}{% endblocktrans %}{% if area %}, {{county}}{% endif %}.{% for section in sections %} {{section.title|tr}}: {{section.count}}.{% endfor %} {% trans "Photos, prices and visits on Rentobay." %}{% endblock %}
+{% block sharing %}<meta property="og:title" content="Property in {{name}}">
+    {% if not total %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head--area">
+    <p><a href="{% url 'growth:areas' %}">{% trans "All counties" %}</a>{% if area %} <i class="fas fa-angle-right"></i> <a href="{{county.get_absolute_url}}">{{county}}</a>{% endif %}</p>
+    <h1>{% if area %}{% blocktrans trimmed %}Property in {{ name }}{% endblocktrans %}{% else %}{% blocktrans trimmed %}Property in {{ name }} County{% endblocktrans %}{% endif %}</h1>
+    <p>{% if total %}{% for section in sections %}{{section.title|tr}}: {{section.count}}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% trans "Nothing here right now. Save an alert and we tell you when something comes up." %}{% endif %}</p>
+    <form method="post" action="{% url 'growth:alert_new' %}">
+        {% csrf_token %}
+        <input type="hidden" name="place" value="{{place}}">
+        <select class="field" name="category" aria-label="{% trans 'Kind of property' %}">
+            <option value="rent">{% trans "Houses for rent" %}</option><option value="sale">{% trans "Homes for sale" %}</option><option value="land">{% trans "Land" %}</option><option value="commercial">{% trans "Commercial space" %}</option>
+        </select>
+        <button class="button button--ghost"><i class="far fa-bell"></i>&nbsp; {% trans "Alert me about new ones" %}</button>
+    </form>
+</section>
+
+{% if rents %}
+<section class="stack">
+    <h2>{% blocktrans trimmed %}Rent in {{ name }}{% endblocktrans %}</h2>
+    <table class="rent-table">
+        <thead><tr><th>{% trans "House" %}</th><th>{% trans "From" %}</th><th>{% trans "Usual rent" %}</th><th>{% trans "Free now" %}</th></tr></thead>
+        <tbody>{% for row in rents %}<tr><td>{{row.type|tr}}</td><td>KSh {{row.low|floatformat:"0g"}}</td><td>{% if row.count > 2 %}KSh {{row.usual|floatformat:"0g"}}{% else %}<span class="muted">{% trans "Too few to say" %}</span>{% endif %}</td><td>{{row.count}}</td></tr>{% endfor %}</tbody>
+    </table>
+</section>
+{% endif %}
+
+{% for section in sections %}
+<section class="featured">
+    <h2 class="heading"> <span>{{section.title|tr}}</span> {% blocktrans trimmed %}in {{ name }}{% endblocktrans %} </h2>
+    <div class="room-grid">{% for room in section.items %}{% include 'room_card.html' %}{% endfor %}</div>
+    {% if section.count > 6 %}<p class="see-all"><a class="button button--ghost" href="{% if section.slug == 'rent' %}{% url 'homepage:listing_listview' %}{% else %}{% url 'homepage:listings' section.slug %}{% endif %}?place={{place}}">{% blocktrans trimmed with count=section.count %}See all {{ count }}{% endblocktrans %}</a></p>{% endif %}
+</section>
+{% endfor %}
+
+{% if others %}
+<section class="stack">
+    <h2>{% if area %}{% blocktrans trimmed %}Also in {{ county }}{% endblocktrans %}{% else %}{% blocktrans trimmed %}Areas in {{ county }}{% endblocktrans %}{% endif %}</h2>
+    <p class="area-links">{% for item in others %}<a href="/areas/{{item.place}}/">{{item.area_name}} <span>{{item.total}}</span></a>{% endfor %}</p>
+</section>
+{% endif %}
+{% include './index_files/footer.html' %}
+{% endblock content %}

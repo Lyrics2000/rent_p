@@ -1,0 +1,42 @@
+{% comment %}
+The filters beside a list of properties. Takes "category", "slider" and "saved". static/js/listing_filter.js makes it work.
+{% endcomment %}
+<aside class="filter-panel">
+    <button class="filter-panel__toggle" type="button" aria-expanded="false" aria-controls="filter-form"><i class="fas fa-sliders-h"></i> {% trans "Filters" %}</button>
+    <form id="filter-form" data-url="{% url 'homepage:filtered_data' %}" data-limits="{{slider.limits}}" data-search-filters>
+        {% csrf_token %}
+        <input type="hidden" name="category" value="{{category.slug}}">
+        {% if saved %}<input type="hidden" name="saved" value="1">{% endif %}
+        <h2>{% trans "Filters" %}</h2>
+
+        {% if places %}
+        <label class="search-field"><span>{% trans "Where" %}</span>
+            <select class="field" name="place">
+                <option value="">{% trans "All of Kenya" %}</option>
+                {% for county in places %}
+                <option value="{{county.value}}" {% if county.value == place %}selected{% endif %}>{{county.name}}</option>
+                {% for value, name in county.areas %}<option value="{{value}}" {% if value == place %}selected{% endif %}>&nbsp;&nbsp;&nbsp;{{name}}</option>{% endfor %}
+                {% endfor %}
+            </select>
+        </label>
+        {% endif %}
+        {% include './search_fields.html' with no_price=True %}
+
+        <fieldset>
+            <legend>{% if category.slug == 'rent' %}{% trans "Monthly rent" %}{% else %}{% trans "Price" %}{% endif %}</legend>
+            <div class="price-fields">
+                <label>{% trans "Min" %} <span><em>KSh</em><input type="number" id="min-price" min="{{slider.low}}" max="{{slider.high}}" value="{{category.min|default:slider.low}}"></span></label>
+                <label>{% trans "Max" %} <span><em>KSh</em><input type="number" id="max-price" min="{{slider.low}}" max="{{slider.high}}" value="{{category.max|default:slider.high}}"></span></label>
+            </div>
+            <div class="price-slider">
+                <div class="price-slider__track"><div class="price-slider__range"></div></div>
+                <input type="range" id="min-range" aria-label="{% trans 'Lowest price' %}" min="{{slider.low}}" max="{{slider.high}}" value="{{category.min|default:slider.low}}" step="1">
+                <input type="range" id="max-range" aria-label="{% trans 'Highest price' %}" min="{{slider.low}}" max="{{slider.high}}" value="{{category.max|default:slider.high}}" step="1">
+            </div>
+        </fieldset>
+
+        <button class="button" type="submit">{% trans "Show results" %}</button>
+        {% if not saved %}<button class="button button--ghost" type="submit" name="alert" value="1" formmethod="post" formaction="{% url 'growth:alert_new' %}"><i class="far fa-bell"></i>&nbsp; {% trans "Alert me about new ones" %}</button>{% endif %}
+        <button class="link-button" type="reset">{% trans "Clear filters" %}</button>
+    </form>
+</aside>

@@ -1,0 +1,5 @@
+<div class="form-grid">
+    <div class="form-row"><label for="from-{{booking.id}}">First payment on</label><input class="field" id="from-{{booking.id}}" type="date" name="starts_on" value="{{today|date:'Y-m-d'}}"></div>
+    <div class="form-row"><label for="price-{{booking.id}}">{% if booking.item.for_sale %}Agreed price{% else %}Agreed rent{{card.period}}{% endif %} (KSh)</label><input class="field" id="price-{{booking.id}}" type="number" min="1" step="1" name="price" value="{{booking.item.asking_price|floatformat:"0"}}"></div>
+    {% if booking.item.for_sale %}<div class="form-row"><label for="parts-{{booking.id}}">Monthly instalments</label><input class="field" id="parts-{{booking.id}}" type="number" min="1" max="120" name="instalments" value="1"><small>1 means the whole price at once{% if booking.payment %}, less the deposit{% endif %}.</small></div>{% endif %}
+</div>

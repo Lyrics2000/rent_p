@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% with card=item.card agent=item.manager %}
+<section class="tour-page">
+    <div class="tour-card">
+        <div class="tour-card__room">
+            <img src="{{card.photo}}" alt="{{card.title}} {{card.subtitle}}">
+            <div>
+                <p class="room-card__price">{{card.price}}{% if card.period %} <small>{{card.period|tr}}</small>{% endif %}</p>
+                <h2>{{card.title}} {{card.subtitle}}</h2>
+                {% if card.location %}<p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{card.location}}</p>{% endif %}
+                <p class="tour-card__by">{% blocktrans trimmed with agent_name=agent.agent_name %}Managed by {{ agent_name }},{% endblocktrans %} <a href="tel:{{agent.mobile_number}}">{{agent.mobile_number}}</a></p>
+                <a href="{{card.url}}">{% trans "See the details again" %}</a>
+                <a href="{{card.tour_url}}">{% trans "Only want to visit? Book a tour" %}</a>
+            </div>
+        </div>
+
+        {% if not item.available %}
+        <div class="tour-card__closed"><p class="form-message">{% trans "This property is no longer available." %}</p></div>
+        {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <h1>{% trans "Book this property" %}</h1>
+            {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0|tr}}</p>{% endif %}
+            <ol class="steps">
+                {% if item.booking_deposit and not by_phone %}<li>{% trans "Pay the deposit of" %} <strong>KSh {{item.booking_deposit|floatformat:"-2g"}}</strong> {% blocktrans trimmed with agent_name=agent.agent_name %}to {{ agent_name }}.{% endblocktrans %}</li>{% endif %}
+                <li>{% trans "Accept the terms and send your request." %}</li>
+                {% if by_phone %}<li>{% trans "Enter your M-Pesa PIN on your phone to pay the deposit of" %} <strong>KSh {{item.booking_deposit|floatformat:"-2g"}}</strong>.</li>{% endif %}
+                <li>{% blocktrans trimmed with agent_name=agent.agent_name %}It is booked once {{ agent_name }} accepts it.{% endblocktrans %}</li>
+            </ol>
+
+            {% if by_phone %}
+            <div data-by="prompt">
+                <h3>{% trans "How the deposit works" %}</h3>
+                <p class="terms-box">{% blocktrans trimmed with agent_name=agent.agent_name %}You pay Rentobay, and we send it on to {{ agent_name }} once they accept. If they decline, or you take back your request before they answer, we send it back to you.{% endblocktrans %}</p>
+            </div>
+            {% endif %}
+            {% if item.booking_deposit %}
+            <div data-by="other">
+            <p class="chat__warning"><i class="fas fa-exclamation-triangle"></i> {% trans "Rentobay cannot get this money back for you. See the property and check who gets the money before you pay." %} <a href="{% url 'trust:safety' %}">{% trans "Stay safe" %}</a></p>
+            <h3>{% if by_phone %}{% trans "How to pay by bank or cash" %}{% else %}{% trans "How to pay the deposit" %}{% endif %}</h3>
+            <p class="terms-box">{% if item.pay_to %}{{item.pay_to|linebreaksbr}}{% else %}{% blocktrans trimmed with agent_name=agent.agent_name mobile_number=agent.mobile_number %}Ask {{ agent_name }} on {{ mobile_number }} where to send it.{% endblocktrans %}{% endif %}</p>
+            </div>
+            {% endif %}
+            <h3>{% trans "The terms" %}</h3>
+            <p class="terms-box">{% if item.booking_terms %}{{item.booking_terms|linebreaksbr}}{% else %}{% blocktrans trimmed with agent_name=agent.agent_name %}{{ agent_name }} has no extra terms. You agree to the price and the details on the property page.{% endblocktrans %}{% endif %}</p>
+
+            <div class="form-grid">{% include 'form_fields.html' with fields=form.visible_fields|slice:":-1" %}</div>
+            <div class="form-row form-row--check">
+                <label>{{form.terms}} <span>{% trans "I accept these terms" %}</span></label>
+                {% if form.terms.errors %}<p class="form-error">{{form.terms.errors.0|tr}}</p>{% endif %}
+            </div>
+            <button class="button" type="submit">{% trans "Send booking request" %}</button>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endwith %}
+{% endblock content %}
+
+{% block extra_js %}
+{% if by_phone %}
+<script>
+// Only shows what belongs to the chosen way to pay
+(function () {
+    const method = document.getElementById('id_method');
+    const button = document.querySelector('.tour-card form button[type=submit]');
+    if (!method) return;
+    function show() {
+        const prompt = method.value === 'prompt';
+        document.querySelector('[data-by=prompt]').hidden = !prompt;
+        document.querySelector('[data-by=other]').hidden = prompt;
+        document.getElementById('id_receipt').closest('.form-row').hidden = prompt;
+        button.textContent = prompt ? 'Send request and pay' : 'Send booking request';
+    }
+    method.addEventListener('change', show);
+    show();
+}());
+</script>
+{% endif %}
+{% endblock extra_js %}

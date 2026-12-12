@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% with card=payment.item.card %}
+<section class="simple-page">
+    <article class="panel panel--narrow receipt">
+        <header>
+            <h1>{% if payment.status == 'paid' %}{% trans "Receipt" %}{% else %}{% trans "Payment" %}{% endif %} {{payment.number}}</h1>
+            <span class="statement__status statement__status--{{payment.status}}">{{payment.get_status_display|tr}}</span>
+        </header>
+        <p class="pay-amount">KSh {{payment.amount|floatformat:"-2g"}}</p>
+        <dl>
+            <div><dt>{% trans "For" %}</dt><dd>{{payment.purpose|tr}}</dd></div>
+            <div><dt>{% trans "Property" %}</dt><dd>{{card.title}}{% if card.subtitle %} {{card.subtitle}}{% endif %}{% if card.location %}, {{card.location}}{% endif %}</dd></div>
+            <div><dt>{% trans "Paid by" %}</dt><dd>{{payment.user.display_name}}</dd></div>
+            {% if payment.manager %}<div><dt>{% trans "Paid to" %}</dt><dd>{{payment.manager.agent_name}}{% if payment.collected %}{% trans ", through Rentobay" %}{% endif %}</dd></div>{% endif %}
+            <div><dt>{% trans "Date" %}</dt><dd>{{payment.paid_on|date:"j F Y, H:i"}}</dd></div>
+            <div><dt>{% trans "Method" %}</dt><dd>{{payment.get_method_display|tr}}{% if payment.receipt %}, {{payment.receipt}}{% endif %}</dd></div>
+            {% if payment.bill and payment.bill.left %}<div><dt>{% trans "Left on this bill" %}</dt><dd>KSh {{payment.bill.left|floatformat:"-2g"}}</dd></div>{% endif %}
+        </dl>
+        <button class="button" type="button" onclick="window.print()">{% trans "Print or save PDF" %}</button>
+    </article>
+</section>
+{% endwith %}
+{% endblock content %}

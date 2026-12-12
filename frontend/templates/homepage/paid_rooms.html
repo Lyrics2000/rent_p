@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="breadbrump">
+    <div>
+        <h1 class="page-title">{% trans "Paid properties" %}</h1>
+        <ul>
+            <li><a href="/"><i class="fas fa-home"></i> {% trans "Home" %}</a></li>
+            <li><a href="{% url 'homepage:paid_rooms' %}"><i class="fas fa-angle-double-right"></i> {% trans "Paid properties" %}</a></li>
+        </ul>
+    </div>
+</section>
+
+<section class="listing-page listing-page--single">
+    <div>
+        {% include './index_files/place_search.html' with placeholder='Search by location name' %}
+        {% url 'payment:statement' as statement %}
+        <p class="listing-page__count">{% blocktrans trimmed with entries=entries|length %}{{ entries }} found{% endblocktrans %}{% if entries %}, <a href="{{statement}}">{% trans "see the full payment statement" %}</a>{% endif %}</p>
+        <div class="room-list">
+            {% for entry in entries %}
+            {% if entry.payments %}
+            {% include 'room_card.html' with room=entry.item details_url=entry.url badge=entry.badge statement_url=statement|add:"?property="|add:entry.key %}
+            {% else %}
+            {% include 'room_card.html' with room=entry.item details_url=entry.url badge=entry.badge statement_url=None %}
+            {% endif %}
+            {% empty %}
+            <p class="empty_message">{% trans "You have not paid for anything yet." %}</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% include './index_files/footer.html' %}
+
+{% endblock content %}

@@ -1,0 +1,42 @@
+<section class="footer">
+
+    <div class="footer-container">
+
+        <div class="box-container">
+
+            <div class="box">
+                <h3>{% trans "find a property" %}</h3>
+                <a href="{% url 'homepage:listing_listview' %}">{% trans "for rent" %}</a>
+                <a href="{% url 'homepage:listings' 'sale' %}">{% trans "for sale" %}</a>
+                <a href="{% url 'homepage:listings' 'land' %}">{% trans "land" %}</a>
+                <a href="{% url 'homepage:listings' 'commercial' %}">{% trans "commercial space" %}</a>
+                <a href="{% url 'homepage:map_search' %}">{% trans "search on the map" %}</a>
+                <a href="{% url 'growth:areas' %}">{% trans "counties and areas" %}</a>
+            </div>
+
+            <div class="box">
+                <h3>{% trans "quick links" %}</h3>
+                <a href="/">{% trans "home" %}</a>
+                <a href="{% url 'homepage:services' %}">{% trans "services" %}</a>
+                <a href="{% url 'homepage:featured' %}">{% trans "featured" %}</a>
+                <a href="{% url 'homepage:agents' %}">{% trans "agents" %}</a>
+                <a href="{% url 'homepage:contact' %}">{% trans "contact" %}</a>
+            </div>
+
+            <div class="box">
+                <h3>{% trans "your account" %}</h3>
+                <a href="{% url 'account:settings' %}">{% trans "my account" %}</a>
+                <a href="{% url 'homepage:all_saved_rooms' %}">{% trans "my favorite" %}</a>
+                <a href="{% url 'workspace:start' %}">{% trans "list a property" %}</a>
+                <a href="{% url 'trust:safety' %}">{% trans "stay safe" %}</a>
+                <a href="{% url 'account:terms' %}">{% trans "terms of use" %}</a>
+                <a href="{% url 'account:privacy' %}">{% trans "privacy policy" %}</a>
+            </div>
+
+        </div>
+
+        <div class="credit">&copy; {% now "Y" %} <span>Rentobay</span>{% trans ". All rights reserved." %}</div>
+
+    </div>
+
+</section>

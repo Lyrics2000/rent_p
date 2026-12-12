@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="simple-page">
+    <form class="panel panel--form" method="post">
+        {% csrf_token %}
+        <h1>List a property</h1>
+        <p>You get a workspace to add properties, answer tours and accept bookings. Owners and developers can also hire an agent there. Everything you do as a customer stays the same.</p>
+        <div class="form-grid">{% include 'form_fields.html' with fields=form.visible_fields|slice:":-1" %}</div>
+        <div class="form-row form-row--check">
+            <label>{{form.terms}} <span>I accept the <a href="{% url 'account:terms' %}" target="_blank">terms of use</a> and the <a href="{% url 'account:privacy' %}" target="_blank">privacy policy</a></span></label>
+            {% if form.terms.errors %}<p class="form-error">{{form.terms.errors.0}}</p>{% endif %}
+        </div>
+        <button class="button" type="submit">Open my workspace</button>
+    </form>
+</section>
+{% endblock content %}

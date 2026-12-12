@@ -1,0 +1,21 @@
+#!/bin/bash
+# Puts a backup back: restore rentobay-2026-12-11-0200.tar.gz.enc
+# It replaces the database, and puts the photos and documents of the backup back.
+set -euo pipefail
+
+file="/backups/${1:-}"
+if [ -z "${1:-}" ] || [ ! -f "$file" ]; then
+    echo "Say which backup to put back. These are there:"
+    ls -1 /backups | grep enc || true
+    exit 1
+fi
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_PASSWORD -in "$file" | tar -xz -C "$work"
+pg_restore --list "$work/database.dump" > /dev/null
+echo "Putting back $1"
+dropdb --if-exists --force "$PGDATABASE"
+createdb "$PGDATABASE"
+pg_restore --no-owner --exit-on-error --dbname="$PGDATABASE" "$work/database.dump"
+tar -C /data -xf "$work/files.tar"
+echo "Done. Start the site again."

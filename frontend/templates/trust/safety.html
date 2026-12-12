@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{% trans "How to avoid rental and land scams in Kenya" %}{% endblock %}
+{% block description %}{% trans "What to check before you pay for a house or a plot in Kenya, and how paying on Rentobay protects you." %}{% endblock %}
+
+{% block content %}
+<section class="simple-page">
+    <article class="panel legal">
+        <h1>{% trans "Stay safe when you rent or buy" %}</h1>
+        <h2>{% trans "Before you pay anything" %}</h2>
+        <ul>
+            <li>{% trans "See the property yourself, or send someone you trust. Photos and videos are easy to copy." %}</li>
+            <li>{% trans 'Do not pay a "viewing fee" or "booking fee" to a personal M-Pesa number.' %}</li>
+            <li>{% trans "A price far below others in the same area is a warning, not a bargain." %}</li>
+            <li>{% trans "Nobody honest minds if you need a day to think. Pressure to pay now is a warning." %}</li>
+        </ul>
+        <h2>{% trans "How paying on Rentobay protects you" %}</h2>
+        <ul>
+            <li>{% trans "A booking deposit paid here is only passed on once the owner or agent accepts your booking. If they decline, it goes back to you." %}</li>
+            <li>{% trans "Every payment is confirmed with M-Pesa and has a receipt on your statement." %}</li>
+            <li>{% trans "We cannot get back money that you sent to someone directly." %}</li>
+        </ul>
+        <h2>{% trans "What the verified badge means" %}</h2>
+        <p>{% trans "Our team saw the ID of the person, and for agents also their licence or company registration. It does not say that a property is good, or that the title is clean." %}</p>
+        <h2>{% trans "For land" %}</h2>
+        <ul>
+            <li>{% trans "Do an official search at the lands office or on Ardhisasa with the title number, and check that the name matches the ID of the seller." %}</li>
+            <li>{% trans "Have a registered surveyor check the beacons." %}</li>
+            <li>{% trans "Let your own advocate read the sale agreement before you sign or pay." %}</li>
+        </ul>
+        <h2>{% trans "Something is wrong?" %}</h2>
+        <p>{% trans 'Press "Report" on the property or the profile. If you lost money, call Safaricom customer care and report it to the police right away.' %}</p>
+    </article>
+</section>
+{% include 'index_files/footer.html' %}
+{% endblock content %}

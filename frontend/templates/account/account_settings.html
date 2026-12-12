@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="simple-page">
+    <form class="panel panel--form" method="POST">
+        {% csrf_token %}
+        <h1>{% trans "Your details" %}</h1>
+        <p>{{user.email}}, {{user.get_role_display|tr}}</p>
+        <div class="form-grid">{% include 'form_fields.html' with fields=form %}</div>
+        <button class="button" type="submit">{% trans "Save" %}</button>
+        <p class="panel__links"><a href="{% url 'account:forgot_password' %}">{% trans "Change your password" %}</a>
+            {% if has_workspace %}<a href="{% url 'workspace:profile' %}">{% trans "Edit your public profile" %}</a>{% else %}<a href="{% url 'workspace:start' %}">{% trans "List properties as an owner, agent or developer" %}</a>{% endif %}</p>
+    </form>
+</section>
+{% endblock content %}

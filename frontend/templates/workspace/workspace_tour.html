@@ -1,0 +1,60 @@
+{% with card=tour.item.card %}
+<article class="deal deal--small">
+    <a class="deal__photo" href="{{card.url}}"><img src="{{card.photo}}" alt=""></a>
+    <div class="deal__main">
+        <div class="deal__top">
+            <span class="pill pill--{% if tour.is_past and tour.status == 'confirmed' %}old{% else %}{{tour.status}}{% endif %}">{% if tour.is_past and tour.status == 'confirmed' %}Visited{% elif tour.is_past and tour.status == 'pending' %}Not answered{% elif tour.status == 'pending' %}New request{% elif tour.status == 'suggested' %}Waiting for the customer{% else %}{{tour.get_status_display}}{% endif %}</span>
+            <h3><a href="{{card.url}}">{{card.title}} {{card.subtitle}}</a></h3>
+            <p class="deal__when"><i class="far fa-clock"></i> {{tour.when}}</p>
+            {% if tour.fee %}<p>Visit fee KSh {{tour.fee|floatformat:"-2g"}}, {% if tour.fee_paid %}received{% else %}not received yet{% endif %}</p>{% endif %}
+        </div>
+        {% if tour.reply %}<blockquote>{{tour.reply|linebreaksbr}}</blockquote>{% endif %}
+        <div class="deal__contact">
+            <span>{% if tour.user %}{{tour.user.display_name}}{% else %}{{tour.email}}{% endif %}</span>
+            <a href="tel:{{tour.phone}}"><i class="fas fa-phone"></i> Call {{tour.phone}}</a>
+            {% if tour.user_id %}<a href="{% url 'bookings:conversation_about' 'tour' tour.id %}"><i class="fas fa-comment"></i> Message</a>{% else %}<a href="mailto:{{tour.email}}"><i class="fas fa-envelope"></i> Email</a>{% endif %}
+            {% if tour.is_open and tour.status == 'confirmed' %}<a href="{% url 'bookings:tour_calendar' tour.id %}"><i class="fas fa-calendar-plus"></i> Add to my calendar</a>{% endif %}
+        </div>
+        {% if tour.is_open or tour.fee %}
+        <div class="deal__actions">
+            {% if tour.is_open %}
+            {% if tour.status != 'confirmed' %}
+            <details>
+                <summary class="button">Confirm</summary>
+                <form class="answer-form" method="post" action="{% url 'workspace:tour_answer' tour.id %}">
+                    {% csrf_token %}
+                    <label for="confirm-{{tour.id}}">Advice for the visitor (optional)</label>
+                    <textarea class="field field--text" id="confirm-{{tour.id}}" name="reply" rows="2" maxlength="500" placeholder="Where to meet, what to bring"></textarea>
+                    <button class="button" name="answer" value="confirmed">Confirm {{tour.when}}</button>
+                </form>
+            </details>
+            {% endif %}
+            <details>
+                <summary class="button button--ghost">Suggest another time</summary>
+                <form class="answer-form" method="post" action="{% url 'workspace:tour_answer' tour.id %}">
+                    {% csrf_token %}
+                    <label for="time-{{tour.id}}">New time</label>
+                    <input class="field" type="datetime-local" id="time-{{tour.id}}" name="starts_at" required>
+                    <label for="why-{{tour.id}}">Message (optional)</label>
+                    <textarea class="field field--text" id="why-{{tour.id}}" name="reply" rows="2" maxlength="500"></textarea>
+                    <button class="button" name="answer" value="suggested">Send the new time</button>
+                </form>
+            </details>
+            <details>
+                <summary class="link-button">Decline</summary>
+                <form class="answer-form" method="post" action="{% url 'workspace:tour_answer' tour.id %}">
+                    {% csrf_token %}
+                    <label for="no-{{tour.id}}">Reason (optional)</label>
+                    <textarea class="field field--text" id="no-{{tour.id}}" name="reply" rows="2" maxlength="500"></textarea>
+                    <button class="button" name="answer" value="declined">Decline the tour</button>
+                </form>
+            </details>
+            {% endif %}
+            {% if tour.fee and tour.status == 'confirmed' %}
+            <form method="post" action="{% url 'workspace:tour_answer' tour.id %}">{% csrf_token %}<button class="link-button" name="answer" value="fee">{% if tour.fee_paid %}Fee not received{% else %}I received the fee{% endif %}</button></form>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</article>
+{% endwith %}

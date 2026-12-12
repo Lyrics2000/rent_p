@@ -1,0 +1,24 @@
+{% with card=bill.item.card booking=bill.reservation %}
+<article class="bill bill--manager">
+    <div>
+        <h3>{{bill.purpose}}, {{card.title}} {{card.subtitle}}</h3>
+        <p>{{booking.user.display_name}}, <a href="tel:{{booking.phone}}">{{booking.phone}}</a></p>
+        <p>{% include 'due.html' %}{% if bill.paid %} KSh {{bill.paid|floatformat:"-2g"}} of KSh {{bill.amount|floatformat:"-2g"}} is paid.{% endif %}</p>
+    </div>
+    <strong>KSh {{bill.left|floatformat:"-2g"}}</strong>
+    <details>
+        <summary class="link-button">Change</summary>
+        <form class="answer-form" method="post" action="{% url 'workspace:bill_answer' bill.id %}">
+            {% csrf_token %}
+            <p>Did they pay you directly? Save it, and the customer gets a receipt.</p>
+            <div class="form-grid">
+                <div class="form-row"><label for="amount-{{bill.id}}">Amount (KSh)</label><input class="field" id="amount-{{bill.id}}" type="number" step="0.01" min="1" max="{{bill.left|floatformat:"2u"}}" name="amount" value="{{bill.left|floatformat:"2u"}}" required></div>
+                <div class="form-row"><label for="method-{{bill.id}}">Method</label><select class="field" id="method-{{bill.id}}" name="method">{% for value, label in methods %}<option value="{{value}}">{{label}}</option>{% endfor %}</select></div>
+                <div class="form-row"><label for="receipt-{{bill.id}}">Receipt number (optional)</label><input class="field" id="receipt-{{bill.id}}" name="receipt" maxlength="150"></div>
+            </div>
+            <button class="button">Save payment</button>
+        </form>
+        <form method="post" action="{% url 'workspace:bill_answer' bill.id %}" onsubmit="return confirm('Close this bill? The customer does not have to pay it any more.')">{% csrf_token %}<button class="link-button" name="answer" value="waive">They do not have to pay this</button></form>
+    </details>
+</article>
+{% endwith %}

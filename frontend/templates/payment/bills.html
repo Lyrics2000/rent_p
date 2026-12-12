@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-head">
+    <h1>{% trans "Bills to pay" %}</h1>
+    <p>{% trans "Rent, deposits and instalments for what you booked. We remind you three days before one is due." %}</p>
+</section>
+
+<section class="stack">
+    {% if late %}<h2>{% blocktrans trimmed with late_total=late_total|floatformat:"-2g" %}Late, KSh {{ late_total }} in total{% endblocktrans %}</h2>{% endif %}
+    {% for bill in late %}{% include 'bill_row.html' %}{% endfor %}
+    {% if coming %}<h2>{% trans "Coming up" %}</h2>{% endif %}
+    {% for bill in coming %}{% include 'bill_row.html' %}{% endfor %}
+    {% if not late and not coming %}
+    <div class="panel panel--note">
+        <i class="fas fa-check-circle"></i>
+        <p>{% trans "You have nothing to pay now. A bill shows here once an owner or agent accepts your booking." %}</p>
+        <a class="button" href="{% url 'payment:statement' %}">{% trans "See what you have paid" %}</a>
+    </div>
+    {% else %}
+    <p class="muted">{% trans "Paid before? See your" %} <a href="{% url 'payment:statement' %}">{% trans "payment statement" %}</a>.</p>
+    {% endif %}
+</section>
+{% include 'index_files/footer.html' %}
+{% endblock content %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="simple-page">
+    <form class="panel panel--narrow" method="post">
+        {% csrf_token %}
+        <h1>{% blocktrans trimmed %}Report {{ name }}{% endblocktrans %}</h1>
+        <p>{% trans "Only our team sees this. If someone took your money, also call Safaricom and the police right away." %}</p>
+        {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0|tr}}</p>{% endif %}
+        <fieldset class="form-row choice-list">
+            <legend>{{form.reason.label|tr}}</legend>
+            {% for option in form.reason %}<label>{{option.tag}} {{option.choice_label|tr}}</label>{% endfor %}
+            {% if form.reason.errors %}<p class="form-error">{{form.reason.errors.0|tr}}</p>{% endif %}
+        </fieldset>
+        <div class="form-row"><label for="id_text">{{form.text.label|tr}}</label>{{form.text}}</div>
+        <div class="form-row"><label for="id_email">{{form.email.label|tr}}</label>{{form.email}}{% if form.email.errors %}<p class="form-error">{{form.email.errors.0|tr}}</p>{% endif %}</div>
+        <button class="button" type="submit">{% trans "Send report" %}</button>
+        {% if back %}<p class="panel__links"><a href="{{back}}">{% trans "Go back" %}</a></p>{% endif %}
+    </form>
+</section>
+{% endblock content %}

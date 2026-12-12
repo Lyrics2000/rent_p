@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% trans "Our services" %}{% endblock %}
+
+{% block content %}
+
+<section class="breadbrump">
+    <div>
+        <h1 class="page-title">{% trans "Our Services" %}</h1>
+        <ul>
+            <li><a href="/"><i class="fas fa-home"></i> {% trans "Home" %}</a></li>
+            <li><a href="{% url 'homepage:services' %}"><i class="fas fa-angle-double-right"></i> {% trans "Services" %}</a></li>
+        </ul>
+    </div>
+</section>
+
+<section class="services service_list">
+    <div class="box-container">
+        {% for service in services %}
+        <div class="box" id="service-{{service.id}}">
+            {% if service.image %}
+            <img src="{{service.image.url}}" alt="">
+            {% endif %}
+            <h3>{{service.title}}</h3>
+            {{service.description|linebreaks}}
+        </div>
+        {% empty %}
+        <p class="empty_message">{% trans "No services to show right now." %}</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% include './index_files/footer.html' %}
+
+{% endblock content %}

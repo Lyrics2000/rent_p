@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-head">
+    <h1>{% trans "My tours" %}</h1>
+    <p>{% trans "A tour is only a visit. To take a property, book it from its own page." %}</p>
+</section>
+
+<section class="stack">
+    {% for tour in open_tours %}{% include 'tour_card.html' %}{% empty %}
+    <div class="panel panel--note">
+        <i class="far fa-calendar"></i>
+        <p>{% trans "You have no tours coming up." %}</p>
+        <a class="button" href="{% url 'homepage:listing_listview' %}">{% trans "Find a place to visit" %}</a>
+    </div>
+    {% endfor %}
+
+    {% if old_tours %}
+    <h2 class="stack__title">{% trans "Earlier tours" %}</h2>
+    {% for tour in old_tours %}{% include 'tour_card.html' %}{% endfor %}
+    {% endif %}
+</section>
+{% include 'index_files/footer.html' %}
+{% endblock content %}

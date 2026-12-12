@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Terms of use{% endblock %}
+
+{% block content %}
+<section class="simple-page">
+    {# Starter text. Have a lawyer check it, and raise TERMS_VERSION in account/forms.py when it changes. #}
+    <article class="panel legal">
+        <h1>Terms of use</h1>
+        <p>Version of December 2026</p>
+        <h2>What Rentobay does</h2>
+        <p>Rentobay is a place where agents, property owners and developers show homes, land and business space, and where customers find them, visit them and book them. The agreement to rent or buy is between the customer and the person who lists the property. Rentobay is not a party to it.</p>
+        <h2>Your account</h2>
+        <p>Give your real name, email, phone number and country. Keep your password to yourself. You are responsible for what happens with your account. One person or company uses one account.</p>
+        <h2>Listing a property</h2>
+        <p>Only list a property that you own, or that the owner has asked you to sell or let. Describe it truthfully, including its price, size, ownership and any lease. Our team can ask for proof, and can refuse or remove a listing.</p>
+        <h2>Tours</h2>
+        <p>Booking a tour is a request to visit. It does not commit you to rent or buy. The person who manages the property can ask a fee for the visit, and the page says so before you book.</p>
+        <h2>Bookings and deposits</h2>
+        <p>A booking is a commitment on the terms shown on the booking page. It only counts once the person who manages the property accepts it. A deposit goes directly to that person, so check who you pay and see the property first. Whether a deposit is returned depends on the terms you accepted.</p>
+        <h2>Owners and agents</h2>
+        <p>An owner or developer can ask an agent to manage a property. Any commission is agreed between the two of them.</p>
+        <h2>Fair use</h2>
+        <p>Do not post false listings, send spam, harass other people or try to get into accounts or systems that are not yours. We can close an account that does.</p>
+        <h2>Law</h2>
+        <p>The laws of Kenya apply to these terms.</p>
+    </article>
+</section>
+{% include 'index_files/footer.html' %}
+{% endblock content %}

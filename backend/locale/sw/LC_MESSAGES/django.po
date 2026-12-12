@@ -1,0 +1,2263 @@
+# The Swahili texts of Rentobay. "#" stands for a number, see growth/templatetags/words.py.
+msgid ""
+msgstr ""
+"Language: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Your details"
+msgstr "Maelezo yako"
+
+msgid "Save"
+msgstr "Hifadhi"
+
+msgid "Change your password"
+msgstr "Badilisha nenosiri"
+
+msgid "Edit your public profile"
+msgstr "Hariri wasifu wako wa umma"
+
+msgid "List properties as an owner, agent or developer"
+msgstr "Tangaza mali kama mmiliki, wakala au mjenzi"
+
+msgid "Forgot your password?"
+msgstr "Umesahau nenosiri?"
+
+msgid "Enter your email and we send you a link to set a new one."
+msgstr "Weka barua pepe yako na tutakutumia kiungo cha kuweka nenosiri jipya."
+
+msgid "Email"
+msgstr "Barua pepe"
+
+msgid "Send the link"
+msgstr "Tuma kiungo"
+
+msgid "Check your email"
+msgstr "Angalia barua pepe yako"
+
+msgid "If there is an account with that email, a link to set a new password is on its way."
+msgstr "Kama kuna akaunti yenye barua pepe hiyo, kiungo cha kuweka nenosiri jipya kiko njiani."
+
+msgid "This link does not work"
+msgstr "Kiungo hiki hakifanyi kazi"
+
+msgid "It may have been used already, or it is too old."
+msgstr "Huenda kimeshatumika, au kimepitwa na wakati."
+
+msgid "Sign in"
+msgstr "Ingia"
+
+msgid "with your password. If your account is not confirmed yet, we send a new link."
+msgstr "kwa nenosiri lako. Kama akaunti yako haijathibitishwa, tutakutumia kiungo kipya."
+
+msgid "Set a new password"
+msgstr "Weka nenosiri jipya"
+
+msgid "New password"
+msgstr "Nenosiri jipya"
+
+msgid "The same password again"
+msgstr "Nenosiri hilo tena"
+
+msgid "Save the password"
+msgstr "Hifadhi nenosiri"
+
+msgid "Ask for a new one"
+msgstr "Omba kingine kipya"
+
+msgid "We sent a link to"
+msgstr "Tumetuma kiungo kwa"
+
+msgid "Open it to confirm your account. If you do not see it, look in your spam folder."
+msgstr "Kifungue ili kuthibitisha akaunti yako. Usipokiona, angalia folda ya barua taka."
+
+msgid "Need a new link?"
+msgstr "Unahitaji kiungo kipya?"
+
+msgid "with your password and we send it again."
+msgstr "kwa nenosiri lako nasi tutakituma tena."
+
+msgid "Log in"
+msgstr "Ingia"
+
+msgid "Sign in with Facebook"
+msgstr "Ingia kwa Facebook"
+
+msgid "New here?"
+msgstr "Wewe ni mgeni hapa?"
+
+msgid "Sign up"
+msgstr "Jisajili"
+
+msgid "Create your account"
+msgstr "Fungua akaunti yako"
+
+msgid "I am a"
+msgstr "Mimi ni"
+
+msgid "You get a workspace for your properties, tours and bookings. Our team checks your profile before your properties show on the site."
+msgstr "Unapata eneo la kazi la mali, ziara na maombi yako. Timu yetu hukagua wasifu wako kabla mali zako hazijaonekana kwenye tovuti."
+
+msgid "Password"
+msgstr "Nenosiri"
+
+msgid "I accept the"
+msgstr "Ninakubali"
+
+msgid "terms of use"
+msgstr "masharti ya matumizi"
+
+msgid "and the"
+msgstr "na"
+
+msgid "privacy policy"
+msgstr "sera ya faragha"
+
+msgid "Send me news and new listings by email. You can stop this at any time in your settings."
+msgstr "Nitumie habari na matangazo mapya kwa barua pepe. Unaweza kusitisha wakati wowote kwenye mipangilio yako."
+
+msgid "Create account"
+msgstr "Fungua akaunti"
+
+msgid "Sign up with Facebook"
+msgstr "Jisajili kwa Facebook"
+
+msgid "Already have an account?"
+msgstr "Tayari una akaunti?"
+
+msgid "Please wait a little"
+msgstr "Tafadhali subiri kidogo"
+
+msgid "We got a lot of requests in a short time. Try again in an hour."
+msgstr "Tumepokea maombi mengi kwa muda mfupi. Jaribu tena baada ya saa moja."
+
+msgid "Your account is ready"
+msgstr "Akaunti yako iko tayari"
+
+msgid "Your email is confirmed and you are signed in."
+msgstr "Barua pepe yako imethibitishwa na umeingia."
+
+msgid "Continue"
+msgstr "Endelea"
+
+#, python-format
+msgid "Managed by %(agent_name)s,"
+msgstr "Inasimamiwa na %(agent_name)s,"
+
+msgid "See the details again"
+msgstr "Tazama maelezo tena"
+
+msgid "Only want to visit? Book a tour"
+msgstr "Unataka kutembelea tu? Panga ziara"
+
+msgid "This property is no longer available."
+msgstr "Mali hii haipatikani tena."
+
+msgid "Book this property"
+msgstr "Weka nafasi ya mali hii"
+
+msgid "Pay the deposit of"
+msgstr "Lipa amana ya"
+
+#, python-format
+msgid "to %(agent_name)s."
+msgstr "kwa %(agent_name)s."
+
+msgid "Accept the terms and send your request."
+msgstr "Kubali masharti na utume ombi lako."
+
+msgid "Enter your M-Pesa PIN on your phone to pay the deposit of"
+msgstr "Weka PIN yako ya M-Pesa kwenye simu yako kulipa amana ya"
+
+#, python-format
+msgid "It is booked once %(agent_name)s accepts it."
+msgstr "Nafasi ni yako %(agent_name)s akikubali."
+
+msgid "How the deposit works"
+msgstr "Jinsi amana inavyofanya kazi"
+
+#, python-format
+msgid "You pay Rentobay, and we send it on to %(agent_name)s once they accept. If they decline, or you take back your request before they answer, we send it back to you."
+msgstr "Unailipa Rentobay, nasi tunaituma kwa %(agent_name)s akishakubali. Akikataa, au ukiondoa ombi lako kabla hajajibu, tunakurudishia."
+
+msgid "Rentobay cannot get this money back for you. See the property and check who gets the money before you pay."
+msgstr "Rentobay haiwezi kukurudishia pesa hizi. Tembelea mali na uhakikishe ni nani anayepokea pesa kabla ya kulipa."
+
+msgid "Stay safe"
+msgstr "Kaa salama"
+
+msgid "How to pay by bank or cash"
+msgstr "Jinsi ya kulipa kwa benki au pesa taslimu"
+
+msgid "How to pay the deposit"
+msgstr "Jinsi ya kulipa amana"
+
+#, python-format
+msgid "Ask %(agent_name)s on %(mobile_number)s where to send it."
+msgstr "Muulize %(agent_name)s kwa %(mobile_number)s mahali pa kuituma."
+
+msgid "The terms"
+msgstr "Masharti"
+
+#, python-format
+msgid "%(agent_name)s has no extra terms. You agree to the price and the details on the property page."
+msgstr "%(agent_name)s hana masharti ya ziada. Unakubali bei na maelezo yaliyo kwenye ukurasa wa mali."
+
+msgid "I accept these terms"
+msgstr "Ninakubali masharti haya"
+
+msgid "Send booking request"
+msgstr "Tuma ombi la kuweka nafasi"
+
+msgid "My bookings"
+msgstr "Nafasi nilizoweka"
+
+msgid "A property is yours to move into or buy once its owner or agent accepts the booking."
+msgstr "Mali ni yako kuhamia au kununua mara tu mmiliki au wakala wake anapokubali ombi."
+
+#, python-format
+msgid "Asked on %(created_at)s"
+msgstr "Iliombwa tarehe %(created_at)s"
+
+#, python-format
+msgid ", deposit KSh %(deposit)s by %(get_method_display)s"
+msgstr ", amana KSh %(deposit)s kwa %(get_method_display)s"
+
+#, python-format
+msgid ", receipt %(receipt)s"
+msgstr ", risiti %(receipt)s"
+
+msgid "(we are sending it back)"
+msgstr "(tunairudisha)"
+
+msgid "(sent back to you)"
+msgstr "(umerudishiwa)"
+
+msgid "(not paid)"
+msgstr "(haijalipwa)"
+
+msgid "(being checked)"
+msgstr "(inakaguliwa)"
+
+msgid "(received)"
+msgstr "(imepokelewa)"
+
+msgid ", no deposit asked"
+msgstr ", hakuna amana iliyoombwa"
+
+msgid "The terms you accepted"
+msgstr "Masharti uliyokubali"
+
+#, python-format
+msgid "Call %(mobile_number)s"
+msgstr "Piga %(mobile_number)s"
+
+msgid "Message"
+msgstr "Ujumbe"
+
+msgid "Payments"
+msgstr "Malipo"
+
+msgid "Bills to pay"
+msgstr "Bili za kulipa"
+
+msgid "Write a review"
+msgstr "Andika maoni"
+
+#, python-format
+msgid "%(agent_name)s gets your request once the deposit is paid."
+msgstr "%(agent_name)s atapata ombi lako amana ikishalipwa."
+
+msgid "M-Pesa phone number"
+msgstr "Nambari ya simu ya M-Pesa"
+
+#, python-format
+msgid "Pay KSh %(deposit)s"
+msgstr "Lipa KSh %(deposit)s"
+
+msgid "Take back this booking request?"
+msgstr "Uondoe ombi hili la kuweka nafasi?"
+
+msgid "We will send your deposit back."
+msgstr "Tutakurudishia amana yako."
+
+#, python-format
+msgid "Ask %(agent_name)s about your deposit."
+msgstr "Muulize %(agent_name)s kuhusu amana yako."
+
+msgid "Take back the request"
+msgstr "Ondoa ombi"
+
+msgid "You have not booked anything yet."
+msgstr "Bado hujaweka nafasi yoyote."
+
+msgid "See what is available"
+msgstr "Tazama zinazopatikana"
+
+msgid "Messages"
+msgstr "Ujumbe"
+
+msgid "You:"
+msgstr "Wewe:"
+
+msgid "No messages yet. Open a property and press Message to ask about it."
+msgstr "Hakuna ujumbe bado. Fungua mali na ubonyeze Ujumbe kuuliza kuihusu."
+
+msgid "All messages"
+msgstr "Ujumbe wote"
+
+msgid "Call"
+msgstr "Piga simu"
+
+msgid "Write a message"
+msgstr "Andika ujumbe"
+
+msgid "Send"
+msgstr "Tuma"
+
+msgid "Pick a chat to read it."
+msgstr "Chagua mazungumzo ili uyasome."
+
+msgid "Notifications"
+msgstr "Taarifa"
+
+msgid "Mark all as read"
+msgstr "Weka zote kuwa zimesomwa"
+
+#, python-format
+msgid "%(created_at)s ago"
+msgstr "%(created_at)s zilizopita"
+
+msgid "Nothing new. News about your tours and bookings shows here."
+msgstr "Hakuna jipya. Habari za ziara na maombi yako huonekana hapa."
+
+msgid "Visited"
+msgstr "Umetembelea"
+
+msgid "Not answered"
+msgstr "Haikujibiwa"
+
+msgid "The time is not agreed yet"
+msgstr "Muda bado haujakubaliwa"
+
+#, python-format
+msgid "Visit fee KSh %(fee)s,"
+msgstr "Ada ya ziara KSh %(fee)s,"
+
+msgid "received by the agent"
+msgstr "imepokelewa na wakala"
+
+msgid "pay the agent directly"
+msgstr "mlipe wakala moja kwa moja"
+
+msgid "Free visit"
+msgstr "Ziara ya bure"
+
+msgid "Add to my calendar"
+msgstr "Ongeza kwenye kalenda yangu"
+
+msgid "Accept this time"
+msgstr "Kubali muda huu"
+
+msgid "Remind me"
+msgstr "Nikumbushe"
+
+msgid "Ask for another time"
+msgstr "Omba muda mwingine"
+
+msgid "New time"
+msgstr "Muda mpya"
+
+msgid "Cancel this tour?"
+msgstr "Ughairi ziara hii?"
+
+msgid "Cancel the tour"
+msgstr "Ghairi ziara"
+
+msgid "Book it"
+msgstr "Weka nafasi"
+
+msgid "Visit again"
+msgstr "Tembelea tena"
+
+msgid "My tours"
+msgstr "Ziara zangu"
+
+msgid "A tour is only a visit. To take a property, book it from its own page."
+msgstr "Ziara ni kutembelea tu. Ili kuchukua mali, weka nafasi kwenye ukurasa wake."
+
+msgid "You have no tours coming up."
+msgstr "Huna ziara zinazokuja."
+
+msgid "Find a place to visit"
+msgstr "Tafuta mahali pa kutembelea"
+
+msgid "Earlier tours"
+msgstr "Ziara zilizopita"
+
+msgid "Stop an alert"
+msgstr "Simamisha arifa"
+
+msgid "Stop this alert?"
+msgstr "Usimamishe arifa hii?"
+
+msgid "Stop the alert"
+msgstr "Simamisha arifa"
+
+msgid "The alert is off"
+msgstr "Arifa imezimwa"
+
+msgid "You will not hear about this search any more."
+msgstr "Hutapata tena habari za utafutaji huu."
+
+msgid "Search alerts"
+msgstr "Arifa za utafutaji"
+
+msgid "We look every hour."
+msgstr "Tunaangalia kila saa."
+
+msgid "You get a notification and an email."
+msgstr "Unapata taarifa kwenye tovuti na barua pepe."
+
+msgid "You get a notification on the site."
+msgstr "Unapata taarifa kwenye tovuti."
+
+msgid "Email me"
+msgstr "Nitumie barua pepe"
+
+msgid "See what fits now"
+msgstr "Tazama zinazofaa sasa"
+
+msgid "Remove"
+msgstr "Ondoa"
+
+msgid "No alerts yet. Pick your filters on a"
+msgstr "Hakuna arifa bado. Chagua vichujio kwenye"
+
+msgid "list of properties"
+msgstr "orodha ya mali"
+
+msgid "and press \"Alert me about new ones\"."
+msgstr "kisha ubonyeze \"Niarifu kuhusu mpya\"."
+
+#, python-format
+msgid "Houses, land and property in %(name)s"
+msgstr "Nyumba, ardhi na mali katika %(name)s"
+
+#, python-format
+msgid "Property in %(name)s"
+msgstr "Mali katika %(name)s"
+
+msgid "Photos, prices and visits on Rentobay."
+msgstr "Picha, bei na ziara kwenye Rentobay."
+
+msgid "All counties"
+msgstr "Kaunti zote"
+
+#, python-format
+msgid "Property in %(name)s County"
+msgstr "Mali katika kaunti ya %(name)s"
+
+msgid "Nothing here right now. Save an alert and we tell you when something comes up."
+msgstr "Hakuna kitu hapa kwa sasa. Hifadhi arifa nasi tutakuambia kikipatikana."
+
+msgid "Kind of property"
+msgstr "Aina ya mali"
+
+msgid "Houses for rent"
+msgstr "Nyumba za kupangisha"
+
+msgid "Homes for sale"
+msgstr "Nyumba zinazouzwa"
+
+msgid "Land"
+msgstr "Ardhi"
+
+msgid "Commercial space"
+msgstr "Nafasi za biashara"
+
+msgid "Alert me about new ones"
+msgstr "Niarifu kuhusu mpya"
+
+#, python-format
+msgid "Rent in %(name)s"
+msgstr "Kodi katika %(name)s"
+
+msgid "House"
+msgstr "Nyumba"
+
+msgid "From"
+msgstr "Kuanzia"
+
+msgid "Usual rent"
+msgstr "Kodi ya kawaida"
+
+msgid "Free now"
+msgstr "Zilizo wazi sasa"
+
+msgid "Too few to say"
+msgstr "Ni chache mno kusema"
+
+#, python-format
+msgid "in %(name)s"
+msgstr "katika %(name)s"
+
+#, python-format
+msgid "See all %(count)s"
+msgstr "Tazama zote %(count)s"
+
+#, python-format
+msgid "Also in %(county)s"
+msgstr "Pia katika %(county)s"
+
+#, python-format
+msgid "Areas in %(county)s"
+msgstr "Maeneo katika %(county)s"
+
+msgid "Property by county and neighbourhood in Kenya"
+msgstr "Mali kwa kaunti na mtaa nchini Kenya"
+
+msgid "Houses to rent, homes for sale, land and commercial space by county and neighbourhood."
+msgstr "Nyumba za kupangisha, nyumba zinazouzwa, ardhi na nafasi za biashara kwa kaunti na mtaa."
+
+msgid "Counties and neighbourhoods"
+msgstr "Kaunti na mitaa"
+
+msgid "Nothing here yet. New areas show up by themselves once they have a property."
+msgstr "Hakuna kitu hapa bado. Maeneo mapya huonekana yenyewe yakipata mali."
+
+msgid "No internet"
+msgstr "Hakuna intaneti"
+
+msgid "You are offline"
+msgstr "Huna mtandao"
+
+msgid "Rentobay needs the internet. Check your data or Wi-Fi and try again."
+msgstr "Rentobay inahitaji intaneti. Angalia data au Wi-Fi yako kisha ujaribu tena."
+
+msgid "Try again"
+msgstr "Jaribu tena"
+
+msgid "Share on WhatsApp"
+msgstr "Shiriki kwa WhatsApp"
+
+msgid "Copy the link"
+msgstr "Nakili kiungo"
+
+#, python-format
+msgid "Properties, reviews and contacts of %(agent_name)s on Rentobay."
+msgstr "Mali, maoni na mawasiliano ya %(agent_name)s kwenye Rentobay."
+
+msgid "Home"
+msgstr "Nyumbani"
+
+msgid "Agents"
+msgstr "Mawakala"
+
+msgid "message"
+msgstr "ujumbe"
+
+msgid "Report this profile"
+msgstr "Ripoti wasifu huu"
+
+msgid "Buildings"
+msgstr "Majengo"
+
+msgid "No buildings to show right now."
+msgstr "Hakuna majengo ya kuonyesha kwa sasa."
+
+msgid "What customers say"
+msgstr "Wateja wanasema nini"
+
+msgid "available properties"
+msgstr "mali zinazopatikana"
+
+msgid "Estate agents and developers in Kenya"
+msgstr "Mawakala na wajenzi wa nyumba nchini Kenya"
+
+msgid "Agents and developers on Rentobay with their properties, reviews and contacts."
+msgstr "Mawakala na wajenzi kwenye Rentobay pamoja na mali, maoni na mawasiliano yao."
+
+msgid "Our Agents"
+msgstr "Mawakala Wetu"
+
+#, python-format
+msgid "%(n)s review"
+msgid_plural "%(n)s reviews"
+msgstr[0] "Maoni %(n)s"
+msgstr[1] "Maoni %(n)s"
+
+#, python-format
+msgid "Houses for rent: %(room_count)s"
+msgstr "Nyumba za kupangisha: %(room_count)s"
+
+#, python-format
+msgid "Sale, land and commercial: %(listing_count)s"
+msgstr "Za kuuza, ardhi na biashara: %(listing_count)s"
+
+msgid "view properties"
+msgstr "tazama mali"
+
+msgid "No agents to show right now."
+msgstr "Hakuna mawakala wa kuonyesha kwa sasa."
+
+msgid "Saved properties"
+msgstr "Mali zilizohifadhiwa"
+
+#, python-format
+msgid "%(items)s found"
+msgstr "Zimepatikana %(items)s"
+
+msgid "Nothing saved here yet. Tap the heart on a card to keep it here."
+msgstr "Hakuna kilichohifadhiwa hapa bado. Gusa moyo kwenye kadi ili kuiweka hapa."
+
+msgid "more"
+msgstr "zaidi"
+
+msgid "like these"
+msgstr "kama hizi"
+
+msgid "Search by location name"
+msgstr "Tafuta kwa jina la mahali"
+
+msgid "Book a tour"
+msgstr "Panga ziara"
+
+msgid "This is only a visit, it does not commit you to anything."
+msgstr "Hii ni ziara tu, haikulazimishi kitu chochote."
+
+#, python-format
+msgid "The visit costs KSh %(tour_fee)s, which you pay %(agent_name)s directly."
+msgstr "Ziara hugharimu KSh %(tour_fee)s, unayomlipa %(agent_name)s moja kwa moja."
+
+msgid "The visit is free."
+msgstr "Ziara ni bure."
+
+msgid "Ready to take it?"
+msgstr "Uko tayari kuichukua?"
+
+msgid "Book the property"
+msgstr "Weka nafasi ya mali"
+
+msgid "Pick a day"
+msgstr "Chagua siku"
+
+msgid "Tour time"
+msgstr "Saa ya ziara"
+
+msgid "Phone"
+msgstr "Simu"
+
+msgid "or"
+msgstr "au"
+
+msgid "sign in"
+msgstr "ingia"
+
+msgid "with the same email to follow your tour, chat and set a reminder."
+msgstr "kwa barua pepe hiyo hiyo ili kufuatilia ziara yako, kuzungumza na kuweka kikumbusho."
+
+msgid "Ask for this tour"
+msgstr "Omba ziara hii"
+
+msgid "Today"
+msgstr "Leo"
+
+msgid "Pick a day for the tour."
+msgstr "Chagua siku ya ziara."
+
+msgid "Enter your phone number."
+msgstr "Weka nambari yako ya simu."
+
+msgid "Enter a valid email address."
+msgstr "Weka barua pepe sahihi."
+
+msgid "Sending"
+msgstr "Inatuma"
+
+msgid "Your request is sent. We email you when it is confirmed."
+msgstr "Ombi lako limetumwa. Tutakutumia barua pepe likithibitishwa."
+
+msgid "Sent"
+msgstr "Imetumwa"
+
+msgid "The tour could not be booked. Please try again."
+msgstr "Ziara haikuweza kupangwa. Tafadhali jaribu tena."
+
+msgid "Contact us"
+msgstr "Wasiliana nasi"
+
+msgid "Ask us anything about a property, your account or listing with Rentobay."
+msgstr "Tuulize chochote kuhusu mali, akaunti yako au kutangaza na Rentobay."
+
+msgid "Send message"
+msgstr "Tuma ujumbe"
+
+msgid "Featured properties"
+msgstr "Mali maalum"
+
+msgid "Featured Properties"
+msgstr "Mali Maalum"
+
+msgid "Featured"
+msgstr "Maalum"
+
+msgid "land, sale and commercial properties"
+msgstr "ardhi, za kuuza na za biashara"
+
+msgid "No properties to show right now."
+msgstr "Hakuna mali za kuonyesha kwa sasa."
+
+msgid "Filters"
+msgstr "Vichujio"
+
+msgid "Where"
+msgstr "Wapi"
+
+msgid "All of Kenya"
+msgstr "Kenya nzima"
+
+msgid "Monthly rent"
+msgstr "Kodi ya mwezi"
+
+msgid "Price"
+msgstr "Bei"
+
+msgid "Min"
+msgstr "Chini"
+
+msgid "Max"
+msgstr "Juu"
+
+msgid "Lowest price"
+msgstr "Bei ya chini kabisa"
+
+msgid "Highest price"
+msgstr "Bei ya juu kabisa"
+
+msgid "Show results"
+msgstr "Onyesha matokeo"
+
+msgid "Clear filters"
+msgstr "Futa vichujio"
+
+msgid "find a property"
+msgstr "tafuta mali"
+
+msgid "for rent"
+msgstr "za kupangisha"
+
+msgid "for sale"
+msgstr "zinazouzwa"
+
+msgid "land"
+msgstr "ardhi"
+
+msgid "commercial space"
+msgstr "nafasi za biashara"
+
+msgid "search on the map"
+msgstr "tafuta kwenye ramani"
+
+msgid "counties and areas"
+msgstr "kaunti na maeneo"
+
+msgid "quick links"
+msgstr "viungo vya haraka"
+
+msgid "home"
+msgstr "nyumbani"
+
+msgid "services"
+msgstr "huduma"
+
+msgid "featured"
+msgstr "maalum"
+
+msgid "agents"
+msgstr "mawakala"
+
+msgid "contact"
+msgstr "wasiliana"
+
+msgid "your account"
+msgstr "akaunti yako"
+
+msgid "my account"
+msgstr "akaunti yangu"
+
+msgid "my favorite"
+msgstr "nilizopenda"
+
+msgid "list a property"
+msgstr "tangaza mali"
+
+msgid "stay safe"
+msgstr "kaa salama"
+
+msgid ". All rights reserved."
+msgstr ". Haki zote zimehifadhiwa."
+
+msgid "Find your perfect home"
+msgstr "Pata nyumba inayokufaa"
+
+msgid "Houses to rent or buy, land and business space across Kenya"
+msgstr "Nyumba za kupanga au kununua, ardhi na nafasi za biashara kote Kenya"
+
+msgid "What are you looking for?"
+msgstr "Unatafuta nini?"
+
+msgid "Search for a city, neighbourhood or county"
+msgstr "Tafuta jiji, mtaa au kaunti"
+
+msgid "Search by place"
+msgstr "Tafuta kwa mahali"
+
+msgid "Search"
+msgstr "Tafuta"
+
+msgid "Min price"
+msgstr "Bei ya chini"
+
+msgid "Max price"
+msgstr "Bei ya juu"
+
+msgid "our services"
+msgstr "huduma zetu"
+
+msgid "learn more"
+msgstr "soma zaidi"
+
+msgid "No services to show right now."
+msgstr "Hakuna huduma za kuonyesha kwa sasa."
+
+#, python-format
+msgid "%(title)s in %(place_name)s"
+msgstr "%(title)s katika %(place_name)s"
+
+#, python-format
+msgid "%(title)s in %(place_name)s on Rentobay. See photos, prices and the place on the map, and book a visit."
+msgstr "%(title)s katika %(place_name)s kwenye Rentobay. Tazama picha, bei na mahali kwenye ramani, kisha panga ziara."
+
+#, python-format
+msgid "in %(place_name)s"
+msgstr "katika %(place_name)s"
+
+msgid "Nothing to show right now."
+msgstr "Hakuna cha kuonyesha kwa sasa."
+
+msgid "Previous photo"
+msgstr "Picha iliyotangulia"
+
+msgid "Next photo"
+msgstr "Picha inayofuata"
+
+msgid "About this building"
+msgstr "Kuhusu jengo hili"
+
+msgid "Details"
+msgstr "Maelezo"
+
+msgid "Floors"
+msgstr "Ghorofa"
+
+msgid "Houses"
+msgstr "Nyumba"
+
+msgid "Security"
+msgstr "Ulinzi"
+
+msgid "TV cables"
+msgstr "Kebo za TV"
+
+msgid "Parking"
+msgstr "Maegesho"
+
+#, python-format
+msgid "Our team saw the proof of ownership of this building on %(title_checked)s."
+msgstr "Timu yetu iliona uthibitisho wa umiliki wa jengo hili tarehe %(title_checked)s."
+
+msgid "Location"
+msgstr "Mahali"
+
+msgid "The location has not been added yet."
+msgstr "Mahali bado hapajaongezwa."
+
+msgid "free"
+msgstr "nyumba"
+
+msgid "houses"
+msgstr "zilizo wazi"
+
+msgid "No houses are free in this building right now."
+msgstr "Hakuna nyumba zilizo wazi katika jengo hili kwa sasa."
+
+#, python-format
+msgid "%(formatted)s on the map"
+msgstr "%(formatted)s kwenye ramani"
+
+msgid "Browse by county"
+msgstr "Tafuta kwa kaunti"
+
+msgid "Clear"
+msgstr "Futa"
+
+msgid "Alert me"
+msgstr "Niarifu"
+
+msgid "Search for a place"
+msgstr "Tafuta mahali"
+
+msgid "Paid properties"
+msgstr "Mali zilizolipiwa"
+
+#, python-format
+msgid "%(entries)s found"
+msgstr "Zimepatikana %(entries)s"
+
+msgid "see the full payment statement"
+msgstr "tazama taarifa kamili ya malipo"
+
+msgid "You have not paid for anything yet."
+msgstr "Bado hujalipia chochote."
+
+#, python-format
+msgid "KSh %(price_per_acre)s per acre"
+msgstr "KSh %(price_per_acre)s kwa ekari"
+
+msgid "negotiable"
+msgstr "bei inajadiliwa"
+
+msgid "Remove from saved"
+msgstr "Ondoa kwenye zilizohifadhiwa"
+
+msgid "You have made payments for this one."
+msgstr "Umefanya malipo ya mali hii."
+
+msgid "See your payments"
+msgstr "Tazama malipo yako"
+
+msgid "This one has already been sold or let."
+msgstr "Mali hii tayari imeuzwa au imepangishwa."
+
+msgid "About this property"
+msgstr "Kuhusu mali hii"
+
+msgid "Ownership"
+msgstr "Umiliki"
+
+#, python-format
+msgid "Our team saw the title deed on %(title_checked)s. Still do your own official search before you pay."
+msgstr "Timu yetu iliona hati miliki tarehe %(title_checked)s. Hata hivyo, fanya utafutaji rasmi wako mwenyewe kabla ya kulipa."
+
+msgid "How to pay rent"
+msgstr "Jinsi ya kulipa kodi"
+
+#, python-format
+msgid "Account %(account_number)s"
+msgstr "Akaunti %(account_number)s"
+
+#, python-format
+msgid "Booking deposit KSh %(booking_deposit)s"
+msgstr "Amana ya kuweka nafasi KSh %(booking_deposit)s"
+
+msgid "No booking deposit"
+msgstr "Hakuna amana ya kuweka nafasi"
+
+#, python-format
+msgid "Visits cost KSh %(tour_fee)s"
+msgstr "Ziara hugharimu KSh %(tour_fee)s"
+
+msgid "Visits are free"
+msgstr "Ziara ni bure"
+
+msgid "Report this property"
+msgstr "Ripoti mali hii"
+
+msgid "like this"
+msgstr "kama hii"
+
+msgid "Verified agent"
+msgstr "Wakala aliyethibitishwa"
+
+msgid "View details"
+msgstr "Tazama maelezo"
+
+msgid "Our services"
+msgstr "Huduma zetu"
+
+msgid "Our Services"
+msgstr "Huduma Zetu"
+
+msgid "Services"
+msgstr "Huduma"
+
+#, python-format
+msgid "KSh %(paid)s of KSh %(amount)s is paid."
+msgstr "KSh %(paid)s kati ya KSh %(amount)s zimelipwa."
+
+msgid "Pay"
+msgstr "Lipa"
+
+msgid "Rent, deposits and instalments for what you booked. We remind you three days before one is due."
+msgstr "Kodi, amana na awamu za ulichowekea nafasi. Tunakukumbusha siku tatu kabla ya tarehe ya kulipa."
+
+#, python-format
+msgid "Late, KSh %(late_total)s in total"
+msgstr "Zilizochelewa, jumla KSh %(late_total)s"
+
+msgid "Coming up"
+msgstr "Zinazokuja"
+
+msgid "You have nothing to pay now. A bill shows here once an owner or agent accepts your booking."
+msgstr "Huna cha kulipa kwa sasa. Bili huonekana hapa mmiliki au wakala akikubali ombi lako."
+
+msgid "See what you have paid"
+msgstr "Tazama ulichokwisha kulipa"
+
+msgid "Paid before? See your"
+msgstr "Ulilipa awali? Tazama"
+
+msgid "payment statement"
+msgstr "taarifa yako ya malipo"
+
+#, python-format
+msgid "%(n)s day late"
+msgid_plural "%(n)s days late"
+msgstr[0] "Imechelewa siku %(n)s"
+msgstr[1] "Imechelewa siku %(n)s"
+
+msgid "Due today"
+msgstr "Inalipwa leo"
+
+#, python-format
+msgid "Due %(due_on)s"
+msgstr "Mwisho wa kulipa %(due_on)s"
+
+msgid "Amount (KSh)"
+msgstr "Kiasi (KSh)"
+
+#, python-format
+msgid "One M-Pesa payment can be up to KSh %(limit)s, so pay this bill in parts or by bank."
+msgstr "Malipo moja ya M-Pesa hayawezi kuzidi KSh %(limit)s, kwa hivyo lipa bili hii kwa sehemu au kwa benki."
+
+msgid "You can also pay a part now."
+msgstr "Unaweza pia kulipa sehemu sasa."
+
+msgid "Pay with M-Pesa"
+msgstr "Lipa kwa M-Pesa"
+
+msgid "Pay by bank or cash"
+msgstr "Lipa kwa benki au pesa taslimu"
+
+#, python-format
+msgid "Ask %(agent_name)s on %(mobile_number)s where to pay."
+msgstr "Muulize %(agent_name)s kwa %(mobile_number)s mahali pa kulipa."
+
+#, python-format
+msgid "%(agent_name)s marks the bill as paid when the money is in, and you get a receipt."
+msgstr "%(agent_name)s huweka bili kuwa imelipwa pesa zikiingia, nawe unapata risiti."
+
+msgid "Back to your bills"
+msgstr "Rudi kwenye bili zako"
+
+msgid "Check your phone"
+msgstr "Angalia simu yako"
+
+#, python-format
+msgid "We asked %(phone)s for"
+msgstr "Tumeiomba %(phone)s"
+
+msgid ". Enter your M-Pesa PIN there. This page changes by itself once it is paid."
+msgstr ". Weka PIN yako ya M-Pesa hapo. Ukurasa huu utabadilika wenyewe malipo yakikamilika."
+
+msgid "This is a practice payment. No request is sent and no money moves. It goes through in a few seconds. Use a number that ends in 000 to see one that fails."
+msgstr "Haya ni malipo ya majaribio. Hakuna ombi linalotumwa wala pesa zinazohama. Yatakamilika baada ya sekunde chache. Tumia nambari inayoishia na 000 kuona malipo yanayoshindikana."
+
+msgid "Look again"
+msgstr "Angalia tena"
+
+msgid "We will send this back"
+msgstr "Tutakurudishia pesa hizi"
+
+msgid "Paid, thank you"
+msgstr "Imelipwa, asante"
+
+#, python-format
+msgid ", M-Pesa code %(receipt)s"
+msgstr ", nambari ya M-Pesa %(receipt)s"
+
+#, python-format
+msgid "Your booking request is sent. It is booked once %(agent_name)s accepts it."
+msgstr "Ombi lako la kuweka nafasi limetumwa. Nafasi ni yako %(agent_name)s akikubali."
+
+msgid "See the receipt"
+msgstr "Tazama risiti"
+
+#, python-format
+msgid "%(product)s runs until %(ends_at)s."
+msgstr "%(product)s itaendelea hadi %(ends_at)s."
+
+msgid "Back to my plan"
+msgstr "Rudi kwenye mpango wangu"
+
+msgid "Not paid"
+msgstr "Haijalipwa"
+
+msgid "Receipt"
+msgstr "Risiti"
+
+msgid "Payment"
+msgstr "Malipo"
+
+msgid "For"
+msgstr "Kwa ajili ya"
+
+msgid "Property"
+msgstr "Mali"
+
+msgid "Paid by"
+msgstr "Imelipwa na"
+
+msgid "Paid to"
+msgstr "Imelipwa kwa"
+
+msgid ", through Rentobay"
+msgstr ", kupitia Rentobay"
+
+msgid "Date"
+msgstr "Tarehe"
+
+msgid "Method"
+msgstr "Njia"
+
+msgid "Left on this bill"
+msgstr "Salio la bili hii"
+
+msgid "Print or save PDF"
+msgstr "Chapisha au hifadhi PDF"
+
+msgid "Payment statement"
+msgstr "Taarifa ya malipo"
+
+#, python-format
+msgid "%(email)s, as of %(today)s"
+msgstr "%(email)s, kufikia %(today)s"
+
+msgid "Show one property"
+msgstr "Onyesha mali moja"
+
+msgid "All properties"
+msgstr "Mali zote"
+
+msgid "Total paid"
+msgstr "Jumla iliyolipwa"
+
+msgid "Left to pay on purchases"
+msgstr "Salio la kulipa kwa ununuzi"
+
+msgid "Properties"
+msgstr "Mali"
+
+msgid "Last payment"
+msgstr "Malipo ya mwisho"
+
+#, python-format
+msgid "in %(location)s"
+msgstr "katika %(location)s"
+
+#, python-format
+msgid ", paid %(first_paid)s"
+msgstr ", ililipwa %(first_paid)s"
+
+#, python-format
+msgid "to %(last_paid)s"
+msgstr "hadi %(last_paid)s"
+
+msgid "Paid so far"
+msgstr "Uliyolipa hadi sasa"
+
+msgid "Part of the price paid"
+msgstr "Sehemu ya bei iliyolipwa"
+
+#, python-format
+msgid "%(percent)s%% of KSh %(price)s"
+msgstr "%(percent)s%% ya KSh %(price)s"
+
+#, python-format
+msgid ", KSh %(left)s left to pay"
+msgstr ", bado KSh %(left)s"
+
+msgid "Status"
+msgstr "Hali"
+
+msgid "Amount"
+msgstr "Kiasi"
+
+msgid "Totals count only payments marked Paid."
+msgstr "Jumla huhesabu tu malipo yaliyowekwa Imelipwa."
+
+msgid "No payments yet. When you pay for a property, it will show here."
+msgstr "Hakuna malipo bado. Ukilipia mali, yataonekana hapa."
+
+msgid "See rooms for rent"
+msgstr "Tazama nyumba za kupangisha"
+
+msgid "We could not find this page"
+msgstr "Hatukupata ukurasa huu"
+
+msgid "The address may be wrong, or the property is no longer on the site."
+msgstr "Huenda anwani si sahihi, au mali haipo tena kwenye tovuti."
+
+msgid "Go to the home page"
+msgstr "Nenda kwenye ukurasa wa mwanzo"
+
+msgid "Something went wrong"
+msgstr "Kuna hitilafu"
+
+msgid "It is our mistake, and it has been noted. Please try again in a few minutes."
+msgstr "Ni kosa letu, na limerekodiwa. Tafadhali jaribu tena baada ya dakika chache."
+
+msgid "Houses, land and commercial space in Kenya"
+msgstr "Nyumba, ardhi na nafasi za biashara nchini Kenya"
+
+msgid "Rentobay home"
+msgstr "Mwanzo wa Rentobay"
+
+msgid "all houses"
+msgstr "nyumba zote"
+
+msgid "For rent"
+msgstr "Ya kupangisha"
+
+msgid "For sale"
+msgstr "Inauzwa"
+
+msgid "Your account"
+msgstr "Akaunti yako"
+
+msgid "Signed in as"
+msgstr "Umeingia kama"
+
+msgid "My workspace"
+msgstr "Eneo langu la kazi"
+
+msgid "Numbers of the site"
+msgstr "Takwimu za tovuti"
+
+msgid "Settings"
+msgstr "Mipangilio"
+
+msgid "List a property"
+msgstr "Tangaza mali"
+
+msgid "Log out"
+msgstr "Toka"
+
+msgid "Install the app"
+msgstr "Sakinisha programu"
+
+msgid "Our team checked their ID and licence"
+msgstr "Timu yetu ilikagua kitambulisho na leseni yake"
+
+msgid "Our team checked their ID"
+msgstr "Timu yetu ilikagua kitambulisho chake"
+
+msgid "Verified"
+msgstr "Amethibitishwa"
+
+msgid "Careful. This message is about money. Pay on Rentobay, where you get a receipt, and never before you have seen the property."
+msgstr "Kuwa makini. Ujumbe huu unahusu pesa. Lipa kwenye Rentobay, ambako unapata risiti, na usilipe kamwe kabla ya kuona mali."
+
+#, python-format
+msgid "Report %(name)s"
+msgstr "Ripoti %(name)s"
+
+msgid "Only our team sees this. If someone took your money, also call Safaricom and the police right away."
+msgstr "Ni timu yetu tu inayoona hii. Kama mtu alichukua pesa zako, pia pigia Safaricom na polisi mara moja."
+
+msgid "Send report"
+msgstr "Tuma ripoti"
+
+msgid "Go back"
+msgstr "Rudi nyuma"
+
+msgid "How was it?"
+msgstr "Ilikuwaje?"
+
+#, python-format
+msgid "Your first name shows with the review. %(agent_name)s can answer it."
+msgstr "Jina lako la kwanza litaonekana kwenye maoni. %(agent_name)s anaweza kuyajibu."
+
+msgid "Send review"
+msgstr "Tuma maoni"
+
+msgid "Booked it"
+msgstr "Aliweka nafasi"
+
+msgid "Visited it"
+msgstr "Alitembelea"
+
+msgid "Reviews"
+msgstr "Maoni"
+
+msgid "How to avoid rental and land scams in Kenya"
+msgstr "Jinsi ya kuepuka utapeli wa nyumba na ardhi nchini Kenya"
+
+msgid "What to check before you pay for a house or a plot in Kenya, and how paying on Rentobay protects you."
+msgstr "Mambo ya kukagua kabla ya kulipia nyumba au kiwanja nchini Kenya, na jinsi kulipa kwenye Rentobay kunavyokulinda."
+
+msgid "Stay safe when you rent or buy"
+msgstr "Kaa salama unapopanga au kununua"
+
+msgid "Before you pay anything"
+msgstr "Kabla ya kulipa chochote"
+
+msgid "See the property yourself, or send someone you trust. Photos and videos are easy to copy."
+msgstr "Tembelea mali mwenyewe, au mtume mtu unayemwamini. Ni rahisi kunakili picha na video."
+
+msgid "Do not pay a \"viewing fee\" or \"booking fee\" to a personal M-Pesa number."
+msgstr "Usilipe \"ada ya kuona nyumba\" au \"ada ya kuweka nafasi\" kwa nambari ya M-Pesa ya mtu binafsi."
+
+msgid "A price far below others in the same area is a warning, not a bargain."
+msgstr "Bei iliyo chini sana kuliko nyingine za eneo hilo ni onyo, si bahati."
+
+msgid "Nobody honest minds if you need a day to think. Pressure to pay now is a warning."
+msgstr "Mtu mwaminifu hachukii ukihitaji siku ya kufikiria. Kushinikizwa ulipe sasa ni onyo."
+
+msgid "How paying on Rentobay protects you"
+msgstr "Jinsi kulipa kwenye Rentobay kunavyokulinda"
+
+msgid "A booking deposit paid here is only passed on once the owner or agent accepts your booking. If they decline, it goes back to you."
+msgstr "Amana inayolipwa hapa hupelekwa tu mmiliki au wakala akikubali ombi lako. Akikataa, inarudi kwako."
+
+msgid "Every payment is confirmed with M-Pesa and has a receipt on your statement."
+msgstr "Kila malipo huthibitishwa na M-Pesa na huwa na risiti kwenye taarifa yako."
+
+msgid "We cannot get back money that you sent to someone directly."
+msgstr "Hatuwezi kurudisha pesa ulizomtumia mtu moja kwa moja."
+
+msgid "What the verified badge means"
+msgstr "Maana ya alama ya kuthibitishwa"
+
+msgid "Our team saw the ID of the person, and for agents also their licence or company registration. It does not say that a property is good, or that the title is clean."
+msgstr "Timu yetu iliona kitambulisho cha mtu huyo, na kwa mawakala pia leseni au usajili wa kampuni. Haimaanishi kwamba mali ni nzuri, au kwamba hati haina matatizo."
+
+msgid "For land"
+msgstr "Kwa ardhi"
+
+msgid "Do an official search at the lands office or on Ardhisasa with the title number, and check that the name matches the ID of the seller."
+msgstr "Fanya utafutaji rasmi katika ofisi ya ardhi au kwenye Ardhisasa kwa nambari ya hati, na uhakikishe jina linalingana na kitambulisho cha muuzaji."
+
+msgid "Have a registered surveyor check the beacons."
+msgstr "Mwombe mpima ardhi aliyesajiliwa akague alama za mipaka."
+
+msgid "Let your own advocate read the sale agreement before you sign or pay."
+msgstr "Mwache wakili wako mwenyewe asome mkataba wa mauzo kabla ya kutia sahihi au kulipa."
+
+msgid "Something is wrong?"
+msgstr "Kuna tatizo?"
+
+msgid "Press \"Report\" on the property or the profile. If you lost money, call Safaricom customer care and report it to the police right away."
+msgstr "Bonyeza \"Ripoti\" kwenye mali au wasifu. Kama umepoteza pesa, pigia huduma kwa wateja ya Safaricom na uripoti kwa polisi mara moja."
+
+#, python-format
+msgid "We have not checked the ID of %(agent_name)s yet."
+msgstr "Bado hatujakagua kitambulisho cha %(agent_name)s."
+
+msgid "Visit first. Never send money to a personal number to hold a property. Pay on Rentobay, so there is a receipt."
+msgstr "Tembelea kwanza. Usitume pesa kamwe kwa nambari ya mtu binafsi ili kushikilia mali. Lipa kwenye Rentobay ili upate risiti."
+
+msgid "How to spot a scam"
+msgstr "Jinsi ya kutambua utapeli"
+
+#, python-format
+msgid "%(stars)s of 5 stars"
+msgstr "Nyota %(stars)s kati ya 5"
+
+msgid "Home for sale"
+msgstr "Nyumba inauzwa"
+
+msgid "Land for sale"
+msgstr "Ardhi inauzwa"
+
+msgid "Land to lease"
+msgstr "Ardhi ya kukodisha"
+
+msgid "For lease"
+msgstr "Inakodishwa"
+
+msgid "Book tour"
+msgstr "Panga ziara"
+
+msgid "Book visit"
+msgstr "Panga ziara"
+
+msgid "/month"
+msgstr "/mwezi"
+
+msgid "/year"
+msgstr "/mwaka"
+
+msgid "# found"
+msgstr "Zimepatikana #"
+
+msgid "Nothing matches. Try a wider price range or fewer filters."
+msgstr "Hakuna zinazolingana. Jaribu bei pana zaidi au vichujio vichache."
+
+msgid "The list could not be loaded. Please try again."
+msgstr "Orodha haikuweza kupakiwa. Tafadhali jaribu tena."
+
+msgid "Nothing here yet"
+msgstr "Hakuna kitu hapa bado"
+
+msgid "Near me"
+msgstr "Karibu nami"
+
+msgid "Try another place, or pick a county below."
+msgstr "Jaribu mahali pengine, au chagua kaunti hapa chini."
+
+msgid "Link copied"
+msgstr "Kiungo kimenakiliwa"
+
+msgid "Copy this link"
+msgstr "Nakili kiungo hiki"
+
+msgid "The message was not sent. Please try again."
+msgstr "Ujumbe haukutumwa. Tafadhali jaribu tena."
+
+msgid "This browser does not support geolocation"
+msgstr "Kivinjari hiki hakiwezi kuonyesha mahali ulipo"
+
+msgid "Single Room"
+msgstr "Chumba kimoja"
+
+msgid "Double Room"
+msgstr "Vyumba viwili"
+
+msgid "BedSitter"
+msgstr "Bedsitter"
+
+msgid "# Bedroom"
+msgstr "Chumba cha kulala #"
+
+msgid "# bath"
+msgstr "Bafu #"
+
+msgid "# baths"
+msgstr "Bafu #"
+
+msgid "# bedroom"
+msgstr "Chumba cha kulala #"
+
+msgid "# bedrooms"
+msgstr "Vyumba vya kulala #"
+
+msgid "# bathroom"
+msgstr "Bafu #"
+
+msgid "# bathrooms"
+msgstr "Bafu #"
+
+msgid "# sqft"
+msgstr "Futi za mraba #"
+
+msgid "# parking"
+msgstr "Maegesho #"
+
+msgid "# acre"
+msgstr "Ekari #"
+
+msgid "# acres"
+msgstr "Ekari #"
+
+msgid "Balcony"
+msgstr "Roshani"
+
+msgid "TV"
+msgstr "TV"
+
+msgid "Freehold"
+msgstr "Umiliki wa kudumu"
+
+msgid "Leasehold"
+msgstr "Umiliki wa muda"
+
+msgid "# years left"
+msgstr "imebaki miaka #"
+
+msgid "# year left"
+msgstr "umebaki mwaka #"
+
+msgid "Title deed ready"
+msgstr "Hati miliki iko tayari"
+
+msgid "Title in process"
+msgstr "Hati inashughulikiwa"
+
+msgid "Share certificate"
+msgstr "Cheti cha hisa"
+
+msgid "Allotment letter"
+msgstr "Barua ya ugawaji"
+
+msgid "Residential"
+msgstr "Makazi"
+
+msgid "Commercial"
+msgstr "Biashara"
+
+msgid "Agricultural"
+msgstr "Kilimo"
+
+msgid "Industrial"
+msgstr "Viwanda"
+
+msgid "Mixed use"
+msgstr "Matumizi mchanganyiko"
+
+msgid "Tarmac road"
+msgstr "Barabara ya lami"
+
+msgid "Murram road"
+msgstr "Barabara ya murram"
+
+msgid "Earth road"
+msgstr "Barabara ya udongo"
+
+msgid "Water"
+msgstr "Maji"
+
+msgid "Electricity"
+msgstr "Umeme"
+
+msgid "Fenced"
+msgstr "Imezungushiwa uzio"
+
+msgid "Ready to move in"
+msgstr "Iko tayari kuhamia"
+
+msgid "Off plan"
+msgstr "Bado inajengwa"
+
+msgid "Apartment"
+msgstr "Apatimenti"
+
+msgid "Bungalow"
+msgstr "Banglo"
+
+msgid "Maisonette"
+msgstr "Maisonette"
+
+msgid "Townhouse"
+msgstr "Townhouse"
+
+msgid "Villa"
+msgstr "Villa"
+
+msgid "Office"
+msgstr "Ofisi"
+
+msgid "Shop"
+msgstr "Duka"
+
+msgid "Warehouse or godown"
+msgstr "Ghala au godown"
+
+msgid "Restaurant or cafe"
+msgstr "Mkahawa au hoteli"
+
+msgid "Whole building"
+msgstr "Jengo zima"
+
+msgid "Office to let"
+msgstr "Ofisi ya kupangisha"
+
+msgid "Shop to let"
+msgstr "Duka la kupangisha"
+
+msgid "Warehouse or godown to let"
+msgstr "Ghala au godown la kupangisha"
+
+msgid "Restaurant or cafe to let"
+msgstr "Mkahawa wa kupangisha"
+
+msgid "Whole building to let"
+msgstr "Jengo zima la kupangisha"
+
+msgid "Office for sale"
+msgstr "Ofisi inauzwa"
+
+msgid "Shop for sale"
+msgstr "Duka linauzwa"
+
+msgid "Warehouse or godown for sale"
+msgstr "Ghala au godown linauzwa"
+
+msgid "Restaurant or cafe for sale"
+msgstr "Mkahawa unauzwa"
+
+msgid "Whole building for sale"
+msgstr "Jengo zima linauzwa"
+
+msgid "Only KSh # is left on this bill."
+msgstr "Bili hii imebaki KSh # pekee."
+
+msgid "One M-Pesa payment can be up to KSh #. Pay a bigger sum in parts, or by bank."
+msgstr "Malipo moja ya M-Pesa hayawezi kuzidi KSh #. Lipa kiasi kikubwa kwa sehemu, au kwa benki."
+
+msgid "Enter the amount."
+msgstr "Weka kiasi."
+
+msgid "Enter whole shillings."
+msgstr "Weka shilingi kamili bila senti."
+
+msgid "Write a message of up to # characters."
+msgstr "Andika ujumbe usiozidi herufi #."
+
+msgid "Your reminder is set."
+msgstr "Kikumbusho chako kimewekwa."
+
+msgid "You will not get a reminder."
+msgstr "Hutapata kikumbusho."
+
+msgid "That moment has already passed. Pick a later reminder."
+msgstr "Wakati huo umeshapita. Chagua kikumbusho cha baadaye."
+
+msgid "The file is over # MB."
+msgstr "Faili imezidi MB #."
+
+msgid "You can keep # alerts. Remove one first."
+msgstr "Unaweza kuwa na arifa #. Ondoa moja kwanza."
+
+msgid "Enter a phone number, like # # # or +# # # #."
+msgstr "Weka nambari ya simu, kama # # # au +# # # #."
+
+msgid "M-Pesa, now on this phone"
+msgstr "M-Pesa, sasa kwenye simu hii"
+
+msgid "Excellent"
+msgstr "Bora sana"
+
+msgid "Good"
+msgstr "Nzuri"
+
+msgid "Fine"
+msgstr "Wastani"
+
+msgid "Poor"
+msgstr "Duni"
+
+msgid "Bad"
+msgstr "Mbaya"
+
+msgid "The property"
+msgstr "Mali"
+
+msgid "The agent or owner"
+msgstr "Wakala au mmiliki"
+
+msgid "What is wrong?"
+msgstr "Tatizo ni nini?"
+
+msgid "What happened?"
+msgstr "Ni nini kilitokea?"
+
+msgid "Your email, so we can ask you more (optional)"
+msgstr "Barua pepe yako, ili tukuulize zaidi (si lazima)"
+
+msgid "Pick what is wrong."
+msgstr "Chagua tatizo."
+
+msgid "They asked me to pay before a visit, or outside the site"
+msgstr "Waliniomba nilipe kabla ya ziara, au nje ya tovuti"
+
+msgid "The property does not exist or the photos are stolen"
+msgstr "Mali haipo au picha zimeibwa"
+
+msgid "The person does not own or manage it"
+msgstr "Mtu huyo si mmiliki wala msimamizi wake"
+
+msgid "The price or the details are wrong"
+msgstr "Bei au maelezo si sahihi"
+
+msgid "It is already taken"
+msgstr "Tayari imechukuliwa"
+
+msgid "Something else"
+msgstr "Jambo lingine"
+
+msgid "Name"
+msgstr "Jina"
+
+msgid "Phone number"
+msgstr "Nambari ya simu"
+
+msgid "Country"
+msgstr "Nchi"
+
+msgid "Role"
+msgstr "Jukumu"
+
+msgid "Customer"
+msgstr "Mteja"
+
+msgid "Agent"
+msgstr "Wakala"
+
+msgid "Property owner"
+msgstr "Mmiliki wa mali"
+
+msgid "Developer"
+msgstr "Mjenzi"
+
+msgid "Send me news and new listings by email"
+msgstr "Nitumie habari na matangazo mapya kwa barua pepe"
+
+msgid "Waiting for an answer"
+msgstr "Inasubiri jibu"
+
+msgid "Booked"
+msgstr "Nafasi imewekwa"
+
+msgid "Declined"
+msgstr "Imekataliwa"
+
+msgid "Cancelled"
+msgstr "Imeghairiwa"
+
+msgid "Waiting for the agent"
+msgstr "Inamsubiri wakala"
+
+msgid "New time suggested"
+msgstr "Muda mpya umependekezwa"
+
+msgid "Confirmed"
+msgstr "Imethibitishwa"
+
+msgid "No reminder"
+msgstr "Bila kikumbusho"
+
+msgid "# hour before"
+msgstr "Saa # kabla"
+
+msgid "# hours before"
+msgstr "Saa # kabla"
+
+msgid "# day before"
+msgstr "Siku # kabla"
+
+msgid "# days before"
+msgstr "Siku # kabla"
+
+msgid "Pending"
+msgstr "Inasubiri"
+
+msgid "Paid"
+msgstr "Imelipwa"
+
+msgid "Refund on its way"
+msgstr "Pesa zinarudishwa"
+
+msgid "Refunded"
+msgstr "Pesa zimerudishwa"
+
+msgid "Booking"
+msgstr "Kuweka nafasi"
+
+msgid "Deposit"
+msgstr "Amana"
+
+msgid "Rent"
+msgstr "Kodi"
+
+msgid "Instalment"
+msgstr "Awamu"
+
+msgid "Full payment"
+msgstr "Malipo kamili"
+
+msgid "Other"
+msgstr "Nyingine"
+
+msgid "Bank"
+msgstr "Benki"
+
+msgid "Cash"
+msgstr "Pesa taslimu"
+
+msgid "Card"
+msgstr "Kadi"
+
+msgid "Payment not confirmed"
+msgstr "Malipo hayajathibitishwa"
+
+msgid "Paying in instalments"
+msgstr "Inalipwa kwa awamu"
+
+msgid "Paid in full"
+msgstr "Imelipwa yote"
+
+msgid "Past rental"
+msgstr "Upangaji uliopita"
+
+msgid "Leasing"
+msgstr "Unakodisha"
+
+msgid "Renting"
+msgstr "Unapanga"
+
+msgid "Buy"
+msgstr "Nunua"
+
+msgid "Room type"
+msgstr "Aina ya chumba"
+
+msgid "Any type"
+msgstr "Aina yoyote"
+
+msgid "Home type"
+msgstr "Aina ya nyumba"
+
+msgid "Any number"
+msgstr "Idadi yoyote"
+
+msgid "Stage"
+msgstr "Hatua ya ujenzi"
+
+msgid "Ready or off plan"
+msgstr "Tayari au inajengwa"
+
+msgid "Buy or lease"
+msgstr "Kununua au kukodisha"
+
+msgid "Land use"
+msgstr "Matumizi ya ardhi"
+
+msgid "Any use"
+msgstr "Matumizi yoyote"
+
+msgid "Size"
+msgstr "Ukubwa"
+
+msgid "Any size"
+msgstr "Ukubwa wowote"
+
+msgid "Any ownership"
+msgstr "Umiliki wowote"
+
+msgid "Lease left"
+msgstr "Muda uliobaki wa umiliki"
+
+msgid "Any lease length"
+msgstr "Muda wowote wa umiliki"
+
+msgid "Title deed"
+msgstr "Hati miliki"
+
+msgid "Any title status"
+msgstr "Hali yoyote ya hati"
+
+msgid "Rent or buy"
+msgstr "Kupanga au kununua"
+
+msgid "Space type"
+msgstr "Aina ya nafasi"
+
+msgid "Floor space"
+msgstr "Eneo la sakafu"
+
+msgid "# or more"
+msgstr "# au zaidi"
+
+msgid "To lease"
+msgstr "Ya kukodisha"
+
+msgid "To let"
+msgstr "Ya kupangisha"
+
+msgid "Up to # acre (# x #)"
+msgstr "Hadi ekari # (# x #)"
+
+msgid "# to # acre"
+msgstr "Ekari # hadi #"
+
+msgid "# to # acres"
+msgstr "Ekari # hadi #"
+
+msgid "Over # acres"
+msgstr "Zaidi ya ekari #"
+
+msgid "# years or more"
+msgstr "Miaka # au zaidi"
+
+msgid "# sqft or more"
+msgstr "Futi za mraba # au zaidi"
+
+msgid "Yes"
+msgstr "Ndiyo"
+
+msgid "No"
+msgstr "Hapana"
+
+msgid "None yet"
+msgstr "Hakuna bado"
+
+msgid "Plot"
+msgstr "Kiwanja"
+
+msgid "Type"
+msgstr "Aina"
+
+msgid "House number"
+msgstr "Nambari ya nyumba"
+
+msgid "Rent deposit"
+msgstr "Amana ya kodi"
+
+msgid "Floor"
+msgstr "Ghorofa"
+
+msgid "Bedrooms"
+msgstr "Vyumba vya kulala"
+
+msgid "Bathrooms"
+msgstr "Bafu"
+
+msgid "Parking bays"
+msgstr "Nafasi za maegesho"
+
+msgid "Expected completion"
+msgstr "Tarehe ya kukamilika"
+
+msgid "Access road"
+msgstr "Barabara ya kufikia"
+
+msgid "Reference"
+msgstr "Nambari ya kumbukumbu"
+
+msgid "Lease length"
+msgstr "Muda wa umiliki"
+
+msgid "Lease runs out"
+msgstr "Umiliki unaisha"
+
+msgid "Years left"
+msgstr "Miaka iliyobaki"
+
+msgid "Title"
+msgstr "Hati"
+
+msgid "Title number"
+msgstr "Nambari ya hati"
+
+msgid "Houses in the building"
+msgstr "Nyumba ndani ya jengo"
+
+msgid "# years"
+msgstr "Miaka #"
+
+msgid "# months"
+msgstr "Miezi #"
+
+msgid "January #"
+msgstr "Januari #"
+
+msgid "February #"
+msgstr "Februari #"
+
+msgid "March #"
+msgstr "Machi #"
+
+msgid "April #"
+msgstr "Aprili #"
+
+msgid "May #"
+msgstr "Mei #"
+
+msgid "June #"
+msgstr "Juni #"
+
+msgid "July #"
+msgstr "Julai #"
+
+msgid "August #"
+msgstr "Agosti #"
+
+msgid "September #"
+msgstr "Septemba #"
+
+msgid "October #"
+msgstr "Oktoba #"
+
+msgid "November #"
+msgstr "Novemba #"
+
+msgid "December #"
+msgstr "Disemba #"
+
+msgid "Full name"
+msgstr "Jina kamili"
+
+msgid "At least 8 characters, and not only numbers."
+msgstr "Angalau herufi 8, na si nambari pekee."
+
+msgid "Accept the terms and the privacy policy to sign up."
+msgstr "Kubali masharti na sera ya faragha ili kujisajili."
+
+msgid "Accept the terms and the privacy policy to go on."
+msgstr "Kubali masharti na sera ya faragha ili kuendelea."
+
+msgid "There is already an account with this email. Sign in instead."
+msgstr "Tayari kuna akaunti yenye barua pepe hii. Ingia badala yake."
+
+msgid "The email or the password is not right."
+msgstr "Barua pepe au nenosiri si sahihi."
+
+msgid "Your details are saved."
+msgstr "Maelezo yako yamehifadhiwa."
+
+msgid "Your password is changed. Sign in with the new one."
+msgstr "Nenosiri lako limebadilishwa. Ingia kwa nenosiri jipya."
+
+msgid "Too many tries. Wait 15 minutes, or reset your password."
+msgstr "Umejaribu mara nyingi mno. Subiri dakika 15, au weka nenosiri jipya."
+
+msgid "The email could not be sent right now. Please try again later."
+msgstr "Barua pepe haikuweza kutumwa kwa sasa. Tafadhali jaribu tena baadaye."
+
+msgid "How did you pay the deposit?"
+msgstr "Ulilipaje amana?"
+
+msgid "Receipt number"
+msgstr "Nambari ya risiti"
+
+msgid "The M-Pesa code, or the number on the bank or cash receipt."
+msgstr "Nambari ya M-Pesa, au nambari iliyo kwenye risiti ya benki au ya pesa taslimu."
+
+msgid "Message (optional)"
+msgstr "Ujumbe (si lazima)"
+
+msgid "Accept the terms to book."
+msgstr "Kubali masharti ili kuweka nafasi."
+
+msgid "Pick the day the first payment is due."
+msgstr "Chagua siku ya malipo ya kwanza."
+
+msgid "Enter the price in whole shillings."
+msgstr "Weka bei kwa shilingi kamili."
+
+msgid "This time has already passed. Pick a later one."
+msgstr "Wakati huu umeshapita. Chagua wa baadaye."
+
+msgid "Pick a day in the next three months."
+msgstr "Chagua siku ndani ya miezi mitatu ijayo."
+
+msgid "For example, when you want to move in"
+msgstr "Kwa mfano, lini unataka kuhamia"
+
+msgid "Enter the receipt number."
+msgstr "Weka nambari ya risiti."
+
+msgid "Enter a Safaricom number, like 0712 345 678."
+msgstr "Weka nambari ya Safaricom, kama 0712 345 678."
+
+msgid "Pick a first payment day within the next year."
+msgstr "Chagua siku ya malipo ya kwanza ndani ya mwaka ujao."
+
+msgid "Your booking request is taken back."
+msgstr "Ombi lako la kuweka nafasi limeondolewa."
+
+msgid "The tour is confirmed."
+msgstr "Ziara imethibitishwa."
+
+msgid "The tour is cancelled."
+msgstr "Ziara imeghairiwa."
+
+msgid "We asked the agent for the new time."
+msgstr "Tumemwomba wakala muda mpya."
+
+msgid "Pick a day and a time."
+msgstr "Chagua siku na saa."
+
+msgid "This customer booked without an account. Please call or send an email."
+msgstr "Mteja huyu alipanga bila akaunti. Tafadhali piga simu au tuma barua pepe."
+
+msgid "You manage this property yourself."
+msgstr "Unasimamia mali hii mwenyewe."
+
+msgid "This tour is already over."
+msgstr "Ziara hii imeshapita."
+
+msgid "You have already asked to book this one. See My bookings for the answer."
+msgstr "Tayari umeomba kuweka nafasi ya mali hii. Tazama Nafasi nilizoweka upate jibu."
+
+msgid "This request has already been answered."
+msgstr "Ombi hili tayari limejibiwa."
+
+msgid "This property is already taken."
+msgstr "Mali hii tayari imechukuliwa."
+
+msgid "The customer has not paid the deposit yet. You will hear from us when they do."
+msgstr "Mteja bado hajalipa amana. Tutakuarifu akilipa."
+
+msgid "This booking can no longer be changed."
+msgstr "Nafasi hii haiwezi kubadilishwa tena."
+
+msgid "An agent already manages this property."
+msgstr "Tayari kuna wakala anayesimamia mali hii."
+
+msgid "You have already asked an agent about this property."
+msgstr "Tayari umemwomba wakala kuhusu mali hii."
+
+msgid "This arrangement has already ended."
+msgstr "Mpango huu umeshaisha."
+
+msgid "This agent does not use the chat yet. Please call or send an email."
+msgstr "Wakala huyu hatumii mazungumzo bado. Tafadhali piga simu au tuma barua pepe."
+
+msgid "This is your own profile."
+msgstr "Huu ni wasifu wako mwenyewe."
+
+msgid "There is no new time to accept."
+msgstr "Hakuna muda mpya wa kukubali."
+
+msgid "Pick a room or a listing, not both."
+msgstr "Chagua chumba au tangazo, si vyote viwili."
+
+msgid "That was a lot of payment requests in a short time. Wait a few minutes and try again."
+msgstr "Umetuma maombi mengi ya malipo kwa muda mfupi. Subiri dakika chache kisha ujaribu tena."
+
+msgid "This bill is already closed."
+msgstr "Bili hii imeshafungwa."
+
+msgid "M-Pesa payments are not switched on yet."
+msgstr "Malipo ya M-Pesa hayajawashwa bado."
+
+msgid "We are already sending the request to your phone."
+msgstr "Tayari tunatuma ombi kwenye simu yako."
+
+msgid "Pick a photo or a PDF."
+msgstr "Chagua picha au PDF."
+
+msgid "What should others know? (optional)"
+msgstr "Wengine wanapaswa kujua nini? (si lazima)"
+
+msgid "Send a photo (JPG or PNG) or a PDF."
+msgstr "Tuma picha (JPG au PNG) au PDF."
+
+msgid "Was it like the photos? How are water, noise and security?"
+msgstr "Je, ilikuwa kama kwenye picha? Maji, kelele na ulinzi vikoje?"
+
+msgid "This file is not a photo or a PDF."
+msgstr "Faili hii si picha wala PDF."
+
+msgid "You can review a property once, after you visited or booked it."
+msgstr "Unaweza kutoa maoni kuhusu mali mara moja, baada ya kuitembelea au kuweka nafasi."
+
+msgid "Thank you. Your review helps the next person."
+msgstr "Asante. Maoni yako yatamsaidia mtu anayefuata."
+
+msgid "You have sent several reports already. Please try again in an hour."
+msgstr "Umetuma ripoti kadhaa tayari. Tafadhali jaribu tena baada ya saa moja."
+
+msgid "Thank you. Our team looks at it, and takes it off the site if something is wrong."
+msgstr "Asante. Timu yetu itaiangalia, na kuiondoa kwenye tovuti kama kuna tatizo."
+
+msgid "We are already checking this document."
+msgstr "Tayari tunakagua hati hii."
+
+msgid "Alert removed."
+msgstr "Arifa imeondolewa."
+
+msgid "You get emails for this alert."
+msgstr "Utapata barua pepe za arifa hii."
+
+msgid "This alert only shows on the site now."
+msgstr "Arifa hii sasa itaonekana kwenye tovuti tu."
+
+msgid "You already get alerts for this search."
+msgstr "Tayari unapata arifa za utafutaji huu."
+
+msgid "The map is not available right now. Please try again."
+msgstr "Ramani haipatikani kwa sasa. Tafadhali jaribu tena."
+
+msgid "Phone (optional)"
+msgstr "Simu (si lazima)"
+
+msgid "You have sent several messages already. Please try again in an hour."
+msgstr "Umetuma ujumbe kadhaa tayari. Tafadhali jaribu tena baada ya saa moja."
+
+msgid "Thank you. We have your message and will answer by email."
+msgstr "Asante. Tumepokea ujumbe wako na tutakujibu kwa barua pepe."
+
+msgid "One M-Pesa payment can be up to KSh #. Pay the rest with a second one."
+msgstr "Malipo moja ya M-Pesa hayawezi kuzidi KSh #. Lipa kiasi kilichobaki kwa malipo ya pili."
+
+msgid "featured properties"
+msgstr "mali maalum"
+
+msgid "KSh # to KSh #"
+msgstr "KSh # hadi KSh #"
+
+msgid "from KSh #"
+msgstr "kuanzia KSh #"
+
+msgid "up to KSh #"
+msgstr "hadi KSh #"
+
+#, python-format
+msgid "Your request is sent. It is booked once %(agent_name)s accepts it."
+msgstr "Ombi lako limetumwa. Nafasi ni yako %(agent_name)s akikubali."
+
+#, python-format
+msgid "Alert saved. We tell you when something new fits: %(search)s."
+msgstr "Arifa imehifadhiwa. Tutakuambia kitu kipya kikifaa: %(search)s."
+
+msgid "I want to rent or buy"
+msgstr "Nataka kupanga au kununua"
+
+msgid "I list for other people"
+msgstr "Natangaza kwa niaba ya wengine"
+
+msgid "I list what I own"
+msgstr "Natangaza mali yangu"
+
+msgid "I build and sell homes"
+msgstr "Najenga na kuuza nyumba"
+
+msgid "That is a lot of requests. Please try again in an hour, or call the agent."
+msgstr "Hayo ni maombi mengi. Tafadhali jaribu tena baada ya saa moja, au mpigie wakala simu."
+
+msgid "How do you pay the deposit?"
+msgstr "Utalipaje amana?"
+
+msgid "Bank, already paid"
+msgstr "Benki, tayari imelipwa"
+
+msgid "Cash, already paid"
+msgstr "Pesa taslimu, tayari imelipwa"
+
+msgid "Card, already paid"
+msgstr "Kadi, tayari imelipwa"
+
+msgid "Other, already paid"
+msgstr "Nyingine, tayari imelipwa"
+
+msgid "This field is required."
+msgstr "Sehemu hii inahitajika."
+
+msgid "Enter a number."
+msgstr "Weka nambari."
+
+#, python-format
+msgid "We could not find %(name)s in Kenya"
+msgstr "Hatukupata %(name)s nchini Kenya"
+
+msgid "Map search is not available right now, please try again"
+msgstr "Utafutaji wa ramani haupatikani kwa sasa, tafadhali jaribu tena"
+
+msgid "Country of origin"
+msgstr "Nchi ya asili"

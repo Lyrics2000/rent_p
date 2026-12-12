@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{% trans "Log in" %}{% endblock %}
+
+{% block content %}
+<section class="simple-page">
+    <form class="panel panel--narrow" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{next}}">
+        <h1>{% trans "Sign in" %}</h1>
+        {% if form.non_field_errors %}<p class="form-message">{{form.non_field_errors.0|tr}}</p>{% endif %}
+        {% include 'form_fields.html' with fields=form %}
+        <button class="button button--full" type="submit">{% trans "Sign in" %}</button>
+        {% if facebook %}<a class="button button--ghost button--full" href="{% url 'social:begin' 'facebook' %}"><i class="fab fa-facebook-f"></i>&nbsp; {% trans "Sign in with Facebook" %}</a>{% endif %}
+        <p class="panel__links"><a href="{% url 'account:forgot_password' %}">{% trans "Forgot your password?" %}</a> <span>{% trans "New here?" %} <a href="{% url 'account:sign_up' %}">{% trans "Sign up" %}</a></span></p>
+    </form>
+</section>
+{% endblock content %}

@@ -1,0 +1,23 @@
+{% comment %}Draws the fields in "fields" with their labels, help and errors.{% endcomment %}
+{% for field in fields %}
+{% if field.is_hidden %}{{field}}{% if field.errors %}<p class="form-error">{{field.errors.0|tr}}</p>{% endif %}
+{% elif field.field.widget.input_type == 'checkbox' and not field.field.choices %}
+<div class="form-row form-row--check">
+    <label>{{field}} <span>{{field.label|tr}}</span></label>
+    {% if field.help_text %}<small>{{field.help_text|tr}}</small>{% endif %}
+    {% if field.errors %}<p class="form-error">{{field.errors.0|tr}}</p>{% endif %}
+</div>
+{% elif field.name == 'remove' %}
+<fieldset class="form-row form-row--wide photo-picks">
+    <legend>{{field.label|tr}}</legend>
+    {% for option in field %}<label>{{option.tag}}<img src="{{option.data.value.instance.image.url}}" alt="Photo {{forloop.counter}}"></label>{% endfor %}
+</fieldset>
+{% else %}
+<div class="form-row {% if field.field.widget.attrs.rows or field.field.widget.input_type == 'file' %}form-row--wide{% endif %}">
+    <label for="{{field.id_for_label}}">{{field.label|tr}}</label>
+    {{field|in_language}}
+    {% if field.help_text %}<small>{{field.help_text|tr}}</small>{% endif %}
+    {% if field.errors %}<p class="form-error">{{field.errors.0|tr}}</p>{% endif %}
+</div>
+{% endif %}
+{% endfor %}

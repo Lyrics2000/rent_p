@@ -1,0 +1,12 @@
+{% load static %}
+{% if agent.agent_profile_picture %}
+<img src="{{agent.agent_profile_picture.url}}" alt="">
+{% else %}
+<img src="{% static 'images/place_holder.jpeg' %}" alt="">
+{% endif %}
+<h3><a href="{% url 'homepage:agent_detail' agent.agent_id %}">{{agent.agent_name}}</a></h3>
+{% include 'badge.html' %}
+<p>{{agent.kind|tr}}{% if agent.company %}, {{agent.company}}{% endif %}</p>
+{% if trust.agent_rating.count %}<p class="rating">{% include 'stars.html' with value=trust.agent_rating.average %} {{trust.agent_rating.average|floatformat:1}} ({% blocktrans count n=trust.agent_rating.count trimmed %}{{ n }} review{% plural %}{{ n }} reviews{% endblocktrans %})</p>{% endif %}
+<p><a href="tel:{{agent.mobile_number}}"><i class="fas fa-phone"></i> {{agent.mobile_number}}</a></p>
+<p><a href="mailto:{{agent.email}}"><i class="fas fa-envelope"></i> {{agent.email}}</a></p>

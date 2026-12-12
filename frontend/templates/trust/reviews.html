@@ -1,0 +1,5 @@
+{% if trust.reviews or trust.can_review %}
+<h2 id="reviews">{% trans "Reviews" %}</h2>
+{% if trust.can_review %}<p><a class="button" href="{% url 'trust:review' trust.kind item.id %}">{% trans "Write a review" %}</a></p>{% endif %}
+{% for review in trust.reviews %}{% include 'review_card.html' %}{% endfor %}
+{% endif %}

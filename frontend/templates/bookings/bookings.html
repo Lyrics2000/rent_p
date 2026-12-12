@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-head">
+    <h1>{% trans "My bookings" %}</h1>
+    <p>{% trans "A property is yours to move into or buy once its owner or agent accepts the booking." %}</p>
+</section>
+
+<section class="stack">
+    {% for booking in reservations %}
+    {% with card=booking.item.card agent=booking.manager %}
+    <article class="deal">
+        <a class="deal__photo" href="{{card.url}}"><img src="{{card.photo}}" alt=""></a>
+        <div class="deal__main">
+            <div class="deal__top">
+                <span class="pill pill--{{booking.status}}">{{booking.get_status_display|tr}}</span>
+                <h2><a href="{{card.url}}">{{card.title}} {{card.subtitle}}</a></h2>
+                <p>{{card.price}}{{card.period|tr}}{% if card.location %}, {{card.location}}{% endif %}</p>
+                <p>{% blocktrans trimmed with created_at=booking.created_at|date:"j F Y" %}Asked on {{ created_at }}{% endblocktrans %}{% if booking.payment %}{% blocktrans trimmed with deposit=booking.deposit|floatformat:"-2g" get_method_display=booking.payment.get_method_display|tr %}, deposit KSh {{ deposit }} by {{ get_method_display }}{% endblocktrans %}{% if booking.payment.receipt %}{% blocktrans trimmed with receipt=booking.payment.receipt %}, receipt {{ receipt }}{% endblocktrans %}{% endif %}{% if booking.payment.status == 'refund_due' %} {% trans "(we are sending it back)" %}{% elif booking.payment.status == 'refunded' %} {% trans "(sent back to you)" %}{% elif booking.payment.collected and booking.payment.status != 'paid' %} {% trans "(not paid)" %}{% elif booking.payment.status == 'pending' %} {% trans "(being checked)" %}{% elif booking.payment.status == 'paid' %} {% trans "(received)" %}{% endif %}{% else %}{% trans ", no deposit asked" %}{% endif %}</p>
+            </div>
+            {% if booking.reply %}<blockquote><strong>{{agent.agent_name}}:</strong> {{booking.reply|linebreaksbr}}</blockquote>{% endif %}
+            {% if booking.terms %}<details class="deal__terms"><summary>{% trans "The terms you accepted" %}</summary><p>{{booking.terms|linebreaksbr}}</p></details>{% endif %}
+            <div class="deal__contact">
+                <a href="{% url 'homepage:agent_detail' agent.agent_id %}">{{agent.agent_name}}</a>
+                <a href="tel:{{agent.mobile_number}}"><i class="fas fa-phone"></i> {% blocktrans trimmed with mobile_number=agent.mobile_number %}Call {{ mobile_number }}{% endblocktrans %}</a>
+                {% if agent.user_id %}<a href="{% url 'bookings:conversation_about' 'booking' booking.id %}"><i class="fas fa-comment"></i> {% trans "Message" %}</a>{% endif %}
+                {% if booking.payment %}<a href="{% url 'payment:statement' %}?property={{card.key}}"><i class="fas fa-receipt"></i> {% trans "Payments" %}</a>{% endif %}
+                {% if booking.status == 'accepted' and booking.starts_on %}<a href="{% url 'payment:bills' %}"><i class="fas fa-file-invoice"></i> {% trans "Bills to pay" %}</a>{% endif %}
+            </div>
+            {% if booking.status == 'accepted' and booking.can_review %}<a class="button button--ghost" href="{% if booking.room_id %}{% url 'trust:review' 'room' booking.room_id %}{% else %}{% url 'trust:review' 'listing' booking.listing_id %}{% endif %}">{% trans "Write a review" %}</a>{% endif %}
+            {% if booking.status == 'requested' and booking.payment.collected and booking.payment.status != 'paid' and can_pay %}
+            <form class="pay-line" method="post" action="{% url 'payment:pay_again' booking.payment.id %}">
+                {% csrf_token %}
+                <p>{% blocktrans trimmed with agent_name=agent.agent_name %}{{ agent_name }} gets your request once the deposit is paid.{% endblocktrans %}</p>
+                <input class="field" type="tel" name="phone" value="{{booking.phone}}" aria-label="{% trans 'M-Pesa phone number' %}" required>
+                <button class="button">{% blocktrans trimmed with deposit=booking.deposit|floatformat:"-2g" %}Pay KSh {{ deposit }}{% endblocktrans %}</button>
+            </form>
+            {% endif %}
+            {% if booking.status == 'requested' %}
+            <div class="deal__actions">
+                <form method="post" action="{% url 'bookings:booking_cancel' booking.id %}" onsubmit="return confirm('{% filter escapejs %}{% trans "Take back this booking request?" %}{% if booking.payment.collected and booking.payment.status == 'paid' %} {% trans "We will send your deposit back." %}{% elif booking.payment and not booking.payment.collected %} {% blocktrans trimmed with agent_name=agent.agent_name %}Ask {{ agent_name }} about your deposit.{% endblocktrans %}{% endif %}{% endfilter %}')">{% csrf_token %}<button class="link-button">{% trans "Take back the request" %}</button></form>
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    {% endwith %}
+    {% empty %}
+    <div class="panel panel--note">
+        <i class="fas fa-handshake"></i>
+        <p>{% trans "You have not booked anything yet." %}</p>
+        <a class="button" href="{% url 'homepage:listing_listview' %}">{% trans "See what is available" %}</a>
+    </div>
+    {% endfor %}
+</section>
+{% include 'index_files/footer.html' %}
+{% endblock content %}

@@ -1,0 +1,6 @@
+<div class="safety{% if not agent.verified_at %} safety--strong{% endif %}">
+    <strong><i class="fas fa-shield-alt"></i> {% trans "Stay safe" %}</strong>
+    {% if not agent.verified_at %}<p>{% blocktrans trimmed with agent_name=agent.agent_name %}We have not checked the ID of {{ agent_name }} yet.{% endblocktrans %}</p>{% endif %}
+    <p>{% trans "Visit first. Never send money to a personal number to hold a property. Pay on Rentobay, so there is a receipt." %}</p>
+    <a href="{% url 'trust:safety' %}">{% trans "How to spot a scam" %}</a>
+</div>

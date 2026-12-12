@@ -1,0 +1,57 @@
+{% with card=tour.item.card agent=tour.manager %}
+<article class="deal">
+    <a class="deal__photo" href="{{card.url}}"><img src="{{card.photo}}" alt=""></a>
+    <div class="deal__main">
+        <div class="deal__top">
+            <span class="pill pill--{% if tour.is_past and tour.status == 'confirmed' %}old{% else %}{{tour.status}}{% endif %}">{% if tour.is_past and tour.status == 'confirmed' %}{% trans "Visited" %}{% elif tour.is_past and tour.status == 'pending' %}{% trans "Not answered" %}{% else %}{{tour.get_status_display|tr}}{% endif %}</span>
+            <h2><a href="{{card.url}}">{{card.title}} {{card.subtitle}}</a></h2>
+            <p class="deal__when"><i class="far fa-clock"></i> {% if tour.starts_at %}{{tour.starts_at|date:"l j F, g:i A"}}{% else %}{% trans "The time is not agreed yet" %}{% endif %}</p>
+            <p>{{card.price}}{{card.period|tr}}{% if card.location %}, {{card.location}}{% endif %}</p>
+            <p>{% if tour.fee %}{% blocktrans trimmed with fee=tour.fee|floatformat:"-2g" %}Visit fee KSh {{ fee }},{% endblocktrans %} {% if tour.fee_paid %}{% trans "received by the agent" %}{% else %}{% trans "pay the agent directly" %}{% endif %}{% else %}{% trans "Free visit" %}{% endif %}</p>
+        </div>
+        {% if tour.reply %}<blockquote><strong>{{agent.agent_name}}:</strong> {{tour.reply|linebreaksbr}}</blockquote>{% endif %}
+        {% if tour.item.tour_advice and tour.is_open %}<p class="deal__advice"><i class="far fa-lightbulb"></i> {{tour.item.tour_advice|linebreaksbr}}</p>{% endif %}
+
+        <div class="deal__contact">
+            <a href="{% url 'homepage:agent_detail' agent.agent_id %}">{{agent.agent_name}}</a>
+            <a href="tel:{{agent.mobile_number}}"><i class="fas fa-phone"></i> {% blocktrans trimmed with mobile_number=agent.mobile_number %}Call {{ mobile_number }}{% endblocktrans %}</a>
+            {% if agent.user_id %}<a href="{% url 'bookings:conversation_about' 'tour' tour.id %}"><i class="fas fa-comment"></i> {% trans "Message" %}</a>
+            {% else %}<a href="mailto:{{agent.email}}"><i class="fas fa-envelope"></i> {% trans "Email" %}</a>{% endif %}
+            {% if tour.is_open and tour.status == 'confirmed' %}<a href="{% url 'bookings:tour_calendar' tour.id %}"><i class="fas fa-calendar-plus"></i> {% trans "Add to my calendar" %}</a>{% endif %}
+        </div>
+
+        {% if tour.is_open %}
+        <div class="deal__actions">
+            {% if tour.status == 'suggested' %}
+            <form method="post" action="{% url 'bookings:tour_update' tour.id %}">{% csrf_token %}<button class="button" name="action" value="accept">{% trans "Accept this time" %}</button></form>
+            {% endif %}
+            <form class="inline-form" method="post" action="{% url 'bookings:tour_update' tour.id %}">
+                {% csrf_token %}<input type="hidden" name="action" value="reminder">
+                <label for="remind-{{tour.id}}">{% trans "Remind me" %}</label>
+                <select class="field" id="remind-{{tour.id}}" name="remind_before" onchange="this.form.submit()">
+                    {% for hours, label in reminders %}<option value="{{hours}}" {% if hours == tour.remind_before %}selected{% endif %}>{{label|tr}}</option>{% endfor %}
+                </select>
+                <noscript><button class="button button--ghost">{% trans "Save" %}</button></noscript>
+            </form>
+            <details>
+                <summary>{% trans "Ask for another time" %}</summary>
+                <form class="inline-form" method="post" action="{% url 'bookings:tour_update' tour.id %}">
+                    {% csrf_token %}<input type="hidden" name="action" value="time">
+                    <input class="field" type="datetime-local" name="starts_at" aria-label="{% trans 'New time' %}" required>
+                    <button class="button">{% trans "Send" %}</button>
+                </form>
+            </details>
+            <form method="post" action="{% url 'bookings:tour_update' tour.id %}" onsubmit="return confirm('{% filter escapejs %}{% trans "Cancel this tour?" %}{% endfilter %}')">{% csrf_token %}<button class="link-button" name="action" value="cancel">{% trans "Cancel the tour" %}</button></form>
+        </div>
+        {% elif tour.item.available or tour.is_past and tour.status == 'confirmed' %}
+        <div class="deal__actions">
+            {% if tour.is_past and tour.status == 'confirmed' and tour.can_review %}<a class="button" href="{% if tour.room_id %}{% url 'trust:review' 'room' tour.room_id %}{% else %}{% url 'trust:review' 'listing' tour.listing_id %}{% endif %}">{% trans "Write a review" %}</a>{% endif %}
+            {% if tour.item.available %}
+            <a class="button" href="{{card.book_url}}">{% trans "Book it" %}</a>
+            <a class="button button--ghost" href="{{card.tour_url}}">{% trans "Visit again" %}</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</article>
+{% endwith %}

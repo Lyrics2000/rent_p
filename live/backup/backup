@@ -1,0 +1,26 @@
+#!/bin/bash
+# Makes one backup: the database, the photos and the documents in one locked file.
+set -euo pipefail
+umask 077
+
+name="rentobay-$(date +%Y-%m-%d-%H%M)"
+work=$(mktemp -d)
+trap 'rm -rf "$work" "/backups/$name.part"' EXIT
+
+pg_dump --format=custom --no-owner --file="$work/database.dump"
+pg_restore --list "$work/database.dump" > /dev/null
+tar -C /data -cf "$work/files.tar" media private
+tar -C "$work" -cz database.dump files.tar \
+    | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSWORD -out "/backups/$name.part"
+# A backup only counts once it opens again
+openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_PASSWORD -in "/backups/$name.part" | tar -tz > /dev/null
+mv "/backups/$name.part" "/backups/$name.tar.gz.enc"
+
+if [ -n "${BACKUP_REMOTE:-}" ]; then
+    rclone copy "/backups/$name.tar.gz.enc" "$BACKUP_REMOTE"
+    rclone delete "$BACKUP_REMOTE" --include 'rentobay-*.tar.gz.enc' --min-age "${BACKUP_KEEP_DAYS:-14}d"
+fi
+find /backups -name 'rentobay-*.tar.gz.enc' -mtime "+${BACKUP_KEEP_DAYS:-14}" -delete
+date +%s > /backups/last-good
+chmod 644 /backups/last-good
+echo "Backup made: $name.tar.gz.enc ($(du -h "/backups/$name.tar.gz.enc" | cut -f1))"

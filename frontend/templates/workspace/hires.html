@@ -1,0 +1,42 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>{% if profile.kind == 'Agent' %}Owners you work for{% else %}Agents who work for you{% endif %}</h1>
+
+{% for hire in received %}
+<article class="panel hire">
+    <span class="pill pill--{{hire.status}}">{% if hire.status == 'requested' %}New request{% elif hire.status == 'accepted' %}You manage it{% else %}{{hire.get_status_display}}{% endif %}</span>
+    <h3><a href="{{hire.item.get_absolute_url}}">{{hire.item}}</a></h3>
+    <p>From {{hire.owner.agent_name}} ({{hire.owner.kind|lower}}), <a href="tel:{{hire.owner.mobile_number}}">{{hire.owner.mobile_number}}</a></p>
+    {% if hire.commission %}<p>Offers: {{hire.commission}}</p>{% endif %}
+    {% if hire.message %}<blockquote>{{hire.message|linebreaksbr}}</blockquote>{% endif %}
+    {% if hire.status == 'requested' %}
+    <form class="answer-form" method="post" action="{% url 'workspace:hire_answer' hire.id %}">
+        {% csrf_token %}
+        <label for="reply-{{hire.id}}">Message (optional)</label>
+        <textarea class="field field--text" id="reply-{{hire.id}}" name="reply" rows="2" maxlength="500"></textarea>
+        <div><button class="button" name="answer" value="accept">Accept and manage it</button> <button class="link-button" name="answer" value="decline">Decline</button></div>
+    </form>
+    {% elif hire.status == 'accepted' %}
+    <form method="post" action="{% url 'workspace:hire_answer' hire.id %}" onsubmit="return confirm('Give this property back to the owner?')">{% csrf_token %}<button class="link-button" name="answer" value="end">Stop managing it</button></form>
+    {% endif %}
+</article>
+{% endfor %}
+
+{% for hire in made %}
+<article class="panel hire">
+    <span class="pill pill--{{hire.status}}">{{hire.get_status_display}}</span>
+    <h3><a href="{{hire.item.get_absolute_url}}">{{hire.item}}</a></h3>
+    <p>Agent: <a href="{% url 'homepage:agent_detail' hire.agent.agent_id %}">{{hire.agent.agent_name}}</a>, <a href="tel:{{hire.agent.mobile_number}}">{{hire.agent.mobile_number}}</a></p>
+    {% if hire.commission %}<p>You offer: {{hire.commission}}</p>{% endif %}
+    {% if hire.reply %}<blockquote>{{hire.reply|linebreaksbr}}</blockquote>{% endif %}
+    {% if hire.status == 'requested' or hire.status == 'accepted' %}
+    <form method="post" action="{% url 'workspace:hire_answer' hire.id %}" onsubmit="return confirm('{% if hire.status == 'accepted' %}End this and manage the property yourself?{% else %}Take back this request?{% endif %}')">{% csrf_token %}<button class="link-button" name="answer" value="end">{% if hire.status == 'accepted' %}Manage it myself again{% else %}Take back the request{% endif %}</button></form>
+    {% endif %}
+</article>
+{% endfor %}
+
+{% if not received and not made %}
+<p class="muted">{% if profile.kind == 'Agent' %}Nothing here yet. Owners and developers can ask you to manage a property, and their requests show here.{% else %}Nothing here yet. Open <a href="{% url 'workspace:properties' %}">Properties</a> and press Hire an agent next to the one you want to hand over.{% endif %}</p>
+{% endif %}
+{% endblock workspace %}

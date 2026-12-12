@@ -1,0 +1,4 @@
+{% if item.hire.status == 'requested' %}<span class="muted">Waiting for {{item.hire.agent.agent_name}} to agree to manage it</span>
+{% elif not item.managed %}<span class="muted">Managed by {{item.agent.agent_name}}</span>
+{% elif item.owned_by and item.owned_by != profile %}<span class="muted">For {{item.owned_by.agent_name}}</span>
+{% elif item.owned_by %}<a class="link-button" href="{% url 'workspace:hire_new' kind item.id %}">Hire an agent</a>{% endif %}

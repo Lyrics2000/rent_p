@@ -1,0 +1,1 @@
+{% if rating.count %}<p class="rating">{% include 'stars.html' with value=rating.average %} <strong>{{rating.average|floatformat:1}}</strong> <a href="#reviews">{% blocktrans count n=rating.count trimmed %}{{ n }} review{% plural %}{{ n }} reviews{% endblocktrans %}</a></p>{% endif %}

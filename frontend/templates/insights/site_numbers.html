@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Numbers of the site{% endblock %}
+
+{% block content %}
+<section class="stack">
+    <div class="stack__head"><h1>Numbers of the site</h1><p>Only staff can see this page.</p></div>
+    <h2>Waiting for you</h2>
+    <div class="counts">
+        {% for item in site.waiting %}<a href="{% url item.url %}"><strong>{{item.number}}</strong> {{item.name}}</a>{% endfor %}
+    </div>
+    <h2>Rentobay</h2>
+    <div class="counts">
+        <div><span>Earned with plans and featured places</span><strong>KSh {{site.earned|floatformat:"g"}}</strong></div>
+        <div><span>New accounts</span><strong>{{site.joined|floatformat:"g"}}</strong></div>
+        <div><span>Properties on the site</span><strong>{{site.on_site|floatformat:"g"}}</strong></div>
+        {% for item in site.people %}<div><span>{{item.name}} accounts</span><strong>{{item.number|floatformat:"g"}}</strong></div>{% endfor %}
+    </div>
+    <h2>Visitors and leads</h2>
+    {% include 'numbers_report.html' %}
+</section>
+{% endblock content %}

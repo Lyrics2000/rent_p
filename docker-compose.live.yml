@@ -1,0 +1,86 @@
+# For a server on the internet. LIVE.md explains the steps. Start it with:
+#   docker compose -f docker-compose.yml -f docker-compose.live.yml up -d --build
+x-live: &live
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "5"}
+
+x-settings: &settings
+  DB_HOST: db
+  DB_PORT: "5432"
+  REDIS_URL: redis://redis:6379
+  # Safe values, whatever .env says
+  DEBUG: "False"
+  SEED_DEMO_DATA: "False"
+  ALLOWED_HOSTS: ${DOMAIN:?Write the name of the site in .env, like DOMAIN=rentobay.co.ke}
+  SITE_URL: https://${DOMAIN}
+
+services:
+  db:
+    <<: *live
+  redis:
+    <<: *live
+  backend:
+    <<: *live
+    environment: *settings
+  reminders:
+    <<: *live
+    environment:
+      <<: *settings
+      # It sends an email when the last good backup is too old
+      BACKUP_DIR: /backups
+    volumes:
+      - private_files:/app/private
+      - ./backups:/backups:ro
+
+  frontend:
+    <<: *live
+    # Only Caddy can reach it
+    ports: !reset []
+    volumes:
+      - static_files:/srv/static:ro
+      - ./backend/media_cdn:/srv/media:ro
+      - ./live/real_ip.conf:/etc/nginx/conf.d/real_ip.conf:ro
+
+  # Answers visitors on https, and gets and renews the certificate by itself
+  caddy:
+    <<: *live
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./live/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - frontend
+
+  # Saves the database, the photos and the documents every night in ./backups
+  backup:
+    <<: *live
+    build: ./live/backup
+    environment:
+      PGHOST: db
+      PGDATABASE: ${DB_NAME}
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      TZ: Africa/Nairobi
+      BACKUP_HOUR: ${BACKUP_HOUR:-2}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_PASSWORD: ${BACKUP_PASSWORD:?Write a long BACKUP_PASSWORD in .env. The backups hold IDs and title deeds, so they are locked with it}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+    volumes:
+      - ./backups:/backups
+      - ./backend/media_cdn:/data/media
+      - private_files:/data/private
+      - ./live/rclone:/root/.config/rclone
+    depends_on:
+      # It makes the tables first
+      backend:
+        condition: service_healthy
+
+volumes:
+  caddy_data:

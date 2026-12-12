@@ -1,0 +1,9 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Tours</h1>
+<h2>Waiting for your answer</h2>
+{% for tour in waiting %}{% include 'workspace_tour.html' %}{% empty %}<p class="muted">You have answered every request.</p>{% endfor %}
+{% if coming %}<h2>Coming up</h2>{% for tour in coming %}{% include 'workspace_tour.html' %}{% endfor %}{% endif %}
+{% if old %}<h2>Earlier</h2>{% for tour in old %}{% include 'workspace_tour.html' %}{% endfor %}{% endif %}
+{% endblock workspace %}

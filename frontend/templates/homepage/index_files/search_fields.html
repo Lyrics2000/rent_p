@@ -1,0 +1,34 @@
+{% comment %}
+The filters of one category. Takes "category" from property_search.form_for, and optionally "form_id" when
+the fields stand outside their form. With "no_price" the price lists are left out.
+static/js/search_filters.js changes the price lists and turns the lease filter on.
+{% endcomment %}
+{% for field in category.fields %}
+{% if not field.toggle %}
+<label class="search-field"><span>{{field.label|tr}}</span>
+    <select class="field" name="{{field.name}}" {% if form_id %}form="{{form_id}}"{% endif %} {% if field.off %}disabled{% endif %}>
+        {% if field.anything %}<option value="">{{field.anything|tr}}</option>{% endif %}
+        {% for value, label in field.options %}<option value="{{value}}" {% if value == field.value %}selected{% endif %}>{{label|tr}}</option>{% endfor %}
+    </select>
+</label>
+{% endif %}
+{% endfor %}
+{% if not no_price %}
+<label class="search-field"><span>{% trans "Min price" %}</span>
+    <select class="field" name="min" {% if form_id %}form="{{form_id}}"{% endif %}>
+        <option value="">{% trans "Min price" %}</option>
+        {% for value, label in category.prices %}<option value="{{value}}" {% if value == category.min %}selected{% endif %}>{{label|tr}}</option>{% endfor %}
+    </select>
+</label>
+<label class="search-field"><span>{% trans "Max price" %}</span>
+    <select class="field" name="max" {% if form_id %}form="{{form_id}}"{% endif %}>
+        <option value="">{% trans "Max price" %}</option>
+        {% for value, label in category.prices %}<option value="{{value}}" {% if value == category.max %}selected{% endif %}>{{label|tr}}</option>{% endfor %}
+    </select>
+</label>
+{% endif %}
+<div class="search-toggles">
+    {% for field in category.fields %}{% if field.toggle %}
+    <label class="search-toggle"><input type="checkbox" name="{{field.name}}" value="yes" {% if form_id %}form="{{form_id}}"{% endif %} {% if field.value %}checked{% endif %}><span>{{field.options.0.1|tr}}</span></label>
+    {% endif %}{% endfor %}
+</div>

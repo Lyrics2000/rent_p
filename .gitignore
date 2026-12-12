@@ -1,1 +1,10 @@
 env/
+.env
+__pycache__/
+*.pyc
+backend/media_cdn/demo/
+backend/static_cdn/
+backend/private/
+*.mo
+backups/
+live/rclone/

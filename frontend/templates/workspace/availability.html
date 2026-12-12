@@ -1,0 +1,1 @@
+<form method="post" action="{% url 'workspace:availability' kind item.id %}">{% csrf_token %}<button class="link-button" name="available" value="{% if taken %}yes{% else %}no{% endif %}">{% if taken %}Make available{% else %}Mark as taken{% endif %}</button></form>

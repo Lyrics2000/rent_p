@@ -1,0 +1,11 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Public profile</h1>
+<p class="muted">{% if profile.approved %}Your profile is on the site. <a href="{% url 'homepage:agent_detail' profile.agent_id %}">See it</a>{% else %}Fill in everything, so our team can check it quickly.{% endif %}</p>
+<form class="panel" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-grid">{% include 'form_fields.html' with fields=form %}</div>
+    <button class="button" type="submit">Save</button>
+</form>
+{% endblock workspace %}

@@ -1,0 +1,5 @@
+{# The place field of a search form. static/js/place_search.js fills in the suggestions. #}
+<i class="fas fa-search place-search__icon"></i>
+<input class="place-search__input" id="search_id" type="search" name="location_search" aria-label="{% trans 'Search by place' %}" placeholder="{{placeholder|default:'City, neighbourhood or county'|tr}}" value="{{place_text|default:''}}" maxlength="200" autocomplete="off">
+<button class="button place-search__submit" type="submit">{% trans "Search" %}</button>
+<div class="place-search__suggestions" hidden></div>

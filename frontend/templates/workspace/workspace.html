@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="workspace">
+    <nav class="workspace__tabs" aria-label="Workspace">
+        <p><strong>{{profile.agent_name}}</strong><small>{{profile.kind}}</small>{% include 'badge.html' with agent=profile %}</p>
+        <a href="{% url 'workspace:overview' %}" {% if tab == 'overview' %}aria-current="page"{% endif %}><i class="fas fa-th-large"></i> Overview</a>
+        <a href="{% url 'workspace:tours' %}" {% if tab == 'tours' %}aria-current="page"{% endif %}><i class="fas fa-calendar-check"></i> Tours{% if waiting_tours %} <b>{{waiting_tours}}</b>{% endif %}</a>
+        <a href="{% url 'workspace:bookings' %}" {% if tab == 'bookings' %}aria-current="page"{% endif %}><i class="fas fa-handshake"></i> Bookings{% if waiting_bookings %} <b>{{waiting_bookings}}</b>{% endif %}</a>
+        <a href="{% url 'workspace:properties' %}" {% if tab == 'properties' %}aria-current="page"{% endif %}><i class="fas fa-building"></i> Properties</a>
+        <a href="{% url 'workspace:numbers' %}" {% if tab == 'numbers' %}aria-current="page"{% endif %}><i class="fas fa-chart-bar"></i> Numbers</a>
+        <a href="{% url 'workspace:payments' %}" {% if tab == 'payments' %}aria-current="page"{% endif %}><i class="fas fa-coins"></i> Payments</a>
+        <a href="{% url 'workspace:plans' %}" {% if tab == 'plans' %}aria-current="page"{% endif %}><i class="fas fa-star"></i> Plan and featured</a>
+        <a href="{% url 'workspace:verification' %}" {% if tab == 'verification' %}aria-current="page"{% endif %}><i class="fas fa-user-shield"></i> Verification</a>
+        <a href="{% url 'workspace:reviews' %}" {% if tab == 'reviews' %}aria-current="page"{% endif %}><i class="fas fa-star-half-alt"></i> Reviews</a>
+        <a href="{% url 'workspace:hires' %}" {% if tab == 'hires' %}aria-current="page"{% endif %}><i class="fas fa-user-tie"></i> {% if profile.kind == 'Agent' %}Owners{% else %}Agents{% endif %}{% if waiting_hires %} <b>{{waiting_hires}}</b>{% endif %}</a>
+        <a href="{% url 'bookings:conversations' %}"><i class="fas fa-comment"></i> Messages <b data-count="messages" {% if not unread.messages %}hidden{% endif %}>{{unread.messages}}</b></a>
+        <a href="{% url 'workspace:profile' %}" {% if tab == 'profile' %}aria-current="page"{% endif %}><i class="fas fa-id-card"></i> Public profile</a>
+    </nav>
+    <div class="workspace__body">
+        {% if not profile.approved %}
+        <p class="form-message">Our team still has to approve your profile. You can add properties now, and they show on the site once they are approved.</p>
+        {% endif %}
+        {% if not profile.verified_at and tab == 'overview' %}
+        <p class="form-message">Get the verified badge. <a href="{% url 'workspace:verification' %}">Send your ID{% if profile.kind == 'Agent' %} and licence{% endif %}</a> and people trust you sooner.</p>
+        {% endif %}
+        {% block workspace %}{% endblock workspace %}
+    </div>
+</section>
+{% endblock content %}

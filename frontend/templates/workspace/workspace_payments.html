@@ -1,0 +1,40 @@
+{% extends 'workspace.html' %}
+
+{% block workspace %}
+<h1>Payments</h1>
+<div class="counts">
+    <div><strong>KSh {{late_total|floatformat:"-2g"}}</strong> late</div>
+    <div><strong>KSh {{month_total|floatformat:"-2g"}}</strong> received this month</div>
+    <div><strong>KSh {{held_total|floatformat:"-2g"}}</strong> with Rentobay, on its way to you</div>
+</div>
+
+{% if late %}<h2>Late</h2>{% for bill in late %}{% include 'workspace_bill.html' %}{% endfor %}{% endif %}
+<h2>Coming up</h2>
+{% for bill in coming %}{% include 'workspace_bill.html' %}{% empty %}<p class="muted">No bills. They are made when you accept a booking.</p>{% endfor %}
+
+{% if received %}
+<h2>Received</h2>
+<div class="statement__room statement__room--plain">
+<table>
+    <thead><tr><th>Date</th><th>For</th><th>Customer</th><th>Receipt</th><th>Money</th><th class="statement__amount">Amount</th></tr></thead>
+    <tbody>
+    {% for payment in received %}
+    <tr>
+        <td>{{payment.paid_on|date:"j M Y"}}</td>
+        <td>{{payment.purpose}}, {{payment.item.card.title}} {{payment.item.card.subtitle}}</td>
+        <td>{{payment.user.display_name}}</td>
+        <td><a href="{% url 'payment:receipt' payment.id %}">{{payment.receipt|default:payment.number}}</a></td>
+        <td>{% if payment.payout %}Sent to you {{payment.payout.sent_on|date:"j M"}}{% elif payment.collected %}With Rentobay{% else %}Paid to you{% endif %}</td>
+        <td class="statement__amount">KSh {{payment.amount|floatformat:"-2g"}}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endif %}
+
+{% if payouts %}
+<h2>Sent to you by Rentobay</h2>
+<div class="rows">{% for payout in payouts %}<p><strong>KSh {{payout.amount|floatformat:"-2g"}}</strong> <span>{{payout.sent_on|date:"j F Y"}}{% if payout.reference %}, reference {{payout.reference}}{% endif %}</span></p>{% endfor %}</div>
+{% endif %}
+{% endblock workspace %}

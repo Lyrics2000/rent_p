@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% blocktrans trimmed %}{{ formatted }} on the map{% endblocktrans %}{% endblock %}
+
+{% block header_form %}
+{% include './index_files/place_search.html' with placeholder='Search for a place' %}
+{% endblock header_form %}
+
+{% block extra_head %}
+
+
+
+  <!-- leflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+  integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+  crossorigin=""/>
+
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+  integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+  crossorigin=""></script>
+
+  <link rel="stylesheet" href="{% static '/dist/MarkerCluster.css' %}" />
+  <link rel="stylesheet" href="{% static '/dist/MarkerCluster.Default.css' %}" />
+  <link rel="stylesheet" href="{% static 'dist/leaflet.extra-markers.min.css' %}">
+  <link rel="stylesheet" href="{% static 'dist/marker.css' %}">
+
+
+
+
+{% endblock extra_head %}
+
+{% block content %}
+
+<section class="map-bar">
+    <div class="map-bar__title">
+        <h1>{{formatted}}</h1>
+        <p id="room-count" aria-live="polite"></p>
+        {% if asked %}<p class="map-bar__understood"><i class="fas fa-magic"></i> {% blocktrans trimmed %}You asked for “{{ asked }}”. We looked for: {{ understood }}.{% endblocktrans %}{% if unused %} {% blocktrans trimmed %}We can not search for: {{ unused }}.{% endblocktrans %}{% endif %}</p>{% endif %}
+    </div>
+    <nav class="category-tabs" aria-label="{% trans 'Kind of property' %}">
+        {% for item in categories %}
+        <a href="?category={{item.slug}}&amp;location_search={{place_text|urlencode}}" {% if item.slug == category.slug %}class="is-active" aria-current="page"{% endif %}><i class="fas {{item.icon}}"></i> {{item.tab|tr}}</a>
+        {% endfor %}
+    </nav>
+    <div class="map-bar__filters" id="map-filters" data-search-filters data-steps="{{category.steps}}">
+        {% include './index_files/search_fields.html' with form_id='place-form' %}
+        <select class="field" id="county" aria-label="{% trans 'Browse by county' %}" onchange="searchCounty(this.value);">
+            <option value="" selected disabled>{% trans "Browse by county" %}</option>
+            {% for county in counties %}
+            <option value="{{county}}">{{county}}</option>
+            {% endfor %}
+        </select>
+        <button class="button button--ghost" id="clear-filters" type="button">{% trans "Clear" %}</button>
+        <button class="button button--ghost" type="submit" form="place-form" formmethod="post" formaction="{% url 'growth:alert_new' %}"><i class="far fa-bell"></i>&nbsp; {% trans "Alert me" %}</button>
+    </div>
+</section>
+
+<section class="map-page">
+    <div class="map-page__rooms room-grid" id="card-container"></div>
+    <div class="map-page__map">
+        <div id="map"></div>
+    </div>
+</section>
+
+{% include './index_files/footer.html' %}
+
+{% endblock content %}
+
+
+{% block extra_js %}
+<!-- markercluster  -->
+<script src="{% static '/dist/leaflet.markercluster.js' %}"></script>
+
+{{ counties|json_script:"counties" }}
+<script>
+    const COUNTIES = JSON.parse(document.getElementById('counties').textContent);
+    const CSRF_TOKEN = '{{ csrf_token }}';
+
+    function searchCounty(name) {
+        const input = document.getElementById('search_id');
+        input.value = `${name} County`;
+        input.form.submit();
+    }
+</script>
+
+<script src="{% static '/js/map_initializer.js' %}"></script>
+<script src="{% static '/js/map_loader.js' %}"></script>
+
+<script>
+    const map = L.map('map', {
+        center: [{{main_lat}},{{main_lng}}],
+        minZoom: 1,
+        zoom: 15,
+        zoomControl: true
+    });
+
+    const searchedArea = {"near":'{% if near %}1{% endif %}',"criteria_location":'{{criteria_mk|escapejs}}',"xminm":'{{xmin}}',"xmaxm":'{{xmax}}',"yminm":'{{ymin}}',"ymaxm":'{{ymax}}',"csrfmiddlewaretoken":CSRF_TOKEN};
+
+    MAPINITIALIZER.init({center: [{{main_lat}},{{main_lng}}], area: searchedArea, rings: {{coordinates}}});
+    MAPINITIALIZER.initializeMap();
+    MYLIBRARY.init({data: searchedArea, url: "{% url 'homepage:all_rm' %}"});
+    MYLIBRARY.getALlCards();
+</script>
+
+<script>
+    // Rooms of one type around where the person is
+    let hereMarker = null;
+
+    function getLocation(roomType) {
+        if (!navigator.geolocation) {
+            alert(RoomCard.tr('This browser does not support geolocation'));
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            position => showPosition(position.coords, roomType),
+            error => alert(error.code === error.PERMISSION_DENIED ? 'Allow location access to see rooms near you.' : 'Your location could not be found.')
+        );
+    }
+
+    function showPosition(coords, roomType) {
+        const here = [coords.latitude, coords.longitude];
+        const area = {"lat":coords.latitude,"lon":coords.longitude,"room_type":"near","csrfmiddlewaretoken":CSRF_TOKEN};
+        document.querySelector('#map-filters [name=beds]').value = roomType;
+        if (hereMarker) hereMarker.remove();
+        hereMarker = L.marker(here, {icon: L.divIcon({className: 'here-pin', html: '<i class="fas fa-map-marker-alt"></i>', iconSize: [27, 36], iconAnchor: [13, 36]})}).addTo(map);
+        MAPINITIALIZER.init({center: here, area: area, rings: []});
+        MAPINITIALIZER.initializeMap();
+        MYLIBRARY.init({data: area, url: "{% url 'homepage:search_with_lat_and_lon' %}"});
+        MYLIBRARY.getALlCards();
+    }
+</script>
+{% endblock extra_js %}

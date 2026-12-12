@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+{% block title %}{{building.building_name}}{% if building.location_name %}, {{building.location_name}}{% endif %}{% endblock %}
+{% block description %}{{building.description|default:"Houses to rent on Rentobay."|truncatechars:155}}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+  integrity="sha512-xodZBNTC5n17Xt2atTPuE1HxjVMSvLVW9ocqUKLsCC5CXdbqCmblAshOMAS6/keqq/sMZMZ19scR4PsZChSR7A=="
+  crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"
+  integrity="sha512-XQoYMqMTK8LvdxXYG3nZ448hOEQiglfqkJs1NOQV44cWnUrBc8PkAOcXy20w0vlaXaVUearIOBhiXZ5V3ynxwA=="
+  crossorigin=""></script>
+{% endblock extra_head %}
+
+{% block content %}
+<section class="listing-detail">
+    <p class="listing-detail__back"><a href="{% url 'homepage:listing_listview' %}"><i class="fas fa-angle-left"></i> {% trans "Houses for rent" %}</a></p>
+    <div class="listing-detail__head">
+        <div>
+            <h1>{{building.building_name}}</h1>
+            {% include 'rating.html' with rating=trust.rating %}
+            {% if building.location_name %}<p class="room-card__location"><i class="fas fa-map-marker-alt"></i> {{building.location_name}}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="listing-detail__body">
+        <div>
+            <div class="listing-detail__photos">
+                <div class="mySlides"><img src="{{building.building_main_pic.url}}" alt="{{building.building_name}}"></div>
+                {% for photo in photos %}
+                <div class="mySlides"><img src="{{photo.image.url}}" alt="{{building.building_name}}"></div>
+                {% endfor %}
+                {% if photos %}
+                <button class="listing-detail__step" type="button" onclick="plusSlides(-1)" aria-label="{% trans 'Previous photo' %}"><i class="fas fa-angle-left"></i></button>
+                <button class="listing-detail__step listing-detail__step--next" type="button" onclick="plusSlides(1)" aria-label="{% trans 'Next photo' %}"><i class="fas fa-angle-right"></i></button>
+                {% endif %}
+            </div>
+            {% if building.description %}
+            <h2>{% trans "About this building" %}</h2>
+            <p class="listing-detail__text">{{building.description|linebreaksbr}}</p>
+            {% endif %}
+            <h2>{% trans "Details" %}</h2>
+            <dl class="listing-facts">
+                <div><dt>{% trans "Floors" %}</dt><dd>{{building.no_of_floors}}</dd></div>
+                <div><dt>{% trans "Houses" %}</dt><dd>{{building.no_of_Room}}</dd></div>
+                <div><dt>{% trans "Security" %}</dt><dd>{{building.security|yesno:"Yes,No"|tr}}</dd></div>
+                <div><dt>{% trans "TV cables" %}</dt><dd>{{building.tv_connection|yesno:"Yes,No"|tr}}</dd></div>
+                {% if building.parking_space %}<div><dt>{% trans "Parking" %}</dt><dd>{{building.parking_space}}</dd></div>{% endif %}
+            </dl>
+            {% if trust.title_checked %}<p class="trust-line"><i class="fas fa-check-circle"></i> {% blocktrans trimmed with title_checked=trust.title_checked|date:"j F Y" %}Our team saw the proof of ownership of this building on {{ title_checked }}.{% endblocktrans %}</p>{% endif %}
+            <h2>{% trans "Location" %}</h2>
+            {% if building.geom %}
+            <div id="map_building" class="detail-map" data-lat="{{building.geom.y|unlocalize}}" data-lng="{{building.geom.x|unlocalize}}" data-name="{{building.building_name}}"></div>
+            {% else %}
+            <p class="listing-detail__text">{% trans "The location has not been added yet." %}</p>
+            {% endif %}
+            {% include 'reviews.html' %}
+        </div>
+        <aside class="listing-detail__agent">
+            {% include 'agent_box.html' with agent=building.agent %}
+            {% include 'safety_tips.html' with agent=building.agent %}
+        </aside>
+    </div>
+</section>
+
+<section class="featured">
+    <h1 class="heading"> <span>{% trans "free" %}</span> {% trans "houses" %} </h1>
+    <div class="room-grid">
+        {% for room in rooms %}
+        {% include 'room_card.html' %}
+        {% empty %}
+        <p class="empty_message">{% trans "No houses are free in this building right now." %}</p>
+        {% endfor %}
+    </div>
+</section>
+{% include './index_files/footer.html' %}
+{% endblock content %}
+
+{% block extra_js %}
+<script src="{% static 'js/detail_page.js' %}"></script>
+{% endblock extra_js %}
